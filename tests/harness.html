@@ -57,6 +57,8 @@ async function main(){
   localStorage.removeItem('library-log-cfg');localStorage.removeItem('library-log-sent');localStorage.removeItem('library-last-tab');
   // a phone-width frame opening "fresh" would land on Home (2026-10-24): say the app was just on screen
   localStorage.setItem('library-last-at',String(Date.now()));
+  // Home's Arriving window: the week (the checks below count a week ahead)
+  localStorage.setItem('library-home-arrive','week');
   // Relative to /tests/ so the harness runs from the dev server root AND from the
   // published site under /bookDashboards/.
   fr.src=new URL('../index.html?v='+Date.now(),location.href).href;
@@ -123,15 +125,15 @@ async function main(){
     res('Buy This Year table matches the ledger tab',got===want,`table ${got} rows vs tab ${want} (Com's)`);
   });
 
-  await check('Book Mail history is complete and newest-first',async()=>{
+  await check('Orders history is complete and newest-first',async()=>{
     await go('bookmail','buying');
     const orders=tget('Book Mail Orders');
     const want=orders.slice(1).filter(r=>r[0]||r[2]).length;
-    const trs=[...doc().querySelectorAll('#tbb-all tr')];
-    const first=parseOrdDate(trs[0]?.children[0]?.innerText),last=parseOrdDate(trs[trs.length-1]?.children[0]?.innerText);
-    res('Book Mail history is complete and newest-first',
+    const trs=[...doc().querySelectorAll('#ord-hist tr.ord-hrow')];
+    const first=parseOrdDate(trs[0]?.children[0]?.textContent),last=parseOrdDate(trs[trs.length-1]?.children[0]?.textContent);
+    res('Orders history is complete and newest-first',
         trs.length===want&&(!first||!last||first>=last),
-        `table ${trs.length} vs tab ${want}; first ${trs[0]?.children[0]?.innerText} >= last ${trs[trs.length-1]?.children[0]?.innerText}`);
+        `table ${trs.length} vs tab ${want}; first ${trs[0]?.children[0]?.textContent} >= last ${trs[trs.length-1]?.children[0]?.textContent}`);
   });
 
   await check('Collecting FR overview matches the register',async()=>{
@@ -341,15 +343,18 @@ async function main(){
   });
 
   await check('Order history expands and names its books',async()=>{
-    await go('logorders','log');
+    await go('bookmail','buying');
     const orders=tget('Book Mail Orders');
-    const hist=orders.slice(1).filter(r=>(r[0]||r[2])&&!(r[6]!=='Cancelled'&&(r[6]==='Unfulfilled'||r[5]==='Unpaid'))).length;
-    const rows=doc().querySelectorAll('#log-orders-done .log-item').length;
-    const firstHd=doc().querySelector('#log-orders-done .log-item-hd');
-    if(firstHd)firstHd.click();
+    const all=orders.slice(1).filter(r=>r[0]||r[2]).length;
+    const rows=[...doc().querySelectorAll('#ord-hist tr.ord-hrow')];
+    // the newest arrived order opens the same card under its row
+    const row=rows.find(r=>/Arrived/.test(r.lastElementChild.textContent));
+    if(row)row.click();
     await new Promise(r=>setTimeout(r,150));
-    const finds=doc().querySelectorAll('#log-orders-done .log-exp.open button[data-t]').length;
-    res('Order history expands and names its books',rows===Math.min(5,hist)&&(!hist||finds>0),`${rows} shown of ${hist} history rows; first expands with ${finds} book(s)`);
+    const x=row&&row.nextElementSibling&&row.nextElementSibling.classList.contains('ord-xrow')?row.nextElementSibling:null;
+    const finds=x?x.querySelectorAll('button[data-t]').length:0;
+    res('Order history expands and names its books',rows.length===all&&!!x&&finds>0,`${rows.length} history rows of ${all}; the newest arrived order opens ${x?'under its row':'NOTHING'} with ${finds} book(s)`);
+    if(x)row.click();
   });
 
   await check('TBR with Both shows each shelf in its own tint',async()=>{
@@ -391,14 +396,9 @@ async function main(){
     await go('comingup','buying');
     const cards=[...doc().querySelectorAll('#upcoming-list .badge')].filter(b=>b.textContent==='Book Box').length;
     res("Shereen's Coming Up lists her ordered boxes",!!bx&&cards===open&&open>0,`${cards} box cards vs ${open} ordered-not-received rows in the tab`);
-    await go('logorders','log');
-    // LOG is a module-scoped const, not a window property: use its buttons
-    const tog=t=>[...doc().querySelectorAll('#log-orderform .ytog button')].find(b=>b.textContent.includes(t));
-    tog('Shereen')?.click();
-    await new Promise(r=>setTimeout(r,200));
-    const rows=doc().querySelectorAll('#log-orders-open .log-item').length;
-    res('Book Box orders panel shows only ordered boxes',rows===open,`${rows} open rows vs ${open}`);
-    tog('Com')?.click();
+    await go('bookmail','buying');
+    const rows=doc().querySelectorAll('#ord-open .ord-card').length;
+    res('Orders shows only her ordered boxes as open',rows===open,`${rows} open cards vs ${open}`);
     w().setOwner('butthead');
   });
 
@@ -848,21 +848,20 @@ async function main(){
       ['Firefly Legacy Deluxe Edition','Firefly Legacy|Deluxe Edition'],['The Illustrated Man',''],
       ['Mistborn (The Final Empire, #1)',''],['Trigun Maximum Deluxe Edition Volume 5','']];
     const spBad=sp.filter(([t,want])=>{const r=L.splitEdition(t);return(r?r.base+'|'+r.label:'')!==want;}).map(x=>x[0]);
-    w().setOwner('butthead');await go('logorders','log');
+    w().setOwner('butthead');await go('bookmail','buying');
     const line=(tget('Order Lines')||[]).slice(1).find(r=>(r[19]||'').trim()&&+r[9]);
     if(!line){res(name,!spBad.length,`no edition line in the bundle to show; parser ${spBad.length?'wrong on '+spBad.join(', '):'ok'}`);return;}
     const oid=+line[1],lid=+line[0],bid=+line[9];
-    const op=doc().getElementById('log-orders-open')._open||[],dn=doc().getElementById('log-orders-done')._done||[];
-    let list='open',i=op.findIndex(o=>o.id===oid);if(i<0){list='done';i=dn.findIndex(o=>o.id===oid);}
-    if(i<0){res(name,!spBad.length,`order ${oid} is older than the history list shows; parser ${spBad.length?'wrong on '+spBad.join(', '):'ok'}`);return;}
-    L.expandOrder(i,list);await new Promise(r=>setTimeout(r,300));
-    const slot=doc().getElementById('log-ol-'+lid),row=slot&&slot.parentElement;
+    // #order/<id> opens it: its card on the open list, else under its history row
+    const ctx=L.openOrder(oid);await new Promise(r=>setTimeout(r,300));
+    if(!ctx){res(name,false,`order ${oid} did not open`);return;}
+    const slot=doc().getElementById(`ord-slot-${ctx}-l${lid}`),row=slot&&slot.previousElementSibling;
     const tagged=!!row&&row.textContent.includes(line[19].trim());
-    L.lineEditionPrompt(i,list,lid);await new Promise(r=>setTimeout(r,100));
-    const of=(doc().getElementById('log-ed-of-'+lid)||{}).value||'',ed=(doc().getElementById('log-ed-name-'+lid)||{}).value||'';
+    L.ordSlot(ctx,'l'+lid,'ed');await new Promise(r=>setTimeout(r,100));
+    const of=(doc().getElementById(`ord-${ctx}-l${lid}-edof`)||{}).value||'',ed=(doc().getElementById(`ord-${ctx}-l${lid}-edname`)||{}).value||'';
     const book=(w().eval('G.allIndBooks')||[]).find(b=>b.id===bid);
     const ofOk=!!book&&of.startsWith(book.title),edOk=ed===line[19].trim();
-    L.lineEditionPrompt(i,list,lid);   // close it again
+    L.ordSlot(ctx,'l'+lid,'ed');   // close it again
     res(name,!spBad.length&&tagged&&ofOk&&edOk,`parser ${spBad.length?'wrong on '+spBad.join(', '):'ok'}; line ${lid} tagged ${tagged}; form names “${of}” (${ofOk}) and “${ed}” (${edOk})`);
   });
   await check('Orders: a TBB subscription charged before its book is named',async()=>{
@@ -876,21 +875,21 @@ async function main(){
     const stub={id:99887766,date:'2099-11-05',order:'',books:'SF&F Subscription',series:'',author:'',paid:'Paid',delivered:'Unfulfilled',tracking:'',fulfil:'',type:'Sub',sub:'SF&F',count:1,contains:'',store:'The Broken Binding',storeItem:'SF&F Subscription',lines:[line]};
     G.orders.push(stub);G.orderLines.push(line);
     try{
-      W.setOwner('butthead');await go('logorders','log');L.renderOrders();await tick(150);
-      const op=D.getElementById('log-orders-open')._open||[],i=op.findIndex(o=>o.id===stub.id);
-      const rowT=i>=0?((D.querySelectorAll('#log-orders-open .log-item-title')[i]||{}).textContent||''):'';
-      if(i>=0){L.expandOrder(i,'open');await tick(200);}
-      const exp=D.getElementById('log-oexp-open'+i),txt=exp?exp.textContent:'',btns=exp?[...exp.querySelectorAll('button')].map(b=>b.textContent.trim()):[];
-      const titleOk=/SF&F subscription — book not announced yet/.test(rowT),shopOk=/At TBB\s*SF&F Subscription/.test(txt.replace(/\s+/g,' '));
-      const nameOk=btns.includes('Name the book'),noArrive=!btns.includes('Arrived today')&&!btns.includes('All arrived');
-      let formOk=false;if(i>=0){L.lineNamePrompt(i,line.id);await tick(60);formOk=!!D.getElementById('log-nm-t-'+line.id);L.lineNamePrompt(i,line.id);}
+      W.setOwner('butthead');await go('bookmail','buying');L.renderOrders();await tick(150);
+      const card=D.getElementById('ord-o-m'+stub.id);
+      const rowT=card?((card.querySelector('.log-item-title')||{}).textContent||''):'';
+      if(card){L.ordToggle('m'+stub.id,'o');await tick(200);}
+      const exp=D.getElementById('ord-exp-o-m'+stub.id),txt=exp?exp.textContent:'',btns=exp?[...exp.querySelectorAll('button')].map(b=>b.textContent.trim()):[];
+      const titleOk=/SF&F subscription — book not announced yet/.test(rowT),shopOk=/at TBB: SF&F Subscription/.test(txt.replace(/\s+/g,' '));
+      const nameOk=btns.includes('Name it'),noArrive=!btns.includes('Arrived')&&!btns.includes('All arrived');
+      let formOk=false;if(card){L.ordSlot('o','l'+line.id,'name');await tick(60);formOk=!!D.getElementById('ord-o-l'+line.id+'-title');L.ordSlot('o','l'+line.id,'name');}
       await go('home','home');if(typeof W.renderHome==='function')W.renderHome();await tick(200);
       const hr=[...D.querySelectorAll('#home-arriving .home-row')].find(r=>/SF&F subscription — book not announced yet/.test(r.textContent));
       const homeOk=!!hr&&[...hr.querySelectorAll('button')].some(b=>b.textContent.trim()==='Name it');
       // John's own month-ahead line, "Subscription credit", is the same thing; a titled line is not
       const credOk=W.linePlaceholder({title:'Subscription credit',series:'',bookId:0})&&!W.linePlaceholder({title:'Catalyst Gate',series:'',bookId:0})
         &&W.lineLabel({title:'Subscription credit',series:'',bookId:0})==='book not announced yet';
-      res(name,titleOk&&shopOk&&nameOk&&noArrive&&formOk&&homeOk&&credOk,`row “${rowT.slice(0,70)}” (${titleOk}); At TBB ${shopOk}; Name the book ${nameOk}; no Arrived ${noArrive}; form ${formOk}; Home Name it ${homeOk}; credit line ${credOk}`);
+      res(name,titleOk&&shopOk&&nameOk&&noArrive&&formOk&&homeOk&&credOk,`card “${rowT.slice(0,70)}” (${titleOk}); at TBB ${shopOk}; Name it ${nameOk}; no Arrived ${noArrive}; form ${formOk}; Home Name it ${homeOk}; credit line ${credOk}`);
     }finally{
       const a=G.orders.indexOf(stub);if(a>=0)G.orders.splice(a,1);const b=G.orderLines.indexOf(line);if(b>=0)G.orderLines.splice(b,1);
       L.renderOrders();if(typeof W.renderHome==='function')W.renderHome();
@@ -1182,9 +1181,9 @@ async function main(){
   });
   await check('Orders: the form offers store chips, book lines and an in-hand status',async()=>{
     const name='Orders: the form offers store chips, book lines and an in-hand status';
-    await go('logorders','log');
-    const tog=[...doc().querySelectorAll('#log-orderform .ytog button')].find(b=>b.textContent.includes('Com'));if(tog)tog.click();await new Promise(r=>setTimeout(r,200));
-    const chips=[...doc().querySelectorAll('#log-orderform .pchip')].map(b=>b.textContent.trim());
+    await go('bookmail','buying');w().eval('LOG').ordNewToggle(true);await new Promise(r=>setTimeout(r,200));
+    const tog=[...doc().querySelectorAll('#ord-form .ytog button')].find(b=>b.textContent.includes('Com'));if(tog)tog.click();await new Promise(r=>setTimeout(r,200));
+    const chips=[...doc().querySelectorAll('#ord-form .pchip')].map(b=>b.textContent.trim());
     const lines=doc().querySelectorAll('#log-o-lines .log-line:not(.log-line-hd)').length,inHand=!!doc().querySelector('#log-o-status option[value="arrived"]')&&!!doc().querySelector('#log-o-status option[value="shipped"]')&&!!doc().querySelector('#log-o-status option[value="ordered"]'),hdr=[...doc().querySelectorAll('#log-o-lines .log-line-hd span')].map(x=>x.textContent).join('|'),author=!!doc().querySelector('#log-o-lines .ol-author');
     res(name,chips.includes('The Broken Binding')&&chips.includes('Barnes & Noble')&&chips.includes('Tombolo')&&lines>=1&&inHand&&author&&/Title\|Author\|Series\|Vol\|Copies/.test(hdr),`chips ${chips.slice(0,4).join(' | ')}; ${lines} line row(s); columns ${hdr}; statuses ordered/shipped/in-hand ${inHand}`);
   });
@@ -1197,7 +1196,7 @@ async function main(){
       return new W.Response(u.includes('/contents/inbox')?'[]':'{}',{status:200,headers:{'Content-Type':'application/json'}});};
     try{
       LOGi=W.eval('LOG');await LOGi.saveSetup({closest:()=>({querySelector:sel=>({value:sel.includes('repo')?'harness/stub':'harness-stand-in'})})});await tick(300);
-      await go('logorders','log');LOGi.orderStore('Tombolo');await tick(200);
+      await go('bookmail','buying');LOGi.orderStore('Tombolo');await tick(200);
       const known=(W.eval('G.indBooks')||[])[0];
       D.querySelector('#log-o-lines .log-line:not(.log-line-hd) .ol-title').value=known?known.title:'Harness Book';
       D.querySelector('#log-o-lines .log-line:not(.log-line-hd) .ol-author').value='Le Guin, Ursula K.';
@@ -1214,15 +1213,15 @@ async function main(){
   await check('Orders: an open order with lines offers per-line Shipped and Arrived',async()=>{
     const name='Orders: an open order with lines offers per-line Shipped and Arrived';
     const W=w(),D=doc();
-    await go('logorders','log');
-    const open=D.getElementById('log-orders-open')._open||[];
-    // a named book: a subscription month not yet named offers Name the book instead (2026-11-05)
-    const i=open.findIndex(o=>o.lines&&o.lines.some(l=>l.status==='ordered'&&!W.linePlaceholder(l)));
-    if(i<0){res(name,true,'no open order with an ordered, named line — nothing to expand');return;}
-    W.eval('LOG').expandOrder(i,'open');await new Promise(r=>setTimeout(r,200));
-    const exp=D.getElementById('log-oexp-open'+i);
-    const arrived=[...exp.querySelectorAll('button')].filter(b=>/status:'arrived'/.test(b.getAttribute('onclick')||'')).length,shipped=[...exp.querySelectorAll('button')].filter(b=>/^LOG\.lineShipPrompt/.test(b.getAttribute('onclick')||'')).length;
-    res(name,arrived>=1&&shipped>=1,`order ${open[i].order||open[i].books}: ${open[i].lines.length} line(s); ${arrived} Arrived, ${shipped} Shipped button(s)`);
+    await go('bookmail','buying');
+    // a named book not shipped yet: a subscription month not yet named offers Name it instead (2026-11-05)
+    const o=(W.eval('G').orders||[]).find(o=>D.getElementById('ord-o-m'+o.id)&&(o.lines||[]).some(l=>l.status==='ordered'&&!l.shippedOn&&!l.tracking&&!W.linePlaceholder(l)));
+    if(!o){res(name,true,'no open order with an ordered, named line — nothing to expand');return;}
+    W.eval('LOG').ordToggle('m'+o.id,'o');await new Promise(r=>setTimeout(r,200));
+    const exp=D.getElementById('ord-exp-o-m'+o.id),on=b=>b.getAttribute('onclick')||'';
+    const arrived=[...exp.querySelectorAll('button')].filter(b=>/'arr'\)$/.test(on(b))).length,shipped=[...exp.querySelectorAll('button')].filter(b=>/'ship'\)$/.test(on(b))).length;
+    res(name,arrived>=1&&shipped>=1,`order ${o.order||o.books}: ${o.lines.length} line(s); ${arrived} Arrived, ${shipped} Shipped button(s)`);
+    W.eval('LOG').ordToggle('m'+o.id,'o');
   });
   await check('TBR: a book on an open order line shows on order',async()=>{
     const name='TBR: a book on an open order line shows on order';
@@ -1232,7 +1231,8 @@ async function main(){
     const cards=[...doc().querySelectorAll('#tab-tbr .tbr-card')];
     const hit=ol.map(r=>({ser:r[7].trim(),card:cards.find(c=>nl(c.dataset.ser)===nl(r[7]))})).find(x=>x.card);
     if(!hit){res(name,true,`${ol.length} ordered line(s) with series+number; none of their series is on the TBR right now`);return;}
-    res(name,/on order/.test(hit.card.textContent),`${hit.ser}: card says ${/on order/.test(hit.card.textContent)?'on order':'nothing about the order'}`);
+    const said=(hit.card.textContent.match(/\b(Ordered|Shipped|Late)\b[^·]*/)||[''])[0];
+    res(name,!!said,`${hit.ser}: card says ${said||'nothing about the order'}`);
   });
   await check('Books: a processed action clears the search box; a bare load reopens the last tab',async()=>{
     const name='Books: a processed action clears the search box; a bare load reopens the last tab';
@@ -1363,17 +1363,17 @@ async function main(){
     try{
       await go('comingup','buying');
       const card=[...D.querySelectorAll('#upcoming-list > div > div > div')].find(c=>/Harness Preorder Novel/.test(c.textContent));
-      const cuOk=!!card&&/Ordered · Harness Books/.test(card.textContent)&&/Book Orders/.test(card.textContent)&&/Mar 9 2099/.test(card.textContent);
+      const cuOk=!!card&&/Ordered · Harness Books/.test(card.textContent)&&/Orders/.test(card.textContent)&&/Mar 9 2099/.test(card.textContent);
       await go('flyer','bookclub');
       const fc=[...D.querySelectorAll('#bc-months .bc-card')].find(c=>/Harness Preorder Novel/.test(c.textContent));
-      const flOk=!!fc&&/ORDERED/.test(fc.textContent)&&/on order at Harness Books/.test(fc.textContent);
+      const flOk=!!fc&&/ORDERED/.test(fc.textContent)&&!/NEW!/.test(fc.textContent)&&/ordered at Harness Books/.test(fc.textContent);
       const formOk=![...D.querySelectorAll('#bc-form-rows .bc-form-row')].some(r=>/Harness Preorder Novel/.test(r.textContent));
       const foot=D.getElementById('bc-foot').textContent;
       res(name,cuOk&&flOk&&formOk&&/on order/.test(foot),`Coming Up card ${card?'found':'missing'} (${cuOk}); flyer card ${fc?'found':'missing'} (${flOk}); kept out of the order form ${formOk}; footer: ${foot.slice(0,140)}`);
     }finally{const i=G.orderLines.indexOf(stub);if(i>=0)G.orderLines.splice(i,1);W.switchTab('comingup','buying');W.switchTab('flyer','bookclub');}
   });
-  await check('Book Orders: a partly arrived order lists only its open lines',async()=>{
-    const name='Book Orders: a partly arrived order lists only its open lines';
+  await check('Orders: a partly arrived order is named by what is still to come',async()=>{
+    const name='Orders: a partly arrived order is named by what is still to come';
     const W=w(),D=doc();
     const G=W.eval('G');
     const stub={id:998877,date:'2026-01-02',order:'#HARNESS-PART',books:'Harness Arrived Book; Harness Open Book',series:'',author:'Harness Author',paid:'Paid',delivered:'Unfulfilled',tracking:'',fulfil:'',type:'One-Time',sub:'',count:2,contains:'',store:'Harness Books',
@@ -1381,10 +1381,37 @@ async function main(){
     G.orders.push(stub);
     try{
       await go('bookmail','buying');
-      const card=[...D.querySelectorAll('#tbb-orders .or')].find(c=>/#HARNESS-PART/.test(c.textContent));
-      const ok=!!card&&/Harness Open Book/.test(card.textContent)&&!/Harness Arrived Book/.test(card.textContent)&&/1 of 2 arrived/.test(card.textContent)&&/Partly arrived/.test(card.textContent)&&/due 2099-02-03/.test(card.textContent);
-      res(name,ok,card?card.textContent.replace(/\s+/g,' ').trim().slice(0,160):'card not found');
-    }finally{const i=G.orders.indexOf(stub);if(i>=0)G.orders.splice(i,1);W.renderBookMail(G.orders);}
+      const card=D.getElementById('ord-o-m998877'),hd=card?card.querySelector('.log-item-hd').textContent:'';
+      const ok=!!card&&/Harness Open Book/.test(hd)&&!/Harness Arrived Book/.test(hd)&&/1 of 2 arrived/.test(hd)&&/Ordered/.test(hd)&&/due Feb 3, 2099/.test(hd);
+      res(name,ok,card?hd.replace(/\s+/g,' ').trim().slice(0,160):'card not found');
+    }finally{const i=G.orders.indexOf(stub);if(i>=0)G.orders.splice(i,1);W.eval('LOG').renderOrders();}
+  });
+  await check('Orders: Home shares the rows, a week or a month; History filters by year; ✎ edits a book',async()=>{
+    // John, 2026-12-02: one way of tracking orders — Home's Arriving is a
+    // week/month window onto the same rows and buttons as Buying › Orders
+    const name='Orders: Home shares the rows, a week or a month; History filters by year; ✎ edits a book';
+    const W=w(),D=doc(),L=W.eval('LOG'),tick=ms=>new Promise(r=>setTimeout(r,ms));
+    W.setOwner('butthead');
+    try{
+      W.homeArriveSet('week');await go('home','home');await tick(200);
+      const wk=D.querySelectorAll('#home-arriving .home-row.ord-line').length;
+      W.homeArriveSet('month');await tick(200);
+      const mo=D.querySelectorAll('#home-arriving .home-row.ord-line').length;
+      const on=(D.querySelector('#home-arriving .home-tog .pchip.on')||{}).textContent||'';
+      const same=[...D.querySelectorAll('#home-arriving .ord-btns button')].every(b=>/^LOG\.ordSlot\('home','(l|b)\d+','(arr|ship|name)'\)$/.test(b.getAttribute('onclick')||''));
+      W.homeArriveSet('week');
+      await go('bookmail','buying');
+      const yrs=[...D.querySelectorAll('#ord-filt select')[0].options].map(o=>o.value).filter(Boolean);
+      const y=yrs[1]||yrs[0];L.ordSetFilter('year',y);await tick(150);
+      const rows=[...D.querySelectorAll('#ord-hist tr.ord-hrow')],inYear=rows.every(r=>new RegExp(', '+y+'$').test(r.children[0].textContent.trim()));
+      L.ordSetFilter('year','');await tick(100);
+      const o=(W.eval('G').orders||[]).find(o=>D.getElementById('ord-o-m'+o.id)&&(o.lines||[]).some(l=>l.status==='ordered'&&!W.linePlaceholder(l)));
+      let editOk=true,editNote='no open named book to edit';
+      if(o){const l=o.lines.find(l=>l.status==='ordered'&&!W.linePlaceholder(l));L.ordToggle('m'+o.id,'o');await tick(150);L.ordSlot('o','l'+l.id,'line');await tick(80);
+        const f=k=>D.getElementById(`ord-o-l${l.id}-${k}`);editOk=!!(f('eta')&&f('price')&&f('qty')&&f('trk'));editNote=`✎ on “${l.title}” ${editOk?'offers':'LACKS'} due date, price, copies, tracking`;
+        L.ordSlot('o','l'+l.id,'line');L.ordToggle('m'+o.id,'o');}
+      res(name,mo>=wk&&/This month/.test(on)&&same&&rows.length>0&&inYear&&editOk,`Home: week ${wk} rows, month ${mo} (switch showed “${on}”), Orders' own buttons ${same}; History ${y}: ${rows.length} rows, all that year ${inYear}; ${editNote}`);
+    }finally{W.homeArriveSet('week');}
   });
   await check('Order contents: the number in front or at the end names the same work',async()=>{
     // John typed the Riyria omnibus orders' contents "1 - The Crown Conspiracy";
@@ -1402,10 +1429,11 @@ async function main(){
     const W=w(),D=doc(),tick=ms=>new Promise(r=>setTimeout(r,ms));
     W.runHashAction('add');await tick(150);
     const onBooks=W.eval('curSec')==='log'&&W.eval('curTab')==='logbook';
-    const open=(D.getElementById('log-orders-open')||{})._open||[];
+    const open=(W.eval('G').orders||[]).filter(o=>W.ordMailOpen(o));
     W.runHashAction('tbr');await tick(150);const onTbr=W.eval('curSec')==='reading'&&W.eval('curTab')==='tbr';
     let ordOk=true,ordNote='no open orders to deep-link';
-    if(open.length){const o=open[0];W.runHashAction('order/'+o.id);await tick(200);const exp=D.querySelector('#log-orders-open .log-exp.open');ordOk=W.eval('curTab')==='logorders'&&!!exp&&exp.id==='log-oexp-open0';ordNote=`order ${o.id} card ${exp?'expanded':'NOT expanded'}`;}
+    if(open.length){const o=open[0];W.runHashAction('order/'+o.id);await tick(250);const exp=D.getElementById('ord-exp-o-m'+o.id);ordOk=W.eval('curSec')==='buying'&&W.eval('curTab')==='bookmail'&&!!exp&&exp.classList.contains('open');ordNote=`order ${o.id} card ${exp&&exp.classList.contains('open')?'open in Buying › Orders':'NOT open'}`;
+      W.runHashAction('order');await tick(250);const form=D.getElementById('ord-form');ordOk=ordOk&&!!form&&form.style.display!=='none'&&!!D.getElementById('log-o-lines');ordNote+=`; #order ${form&&form.style.display!=='none'?'opens':'does NOT open'} the new-order form`;W.eval('LOG').ordNewToggle(false);}
     res(name,onBooks&&onTbr&&ordOk,`#add → ${W.eval('curSec')}/logbook ${onBooks}; #tbr ${onTbr}; ${ordNote}; scan button ${D.getElementById('log-scanbtn').style.display===''?'shown':'hidden'}`);
   });
   await check('TBR: the finish form stays inside its card',async()=>{

@@ -34,10 +34,10 @@ Everything is public, like the bundle it is drawn from.
 |---|---|
 | `…/#scan` | Log › Books with the ISBN camera open (Firefox has no `BarcodeDetector`; the page loads ZXing from jsDelivr on first use) |
 | `…/#add` | Log › Books, search box focused — type or paste a title, pick from the register or the live web results |
-| `…/#order` | Log › Orders, new-order form at the top (store chips) |
-| `…/#order/184` | Log › Orders with order 184's card expanded (Arrived today / Shipped per line) |
+| `…/#order` | Buying › Orders with the new-order form open (shop chips) |
+| `…/#order/184` | Buying › Orders with order 184's card open (Arrived / Shipped per book); an order that has arrived opens under its History row. `#order/b12` opens one of Shereen's boxes. Log › Orders moved here on 2026-12-02; an old `#log/logorders` link lands here too |
 | `…/#tbr` (or `#read`) | Reading › TBR (✓ Read on the cards) |
-| `…/#home` | Home: reading now (both shelves), arriving this week, Book Notification's latest. Opening the app on a phone after 30+ minutes away lands here anyway (2026-10-24) |
+| `…/#home` | Home: reading now (both shelves), arriving this week or month (the same rows and buttons as Buying › Orders), Book Notification's latest. Opening the app on a phone after 30+ minutes away lands here anyway (2026-10-24) |
 
 `…` = `https://basdhaweio.github.io/bookDashboards/`. The hash is also
 honoured when the app is already open (a `hashchange` listener), then settles

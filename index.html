@@ -593,6 +593,38 @@ input[type=range]{flex:1;accent-color:var(--gold2);}
 .home-late{color:var(--coral)}
 .home-foot{font-family:var(--font-m);font-size:10px;color:var(--text3);margin:2px 0 0}
 .home-tag{display:inline-block;font-family:var(--font-m);font-size:9px;padding:1px 5px;border-radius:3px;margin-top:4px}
+.home-tog{display:flex;gap:4px;margin-left:auto}
+/* ── Orders (2026-12-02): one view under Buying; Home's Arriving draws the same rows ── */
+.ord-bar{margin:0 0 1rem}
+.ord-filt{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 .8rem}
+.ord-filt select{font-family:var(--font-m);font-size:11px;padding:6px 8px;border:1px solid var(--border2);border-radius:8px;background:var(--bg2);color:var(--text2)}
+.ord-card .log-item-hd{cursor:pointer}
+.ord-card .log-item-meta{white-space:normal}
+.ord-card .log-item-hd .ct{width:36px;height:54px;flex-shrink:0}
+.log-item.own-com{border-left:3px solid var(--teal2)}
+.log-item.own-gob{border-left:3px solid #8f80c0}
+.ord-note{font-size:12px;color:var(--text2);margin:0 0 8px}
+.ord-acts{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.ord-acts:empty{display:none}
+.log-act.warn{border-color:var(--coral);color:var(--coral)}
+.ord-slot{margin:0 0 10px;padding:8px 10px;border:1px dashed var(--border2);border-radius:8px;background:var(--bg2)}
+.ord-slot:empty{display:none}
+.ord-line{flex-wrap:wrap}
+.ord-line .home-row-s .badge{margin-right:4px}
+.ord-line .home-row-i{min-width:150px}
+.ord-btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+.ord-btns:empty{display:none}
+.ord-btns .log-act{padding:6px 10px}
+.ord-done{margin:6px 0 0}
+.ord-dl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;margin:3px 0}
+.ord-hrow{cursor:pointer}
+.ord-hrow:hover td{background:var(--bg3)}
+.ord-hrow.own-com td:first-child{box-shadow:inset 3px 0 0 var(--teal2)}
+.ord-hrow.own-gob td:first-child{box-shadow:inset 3px 0 0 #8f80c0}
+.ord-d{font-family:var(--font-m);font-size:11px;white-space:nowrap}
+.ord-books{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ord-xrow>td{background:var(--bg3);padding:10px 12px;white-space:normal}
+button.ord-chip{border:0;cursor:pointer;line-height:inherit}
 </style>
 </head>
 <body>
@@ -862,7 +894,7 @@ input[type=range]{flex:1;accent-color:var(--gold2);}
       <button class="active" onclick="switchTab('libgrowth','buying')">Library Growth</button>
       <button onclick="switchTab('buythisyear','buying')">This Year</button>
       <button onclick="switchTab('comingup','buying')">Coming Up</button>
-      <button onclick="switchTab('bookmail','buying')">Book Orders</button>
+      <button onclick="switchTab('bookmail','buying')">Orders</button>
       <button onclick="switchTab('toacquire','buying')">To Acquire</button>
       <button onclick="switchTab('someday','buying')">Someday</button>
     </div>
@@ -875,16 +907,17 @@ input[type=range]{flex:1;accent-color:var(--gold2);}
       <div class="sl">Upcoming releases — Interested list, Book Notification, open orders, and tracked books with a date ahead</div><div id="cu-covers"></div><div id="upcoming-list"></div>
     </div>
     <div class="panel" id="tab-bookmail">
-      <div class="sl">Order overview</div><div class="mg" id="tbb-m"></div>
-      <div class="sl">Pending — unfulfilled &amp; unpaid</div>
-      <div class="cb">
-        <div class="or or-head" style="background:var(--bg3);font-family:var(--font-m);font-size:10px;letter-spacing:0.06em;text-transform:uppercase;color:var(--text3);border-radius:6px 6px 0 0;">
-          <div>Date</div><div>Book</div><div>Series</div><div>Order #</div><div>Status</div>
-        </div>
-        <div id="tbb-orders"></div>
-      </div>
-      <div class="sl">Full order history</div>
-      <div class="tw"><table><thead><tr><th>Date</th><th>Arrived</th><th>Books</th><th>Series</th><th>Author</th><th>Store</th><th>Type</th><th class="nr">Count</th><th>Status</th></tr></thead><tbody id="tbb-all"></tbody></table></div>
+      <!-- Orders (2026-12-02): the one place orders are seen and updated —
+           Log › Orders folded in here; Home's Arriving draws the same rows -->
+      <div id="ord-setup"></div>
+      <div class="mg" id="ord-m"></div>
+      <div class="ord-bar"><button class="log-ghost" id="ord-new-btn" onclick="LOG.ordNewToggle()">＋ New order</button></div>
+      <div id="ord-form" style="display:none;margin-bottom:1.2rem"></div>
+      <div class="sl">Open orders <span id="ord-open-n" style="letter-spacing:0"></span></div>
+      <div id="ord-open"></div>
+      <div class="sl" style="margin-top:1.5rem">History <span id="ord-hist-n" style="letter-spacing:0"></span></div>
+      <div class="ord-filt" id="ord-filt"></div>
+      <div class="tw"><table><thead><tr><th>Ordered</th><th>Arrived</th><th>Books</th><th>Series</th><th>Author</th><th>Shop</th><th>Type</th><th class="nr">Count</th><th>Status</th></tr></thead><tbody id="ord-hist"></tbody></table></div>
     </div>
     <div class="panel" id="tab-toacquire">
       <div class="sl">To acquire — reconciling the "need to buy" gap</div>
@@ -1085,7 +1118,6 @@ input[type=range]{flex:1;accent-color:var(--gold2);}
   <div id="sec-log" style="display:none">
     <div class="tab-nav">
       <button class="active" onclick="switchTab('logbook','log')">Books</button>
-      <button onclick="switchTab('logorders','log')">Orders</button>
       <button id="log-pending-tab" onclick="switchTab('logpending','log')">Pending</button>
       <button id="log-proposed-tab" onclick="switchTab('logproposed','log')">Proposed</button>
       <button onclick="switchTab('logmeta','log')">Metadata</button>
@@ -1110,15 +1142,6 @@ input[type=range]{flex:1;accent-color:var(--gold2);}
         <div id="log-trackform" style="display:none"></div>
         <div id="log-addform" style="display:none"></div>
       </div>
-    </div>
-    <div class="panel" id="tab-logorders">
-      <div id="log-setup-orders"></div>
-      <div class="sl">New order</div>
-      <div id="log-orderform"></div>
-      <div class="sl" style="margin-top:1.5rem">Open orders — tap to update</div>
-      <div id="log-orders-open"></div>
-      <div class="sl" style="margin-top:1.5rem">Order history — tap an order for its books; Got it › Edition logs a hardback or special edition</div>
-      <div id="log-orders-done"></div>
     </div>
     <div class="panel" id="tab-logpending">
       <div class="sl">Waiting for jerry</div>
@@ -1190,8 +1213,8 @@ input[type=range]{flex:1;accent-color:var(--gold2);}
             <div class="bc-form-rows" id="bc-form-rows"></div>
             <div class="bc-form-go">
               <span class="bc-lbl">Order at</span>
-              <select id="bc-go-store"><option>Tombolo</option><option>The Broken Binding</option><option>Amazon</option><option>B&amp;N</option></select>
-              <select id="bc-go-paid"><option>Unpaid</option><option>Paid</option></select>
+              <select id="bc-go-store"><option>Tombolo</option><option>The Broken Binding</option><option>Barnes &amp; Noble</option><option>Amazon</option></select>
+              <select id="bc-go-paid"><option>Paid</option><option>Unpaid</option></select>
               <button id="bc-go" class="bc-slab" onclick="bcPlaceOrder()" disabled>🛒 Log the checked books as orders</button>
             </div>
             <div class="bc-form-foot">
@@ -2400,19 +2423,11 @@ function renderTBR(){
       if(nx!==Infinity&&nx>want&&!s.books.some(b=>seqN(b)===want)&&Number.isInteger(nx)){s.gap=want;s.next._gap=want;}
     }
   }
-  const open=(G.orders||[]).filter(o=>o.delivered!=='Fulfilled'&&o.delivered!=='Cancelled');
-  // Com's orders are the Book Mail rows; Shereen's are her Book Boxes
-  // sheet's rows marked Ordered and not yet Received (John, 2026-09-23).
-  // Returns {store, eta} or null; the book decides whose list to ask.
-  const openBoxes=(G.boxes||[]).filter(x=>x.open);
-  // Open order lines first (the book is what ships): by title, or by series +
-  // number; lines still in flight to the inbox count too.
-  const openLines=[...(G.orderLines||[]).filter(l=>l.status==='ordered'||l.status==='shipped'),...(G.pendLines||[]).map(l=>Object.assign({status:'ordered',pending:true},l))];
-  const lineFor=b=>openLines.find(l=>(l.title&&nl(l.title)===nl(b.title))||(l.series&&l.seq&&nl(l.series)===nl(b.series)&&parseFloat(l.seq)===parseFloat(b.seq)));
-  const onOrder=b=>{const k=nl(b.title);if(!k)return null;
-    if(own(b)!=='goblin'){const l=lineFor(b);if(l)return{store:l.store||'',eta:l.eta||'',status:l.status,pending:!!l.pending};}
-    if(own(b)==='goblin'){const x=openBoxes.find(x=>x.title&&(nl(x.title)===k||(k.length>=8&&nl(x.title).includes(k))));return x?{store:[x.vendor,x.box].filter(Boolean).join(' '),eta:x.eta||''}:null;}
-    const o=open.find(o=>nl(o.books).includes(k)||(o.contains||'').split('\n').some(l=>nl(contentTitle(l))===k));return o?{store:o.store||'',eta:''}:null;};
+  // On order? The answer every view shares (ordOpenFor, 2026-12-02): Com's
+  // books by their open order line (or an old order's Books text), Shereen's
+  // by her Book Boxes rows marked Ordered and not yet Received (John,
+  // 2026-09-23); lines still in flight to the inbox count too.
+  const onOrder=b=>nl(b.title)?ordOpenFor(b,own(b)):null;
   const inProg=series.filter(s=>s.inProg);
   const reading=tbrReadingNow(nk,owners);
   // A book on the Goodreads shelf is being read: its series lives under
@@ -2495,7 +2510,7 @@ function renderTBR(){
   const chip=nx=>{if(pendRead.has(pk(nx)))return'<span class="badge b-teal">read · pending</span>';
     if(nx._gap)return`<span class="badge b-coral">#${nx._gap} missing from the register</span>`;
     const o=onOrder(nx);
-    if(o)return`<span class="badge b-gold">on order${o.store?' · '+esc(o.store):''}${o.status==='shipped'?' · shipped':''}${o.eta?' · ETA '+esc(o.eta):''}${o.pending?' · pending':''}</span>`;
+    if(o)return ordChip(o);
     if(nx.owned)return'<span class="badge b-green">on the shelf</span>';
     const r=rel(nx);
     if(r==='tba')return'<span class="badge b-gray">not out yet · TBA</span>';
@@ -2550,7 +2565,7 @@ function renderTBR(){
     </div></div>`;
   const grTile=r=>r.cover?`<div class="ct" style="width:40px;height:60px" title="${esc(r.title)}"><img loading="lazy" alt="" referrerpolicy="no-referrer" src="${esc(r.cover)}"></div>`:coverTile(r.title,r.owner||'butthead','',r.isbn||r.isbn13||null,40);
   const bnCard=x=>`<div class="tbr-card${both?(x.s.owner==='goblin'?' own-gob':' own-com'):''}" data-ser="${esc(x.s.name)}" data-owner="${x.s.owner}"><div class="tbr-cov">${grTile(x.r)}</div><div class="tbr-info"><div class="tbr-ser">${esc(x.r.title)}</div><div class="tbr-prog">${esc(x.s.name)} · ${esc(x.r.author)} · ${x.s.read}/${x.s.total} · Book Notification, not in the register</div><div class="tbr-next"><span class="badge b-teal">📅 ${esc(x.date||'TBA')}</span></div><div class="tbr-acts"><a class="tbr-a" href="${tomboloUrl(x.r.title)}" target="_blank" rel="noopener">Tombolo ↗</a><button class="log-act" onclick="switchSection('bookclub','flyer')">flyer</button></div></div></div>`;
-  const orderChip=b=>onOrder(b)?' <span class="badge b-gold">on order</span>':b.owned?' <span class="badge b-green">on the shelf</span>':'';
+  const orderChip=b=>{const o=onOrder(b);return o?' '+ordChip(o):b.owned?' <span class="badge b-green">on the shelf</span>':'';};
   const sOf=b=>by[own(b)+'|'+seriesKey(b)]||null;
   // Finished series don't belong on a to-read page (tracking and This Year
   // cover them), so the focus list shows only what still has volumes left
@@ -3937,6 +3952,11 @@ function toggleAcc(aid){
 // ETAs and tracking); and Book Notification's announcements, newest digest
 // first. The header's reader toggle narrows it like any other tab.
 const HOME_DIP_DAYS=120;
+// Home's Arriving window: the week (7 days) or the month (30) ahead, kept
+// per device (John, 2026-12-02: "use a this week/month toggle")
+const LS_HOME_ARRIVE='library-home-arrive';
+function homeArriveDays(){try{return localStorage.getItem(LS_HOME_ARRIVE)==='month'?30:7;}catch(e){return 7;}}
+function homeArriveSet(v){try{localStorage.setItem(LS_HOME_ARRIVE,v==='month'?'month':'week');}catch(e){}renderHome();}
 function homeDaysAgo(iso){
   const m=(iso||'').match(/^(\d{4})-(\d{2})-(\d{2})/);if(!m)return null;
   const t=LOG.today().split('-').map(Number);
@@ -3985,7 +4005,7 @@ function homeNewToGet(owners,td){
   const nk=s=>(s||'').toLowerCase().replace(/^\s*(the|a|an)\s+/,'').replace(/[^a-z0-9]/g,'');
   const realSer=b=>b.series==='Standalones'?'':b.series||'';
   const open=(G.orderLines||[]).filter(l=>l.status==='ordered'||l.status==='shipped');
-  const onOrderId=new Set(open.map(l=>l.bookId).filter(Boolean)),onOrderT=new Set(open.map(l=>nk(l.title)).filter(Boolean));
+  const onOrderId=new Set(open.map(l=>l.bookId).filter(Boolean));
   const ownedBy={};(G.allIndBooks||[]).forEach(b=>{if(b.owned)(ownedBy[nk(b.title)]=ownedBy[nk(b.title)]||new Set()).add(b.owner||'butthead');});
   const pend=LOG.pendingBooks('acquired');
   // 'ahead' (dated after today, or TBA) | 'recent' (out inside the window) | ''
@@ -4010,7 +4030,7 @@ function homeNewToGet(owners,td){
     const o=b.owner||'butthead';
     if(b.owned||!owners.includes(o))continue;
     const key=b.id||(o+'|'+b.title+'|'+realSer(b));if(seen.has(key))continue;seen.add(key);
-    if((b.id&&onOrderId.has(b.id))||onOrderT.has(nk(b.title)))continue;
+    if((b.id&&onOrderId.has(b.id))||ordOpenFor(b,b.owner||'butthead'))continue;   // on order: the shared answer (2026-12-02)
     if([...(ownedBy[nk(b.title)]||[])].some(x=>x!==o))continue;
     const added=/^\d{4}-\d{2}-\d{2}$/.test(b.addedOn||'')&&b.addedOn>=since?b.addedOn:'';
     const ps=pubState(b.pubDate);
@@ -4057,7 +4077,7 @@ function renderHome(){
   const owners=OWNER==='all'?['butthead','goblin']:[OWNER],both=owners.length>1;
   const tint=o=>both?(o==='goblin'?' own-gob':' own-com'):'';
   const who=o=>esc(OWNER_LABEL[o]||o);
-  const td=LOG.today(),lim=(()=>{const t=td.split('-').map(Number);return new Date(Date.UTC(t[0],t[1]-1,t[2]+7)).toISOString().slice(0,10);})();
+  const td=LOG.today();
   const iso=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'');
   const more=(label,sec,tab)=>`<button class="home-more" onclick="switchSection('${sec}','${tab}')">${label} ›</button>`;
 
@@ -4079,32 +4099,15 @@ function renderHome(){
     ${dip.length?`<div class="home-dip-hd">Dipping into · ${dip.length}</div><div class="home-dip">${dip.map(([r,i])=>`<button class="home-book${tint(r.owner)}" data-i="${i}" onclick="homeOpenBook(${i})" title="${esc(homeTitle(r))} — since ${esc(homeDate(r.added))}">${cov(r,46)}</button>`).join('')}</div>`:''}
     <div class="home-sheet" id="home-sheet"></div>`:'<div class="ms">Nothing on a currently-reading shelf.</div>'}</div>`;
 
-  // Arriving: dated for this week (late ones too), or shipped
-  const lines=owners.includes('butthead')?(G.orderLines||[]).filter(l=>l.status==='ordered'||l.status==='shipped'):[];
-  const boxes=owners.includes('goblin')?(G.boxes||[]).filter(x=>x.open):[];
-  const shipped=l=>l.status==='shipped'||!!l.shippedOn||!!l.tracking;
-  const due=[
-    ...lines.filter(l=>shipped(l)||(iso(l.eta)&&l.eta<=lim)).map(l=>{const ph=linePlaceholder(l);return{kind:'line',owner:'butthead',ph,box:ph||/^subscription/i.test(l.title||''),title:ph?subName((G.orders||[]).find(o=>o.id===l.orderId))+' — book not announced yet':/^subscription/i.test(l.title||'')?(l.store||'Subscription')+' box':l.title||'(untitled line)',store:l.store,eta:l.eta,shipped:shipped(l),shippedOn:l.shippedOn,tracking:l.tracking,l};}),
-    ...boxes.filter(x=>x.tracking||(iso(x.eta)&&x.eta<=lim)).map(x=>({kind:'box',owner:'goblin',box:!x.title,title:x.title||[x.vendor,x.box,'box'].filter(Boolean).join(' '),store:[x.vendor,x.box].filter(Boolean).join(' '),eta:x.eta,shipped:!!x.tracking,tracking:x.tracking}))
-  ].sort((a,b)=>(b.shipped-a.shipped)||(a.eta||'9999').localeCompare(b.eta||'9999'));
-  const later=[...lines.map(l=>({title:l.title,eta:l.eta})),...boxes.map(x=>({title:x.title||x.box,eta:x.eta}))].filter(x=>iso(x.eta)&&x.eta>lim).sort((a,b)=>a.eta.localeCompare(b.eta))[0];
-  const undated=lines.filter(l=>!shipped(l)&&!iso(l.eta)).length+boxes.filter(x=>!x.tracking&&!iso(x.eta)).length;
-  const lateN=due.filter(x=>!x.shipped&&x.eta<td).length;
-  const when=x=>{
-    if(x.shipped)return`shipped${x.shippedOn?' '+esc(homeDate(x.shippedOn)):''}${x.tracking?' · '+esc(x.tracking):''}`;
-    const d=homeDaysAgo(x.eta);
-    if(d>45)return`<span class="home-late">due ${esc(homeDate(x.eta))} — long overdue: arrived, or cancelled?</span>`;
-    if(d>0)return`<span class="home-late">due ${esc(homeDate(x.eta))} · ${d} day${d>1?'s':''} late</span>`;
-    return d===0?'due today':`due ${esc(homeDate(x.eta))}`;
-  };
-  const arriveBtn=x=>x.kind!=='line'?`<span class="home-foot">${who('goblin')}’s sheet</span>`
-    :LOG.lineArrivePending(x.l.id)?'<span class="badge b-teal">arrived · pending</span>'
-    :x.ph?`<button class="log-act" onclick="runHashAction('order/${x.l.orderId}')" title="name the book on its order, then mark it arrived">Name it</button>`
-    :`<button class="log-act" onclick="LOG.homeArrive(${x.l.orderId},${x.l.id})">Arrived</button>`;
-  const arrivingHtml=`<div class="home-sec" id="home-arriving"><div class="home-hd"><div class="sl">Arriving this week</div>${more('Orders','log','logorders')}</div>
-    ${due.map(x=>`<div class="home-row${tint(x.owner)}">${x.box?'<div class="ct ct-ph" style="width:36px;height:54px"><span style="font-size:18px">📦</span></div>':coverTile(x.title,x.owner,'',null,36)}<div class="home-row-i"><div class="home-row-t">${esc(x.title)}</div><div class="home-row-s">${esc(x.store||'')}${x.store?' · ':''}${when(x)}</div></div>${arriveBtn(x)}</div>`).join('')||'<div class="ms" style="margin-bottom:6px">Nothing due this week.</div>'}
-    ${later?`<div class="home-foot">Next: ${esc(later.title||'')} · ${esc(homeDate(later.eta))}</div>`:''}
-    ${undated?`<div class="home-foot">${undated} more on order with no date yet</div>`:''}</div>`;
+  // Arriving: the Orders view's own rows and buttons (LOG.homeArriving) —
+  // shipped, late, or due within the week or the month ahead (John,
+  // 2026-12-02: "a small window into what we should be expecting this
+  // week/month" that "shouldn't feel different than the other ordering sections")
+  const arrDays=homeArriveDays(),wk=arrDays===7,arr=LOG.homeArriving(arrDays),lateN=arr.late;
+  const arrivingHtml=`<div class="home-sec" id="home-arriving"><div class="home-hd"><div class="sl">Arriving</div><div class="home-tog"><button class="pchip${wk?' on':''}" onclick="homeArriveSet('week')">This week</button><button class="pchip${wk?'':' on'}" onclick="homeArriveSet('month')">This month</button></div>${more('All orders','buying','bookmail')}</div>
+    ${arr.html||`<div class="ms" style="margin-bottom:6px">Nothing due ${wk?'this week':'this month'}.</div>`}
+    ${arr.next?`<div class="home-foot">Next: ${esc(arr.next.title||'')} · ${esc(ordDate(arr.next.eta))}</div>`:''}
+    ${arr.undated?`<div class="home-foot">${arr.undated} more on order with no date yet</div>`:''}</div>`;
 
   // New to get: new to the register or newly announced, not owned (homeNewToGet)
   const ntg=homeNewToGet(owners,td);G._homeNew=ntg;
@@ -4126,14 +4129,14 @@ function renderHome(){
   G._homeNews=news;
   const tag=it=>it.ordered==='Have'?'<span class="home-tag b-green">have it</span>':it.ordered==='Preordered'?'<span class="home-tag b-gold">ordered</span>':it.digest&&homeDaysAgo(it.digest)<=7?'<span class="home-tag b-coral">new</span>':'';
   const rel=it=>{const r=String(it.release||'');if(!iso(r))return r?'out '+r:'date TBA';return r<=td?'out now':'out '+homeDate(r);};
-  const newsHtml=`<div class="home-sec"><div class="home-hd"><div class="sl">New from Book Notification</div>${more('Coming up','reading','comingup')}</div>
+  const newsHtml=`<div class="home-sec"><div class="home-hd"><div class="sl">New from Book Notification</div>${more('Coming up','buying','comingup')}</div>
     ${news.length?`<div class="home-shelf">${news.map(it=>`<div class="home-book" title="${esc(it.title)}${it.author?' — '+esc(it.author):''}"><div class="home-cov">${it.cover?`<img loading="lazy" alt="" referrerpolicy="no-referrer" src="${esc(it.cover)}">`:coverTile(it.title,'butthead','',it.isbn||null,104)}</div><div class="home-t">${esc(it.title)}</div><div class="home-s">${esc(it.series||it.author||'')}</div><div class="home-s">${esc(rel(it))}</div>${tag(it)}</div>`).join('')}</div>
     ${news[0].digest?`<div class="home-foot">Latest digest ${esc(homeDate(news[0].digest))}</div>`:''}`:'<div class="ms">No Book Notification digests yet.</div>'}</div>`;
 
   // What needs you, and the four things the app is opened for
   const propN=(G.proposals||[]).length,scan=scanHealth(G.scanRuns,td),grh=grHealth(G.scanRuns,td);
   const chips=[propN?`<button class="home-chip" onclick="switchSection('log','logproposed')">${propN} proposal${propN>1?'s':''} to review</button>`:'',
-    lateN?`<button class="home-chip warn" onclick="document.getElementById('home-arriving').scrollIntoView({behavior:'smooth',block:'start'})">${lateN} order${lateN>1?'s':''} late</button>`:'',
+    lateN?`<button class="home-chip warn" onclick="document.getElementById('home-arriving').scrollIntoView({behavior:'smooth',block:'start'})">${lateN} book${lateN>1?'s':''} late</button>`:'',
     scan.state==='blind'||scan.state==='stale'?`<button class="home-chip warn" id="home-scan-chip" title="${esc(scan.text)}" onclick="switchSection('log','logproposed')">${scan.state==='blind'?'Upcoming scan blind':'Upcoming scan not run since '+esc(scan.when)}</button>`:'',
     grh.state==='failing'?`<button class="home-chip warn" id="home-gr-chip" title="${esc(grh.text)}" onclick="switchSection('reading','tbr')">Goodreads sync failing</button>`:''].join('');
   const day=new Date(td+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
@@ -4183,12 +4186,12 @@ function renderComingUp(){
   // Shereen's list (John, 2026-09-23): the Book Boxes sheet's rows marked
   // Ordered and not yet Received, by ETA (else the month charged), plus her
   // register's books with a date ahead — the same cards as Com's list.
-  const boxItems=OWNER==='butthead'?[]:(G.boxes||[]).filter(x=>x.open).map(x=>{const when=x.eta||x.date||'',m=when.match(/^(\d{4})-(\d{2})/);
-      return{title:x.title||[x.vendor,x.box,'box'].filter(Boolean).join(' '),author:x.author,series:'',genre:'',release:when,ordered:'Preordered',store:[x.vendor,x.box].filter(Boolean).join(' '),publisher:'',cover:'',isNew:false,src:'box',owner:'goblin',etaKnown:!!x.eta,
+  const boxItems=OWNER==='butthead'?[]:(G.boxes||[]).map((x,i)=>[x,i]).filter(([x])=>x.open).map(([x,i])=>{const when=x.eta||x.date||'',m=when.match(/^(\d{4})-(\d{2})/),store=[x.vendor,x.box].filter(Boolean).join(' ');
+      return{title:x.title||[x.vendor,x.box,'box'].filter(Boolean).join(' '),author:x.author,series:'',genre:'',release:when,ordered:'Preordered',store,ord:{state:ordBoxState(x),store,eta:x.eta||'',pending:false,key:'b'+i},publisher:'',cover:'',isNew:false,src:'box',owner:'goblin',etaKnown:!!x.eta,
         yr:m?+m[1]:9999,mo:m?+m[2]:99,moName:m?names[+m[2]-1]:'Date TBA',day:''};});
   // Com's list (Book Notification + orders) and Shereen's boxes: one or both, per the header.
   const items=(OWNER==='goblin'?[]:bcBuildItems().map(it=>Object.assign({owner:'butthead'},it))).concat(boxItems);
-  const seen=new Set(items.map(it=>bcKey(it.title))),openL=bcOpenLines();
+  const seen=new Set(items.map(it=>bcKey(it.title)));
   (G.indBooks||[]).forEach(b=>{
     if(b.owned||b.read)return;
     const pd=(b.pubDate||'').trim(),tba=/^tba$/i.test(pd);
@@ -4196,11 +4199,11 @@ function renderComingUp(){
     if(!tba&&!m)return;
     // a tracked book on an open order shows Ordered — and stays listed
     // while it is out but not in hand (Still waiting), like a box
-    const ol=bcOpenLineFor(b,openL);
+    const ol=ordOpenFor(b,b.owner||'butthead');
     if(m&&pd<=todayIso.slice(0,pd.length)&&!ol)return; // already out at its own precision
     const k=bcKey(b.title);if(seen.has(k))return;seen.add(k);
     const yr=tba?9999:+m[1],mo=tba?99:(m[2]?+m[2]:0);
-    items.push({owner:b.owner||'butthead',title:b.title,author:b.author,series:b.series==='Standalones'?'':b.series,genre:b.type,release:tba?'TBA':pd,ordered:ol?'Preordered':'',store:ol?ol.store||'':'',pendingOrder:!!(ol&&ol.pending),publisher:b.publisher,cover:'',src:'register',
+    items.push({owner:b.owner||'butthead',title:b.title,author:b.author,series:b.series==='Standalones'?'':b.series,genre:b.type,release:tba?'TBA':pd,ordered:ol?'Preordered':'',store:ol?ol.store||'':'',pendingOrder:!!(ol&&ol.pending),ord:ol,publisher:b.publisher,cover:'',src:'register',
       yr,mo,moName:tba?'Date TBA':(mo?names[mo-1]:'Sometime'),day:m&&m[3]?String(+m[3]):''});
   });
   // Month buckets: ahead ascending, then Date TBA, then the last three
@@ -4219,7 +4222,7 @@ function renderComingUp(){
     if(!label[k])label[k]=it.moName==='Date TBA'?'Date TBA':(past(it)?((it.src==='box'||it.ordered==='Preordered')?'Still waiting · ':'Out now · '):'')+(it.mo?it.moName:'Sometime')+(it.yr!==cy&&it.yr!==9999?' '+it.yr:'');});
   const ahead=Object.keys(byMo).filter(k=>k>=curKey).sort(),behind=Object.keys(byMo).filter(k=>k<curKey).sort().reverse();
   const state=it=>it.ordered==='Have'?['b-green','Have it']:it.ordered==='Preordered'?['b-gold','Ordered'+(it.store?' · '+esc(it.store):'')]:it.ordered==='Scheduled'?['b-teal','On the way']:['b-coral','Not ordered'];
-  const srcBadge=it=>it.src==='bn'?'<span class="badge b-purple" style="font-size:9px">Book Notification</span>':it.src==='register'?'<span class="badge b-gray" style="font-size:9px">tracked</span>':it.src==='box'?'<span class="badge b-purple" style="font-size:9px">Book Box</span>':it.src==='order'?'<span class="badge b-gray" style="font-size:9px">Book Orders</span>':'<span class="badge b-gray" style="font-size:9px">Interested</span>';
+  const srcBadge=it=>it.src==='bn'?'<span class="badge b-purple" style="font-size:9px">Book Notification</span>':it.src==='register'?'<span class="badge b-gray" style="font-size:9px">tracked</span>':it.src==='box'?'<span class="badge b-purple" style="font-size:9px">Book Box</span>':it.src==='order'?'<span class="badge b-gray" style="font-size:9px">Orders</span>':'<span class="badge b-gray" style="font-size:9px">Interested</span>';
   const card=it=>{const[bc,txt]=state(it);
     const tint=it.ordered==='Have'?'background:#f8f8f6;border-color:#d8d6ce;opacity:0.65':it.ordered==='Preordered'?'background:#fffdf0;border-color:#e8d88a;border-width:1.5px':it.ordered==='Scheduled'?'background:#fff;border-color:var(--border)':'background:#fff8f7;border-color:#e8b0a8;border-width:1.5px';
     const when=it.moName==='Date TBA'?'TBA':(it.mo?it.moName.slice(0,3):'')+(it.day?' '+it.day:'')+(it.yr!==cy&&it.yr!==9999?' '+it.yr:'');
@@ -4228,7 +4231,7 @@ function renderComingUp(){
       <div style="font-size:12px;font-weight:500;color:var(--text);line-height:1.3">${esc(it.title)}</div>
       ${sub?`<div style="font-family:var(--font-m);font-size:10px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(sub)}</div>`:''}
       <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:2px;align-items:center">
-        <span class="badge ${bc}" style="font-size:9px">${txt}</span>
+        ${it.ord&&it.ordered!=='Have'?ordChip(it.ord,true).replace('class="badge ','style="font-size:9px" class="badge '):`<span class="badge ${bc}" style="font-size:9px">${txt}</span>`}
         <span class="badge b-teal" style="font-size:9px">${it.src==='box'&&!it.etaKnown?'charged '+esc(when)+' · no ETA':'📅 '+esc(when)}</span>
         ${srcBadge(it)}
         ${it.genre?`<span class="badge b-purple" style="font-size:9px">${esc(it.genre)}</span>`:''}
@@ -4377,32 +4380,128 @@ function decorateOrderPending(){
   if(!G.pendOrd)return;
   document.querySelectorAll('[data-okey]').forEach(el=>{
     const old=el.querySelector('.log-badge-pend');
-    const m=el.getAttribute('data-olist')==='box'?G.pendOrd.box:G.pendOrd.mail;
-    const sets=m.get(el.getAttribute('data-okey'));
+    const box=el.getAttribute('data-olist')==='box',m=box?G.pendOrd.box:G.pendOrd.mail,oid=el.getAttribute('data-oid');
+    // an update that named the order by id (2026-12-02) keys on the id
+    const sets=(!box&&oid&&m.get('id:'+oid))||m.get(el.getAttribute('data-okey'));
     if(old)old.remove();
     if(sets)el.insertAdjacentHTML('beforeend',ordPendChip(sets));
   });
 }
 
-function renderBookMail(orders){
-  const pending=orders.filter(o=>o.delivered!=='Cancelled'&&(o.delivered==='Unfulfilled'||o.paid==='Unpaid'));
-  const ful=orders.filter(o=>o.delivered==='Fulfilled'&&o.paid==='Paid');
-  // Books ordered excludes cancelled orders — those books are never coming.
-  document.getElementById('tbb-m').innerHTML=mH(orders.length,'Total orders')+mH(ful.length,'Fulfilled','','t')+mH(pending.length,'Pending','','c')+mH(orders.filter(o=>o.delivered!=='Cancelled').reduce((s,o)=>s+o.count,0),'Books ordered');
-  // An order with lines is pending only for what is still to come: a 22-line
-  // Tombolo order with one book outstanding listed all 22 as Unfulfilled
-  // (John, 2026-10-07). Open lines name the card, arrived ones are counted.
-  const lineName=l=>l.title||(l.series&&l.seq?`${l.series} #${l.seq}`:l.series||(linePlaceholder(l)?'book not announced yet':''));
-  const split=o=>{const lines=o.lines||[];return{lines,open:lines.filter(l=>l.status==='ordered'||l.status==='shipped'),done:lines.filter(l=>l.status==='arrived')};};
-  const partLabel=o=>{const{lines,done,open}=split(o);if(o.delivered==='Fulfilled')return'Fulfilled';if(o.tracking||open.some(l=>l.status==='shipped'))return'Shipped';return lines.length&&done.length?'Partly arrived':o.delivered;};
-  document.getElementById('tbb-orders').innerHTML=pending.map(o=>{const{lines,open,done}=split(o);
-    const sl=o.paid==='Unpaid'?'Unpaid':partLabel(o),sb=sl==='Unpaid'?'b-coral':sl==='Shipped'?'b-teal':'b-gold';
-    const books=open.length?open.map(lineName).filter(Boolean).join('; '):(o.books||(o.sub&&o.sub!=='N/A'?o.sub+' credit — TBD':'TBD'));
-    const eta=open.map(l=>l.eta).filter(Boolean).sort()[0];
-    const part=lines.length&&done.length?` <span class="ms">· ${done.length} of ${lines.length} arrived</span>`:'';
-    return`<div class="or"><div style="font-family:var(--font-m);font-size:11px;color:var(--text3)">${o.date}${eta?`<br>due ${esc(eta)}`:''}</div><div style="font-size:12px">${esc(books)}${part}</div><div style="font-size:11px;color:var(--text3)">${esc(o.series||(o.type==='Sub'?(o.sub&&o.sub!=='N/A'?o.sub+' sub':'sub'):'—'))}</div><div style="font-family:var(--font-m);font-size:10px;color:var(--text3)">${o.order||'—'}${o.store?`<br><span style="font-family:var(--font)">${esc(o.store)}</span>`:''}</div><div data-okey="${esc(ordKeyMail(o))}"><span class="badge ${sb}">${sl}</span></div></div>`;}).join('');
-  document.getElementById('tbb-all').innerHTML=[...orders].reverse().map(o=>`<tr><td style="font-family:var(--font-m);font-size:11px;white-space:nowrap">${o.date}</td><td style="font-family:var(--font-m);font-size:11px;white-space:nowrap">${esc(o.fulfil||'—')}</td><td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${o.books||'—'}</td><td>${o.series||'—'}</td><td>${o.author||'—'}</td><td>${esc(o.store||'—')}</td><td>${esc(o.type||'—')}${o.type==='Sub'&&o.sub&&o.sub!=='N/A'?' · '+esc(o.sub):''}</td><td class="nr">${o.count||1}</td><td style="white-space:nowrap" data-okey="${esc(ordKeyMail(o))}">${o.delivered==='Cancelled'?'<span class="badge b-gray">Cancelled</span>':`<span class="badge ${o.paid==='Paid'?'b-green':'b-coral'}">${o.paid}</span> <span class="badge ${o.delivered==='Fulfilled'?'b-teal':'b-gold'}">${partLabel(o)}</span>`}</td></tr>`).join('');
-  decorateOrderPending();
+// ── Orders: one vocabulary everywhere (2026-12-02) ────────────────────────
+// John: "unify the tracking, updating, and location" of orders. Buying ›
+// Orders is the one place to see and update them (LOG.renderOrders); Home's
+// Arriving window draws the same rows with the same buttons, and the TBR,
+// Coming Up and the flyer ask the same "is it on order?" (ordOpenFor) and
+// show the same words in the same colours. "Pending" means only "waiting
+// for jerry to sync". docs/ORDERS.md.
+const ORD_STATE={ordered:['b-gold','Ordered'],shipped:['b-teal','Shipped'],late:['b-coral','Late'],
+  arrived:['b-green','Arrived'],cancelled:['b-gray','Cancelled'],planned:['b-gray','Not ordered yet']};
+function ordBadge(st,extra){const[c,t]=ORD_STATE[st]||ORD_STATE.ordered;return`<span class="badge ${c}">${t}${extra?' · '+esc(extra):''}</span>`;}
+const isoD=v=>/^\d{4}-\d{2}-\d{2}$/.test(String(v||'').trim());
+// Order dates are text in two shapes (the sheet era wrote "May 9, 2025"):
+// ISO either way, '' when neither ("Multiple", blank).
+function ordIso(s){
+  s=String(s||'').trim();let m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return m[0];
+  m=s.match(/^([A-Za-z]{3,})\.?\s+(\d{1,2}),?\s+(\d{4})$/);
+  if(m){const i=MONTHS.findIndex(x=>x.toLowerCase().startsWith(m[1].slice(0,3).toLowerCase()));if(i>=0)return`${m[3]}-${String(i+1).padStart(2,'0')}-${String(+m[2]).padStart(2,'0')}`;}
+  return'';
+}
+// "Sep 23" this year, "Sep 23, 2025" otherwise (always with the year when
+// asked); text that is no date comes back as it is.
+function ordDate(s,withYear){
+  const i=ordIso(s);if(!i)return String(s||'').trim();
+  const[y,mo,d]=i.split('-').map(Number);
+  return MONTHS[mo-1].slice(0,3)+' '+d+(withYear||String(y)!==LOG.today().slice(0,4)?', '+y:'');
+}
+function ordAddDays(iso,n){const t=iso.split('-').map(Number);return new Date(Date.UTC(t[0],t[1]-1,t[2]+n)).toISOString().slice(0,10);}
+function ordDaysBetween(a,b){const p=s=>{const t=s.split('-').map(Number);return Date.UTC(t[0],t[1]-1,t[2]);};return Math.round((p(b)-p(a))/864e5);}
+// A line is on order while ordered or shipped. Shipped also when an ordered
+// line carries a ship date or a tracking number; late when its date (the
+// release, for a pre-order) has passed and it has not shipped.
+function ordLineOpen(l){return l.status==='ordered'||l.status==='shipped';}
+function ordLineState(l,td){
+  if(l.status==='cancelled')return'cancelled';
+  if(l.status==='arrived')return'arrived';
+  if(l.status==='shipped'||l.shippedOn||l.tracking)return'shipped';
+  return isoD(l.eta)&&l.eta<(td||LOG.today())?'late':'ordered';
+}
+// An order (Com's ledger) from its lines; one without lines (before
+// migration 029) from its own Delivered / tracking.
+function ordMailState(o,L,td){
+  if(o.delivered==='Cancelled')return'cancelled';
+  const live=(L||o.lines||[]).filter(l=>l.status!=='cancelled');
+  if(live.length){
+    const st=live.filter(ordLineOpen).map(l=>ordLineState(l,td));
+    return!st.length?'arrived':st.includes('late')?'late':st.includes('shipped')?'shipped':'ordered';
+  }
+  if(o.delivered==='Fulfilled')return'arrived';
+  return o.tracking?'shipped':'ordered';
+}
+// Open = something still to come, or not paid yet (an order paid at pickup).
+function ordMailOpen(o,L){
+  if(o.delivered==='Cancelled')return false;
+  const live=(L||o.lines||[]).filter(l=>l.status!=='cancelled');
+  if(live.length)return live.some(ordLineOpen)||o.paid==='Unpaid';
+  return o.delivered!=='Fulfilled'||o.paid==='Unpaid';
+}
+// Shereen's boxes: only rows her sheet marks Ordered count as on the way
+// (John, 2026-09-23); pencilled-in rows are "not ordered yet".
+function ordBoxState(b,td){
+  if(b.ordered==='CANCELLED')return'cancelled';
+  if(b.received)return'arrived';
+  if(!b.open)return'planned';
+  if(b.tracking)return'shipped';
+  return isoD(b.eta)&&b.eta<(td||LOG.today())?'late':'ordered';
+}
+// One title key for matching a book to an order: case, a leading article,
+// "Vol."/"Volume", brackets and punctuation fold away ("Kaiju No. 8, Vol. 14"
+// = "Kaiju No 8 Vol 14"; × is x).
+function ordKey(t){return String(t||'').toLowerCase().replace(/×/g,'x').replace(/\([^)]*\)/g,' ').replace(/^\s*(the|a|an)\s+/,'').replace(/\b(vol|volume)\b\.?/g,' ').replace(/[^a-z0-9]/g,'');}
+// Is this book on order? The one answer for the TBR, Coming Up and the flyer
+// (they each had their own). Com's books: an open line by title, or by
+// series + number; lines of an order still in the inbox count (pending);
+// an old order without lines by its Books text. Shereen's: an open box by
+// title. → {state, store, eta, pending, key} — key opens the order
+// (#order/<key>) — or null.
+// Keys are worked out once per load of the data (the TBR and Home ask for
+// thousands of books); a new bundle, a harness stub or an inbox poll that
+// changes a list builds them again.
+let _ordIx=null;
+function ordIndex(){
+  const src=[G.orderLines,G.pendLines,G.orders,G.boxes],lens=src.map(a=>(a||[]).length);
+  if(_ordIx&&_ordIx.src.every((a,i)=>a===src[i])&&_ordIx.lens.every((n,i)=>n===lens[i]))return _ordIx;
+  const key=l=>({l,k:ordKey(l.title),sk:l.series?ordKey(l.series):'',seq:parseFloat(l.seq)});
+  return _ordIx={src,lens,
+    lines:(G.orderLines||[]).filter(ordLineOpen).map(key),
+    pend:(G.pendLines||[]).map(key),
+    legacy:(G.orders||[]).filter(o=>!(o.lines||[]).length&&o.delivered==='Unfulfilled').map(o=>({o,k:ordKey(o.books),cs:(o.contains||'').split('\n').map(c=>ordKey(contentTitle(c))).filter(Boolean)})),
+    boxes:(G.boxes||[]).map((x,i)=>({x,i,k:x.open&&x.title?ordKey(x.title):''})).filter(y=>y.k)};
+}
+function ordOpenFor(b,owner){
+  if(!b)return null;
+  const k=ordKey(b.title),sk=b.series&&b.series!=='Standalones'?ordKey(b.series):'',seq=parseFloat(b.seq);
+  if(!k&&!(sk&&!isNaN(seq)))return null;
+  const ix=ordIndex(),td=LOG.today();
+  if(owner==='goblin'){
+    const y=k&&ix.boxes.find(y=>y.k===k||(k.length>=8&&y.k.includes(k)));
+    return y?{state:ordBoxState(y.x,td),store:[y.x.vendor,y.x.box].filter(Boolean).join(' '),eta:y.x.eta||'',pending:false,key:'b'+y.i}:null;
+  }
+  const same=y=>(k&&y.k===k)||(sk&&y.sk===sk&&!isNaN(seq)&&y.seq===seq);
+  const l=ix.lines.find(same);
+  if(l)return{state:ordLineState(l.l,td),store:l.l.store||'',eta:l.l.eta||'',pending:false,key:l.l.orderId?String(l.l.orderId):''};
+  const p=ix.pend.find(same);
+  if(p)return{state:'ordered',store:p.l.store||'',eta:p.l.eta||'',pending:true,key:''};
+  if(!k)return null;
+  const o=ix.legacy.find(y=>y.k.includes(k)||y.cs.includes(k));
+  return o?{state:o.o.tracking?'shipped':'ordered',store:o.o.store||'',eta:'',pending:false,key:String(o.o.id)}:null;
+}
+// The shared "on order" badge: Ordered / Shipped / Late · shop · due date.
+// Tapping it opens that order in Buying › Orders.
+function ordChip(o,short){
+  const[c,t]=ORD_STATE[o.state]||ORD_STATE.ordered;
+  const txt=[t,o.store,!short&&o.state!=='shipped'&&isoD(o.eta)?'due '+ordDate(o.eta):'',o.pending?'pending':''].filter(Boolean).join(' · ');
+  return o.key&&!o.pending?`<button class="badge ${c} ord-chip" title="open the order" onclick="event.stopPropagation();runHashAction('order/${esc(o.key)}')">${esc(txt)}</button>`:`<span class="badge ${c}">${esc(txt)}</span>`;
 }
 
 function parseGrowthMetrics(vals){
@@ -4729,7 +4828,7 @@ function switchTab(id,sec,fromSection){
   curTab=id;
   // Log tabs reflect live inbox state — always re-render on visit (no charts, cheap)
   if(!rendered.has(id)){renderTab(id);rendered.add(id);}
-  else if(id==='home'||id==='logbook'||id==='logorders'||id==='logpending'||id==='logproposed'||id==='logmeta'||id==='logsheet')renderTab(id);
+  else if(id==='home'||id==='bookmail'||id==='logbook'||id==='logpending'||id==='logproposed'||id==='logmeta'||id==='logsheet')renderTab(id);
   if(!fromSection){curSec=sec;updateHash(sec,id);}
 }
 
@@ -4758,12 +4857,13 @@ window.addEventListener('popstate',()=>{navFromHistory=true;try{restoreFromHash(
 
 // Action links for the phone widget (docs/WIDGET.md): #scan opens the ISBN
 // camera, #add the Books search, #order the new-order form, #order/<id> that
-// order's card, #tbr (or #read) the TBR. Each lands on the tab and does the
-// one thing, then the hash settles to the ordinary sec/tab form.
+// order's card (#order/b<n> one of Shereen's boxes) — both in Buying › Orders
+// since 2026-12-02 — #tbr (or #read) the TBR. Each lands on the tab and does
+// the one thing, then the hash settles to the ordinary sec/tab form.
 const HASH_ACTIONS={
   scan:['log','logbook',()=>LOG.scanIsbn()],
   add:['log','logbook',()=>{const q=document.getElementById('log-q');if(q){q.focus();q.scrollIntoView({block:'center'});}}],
-  order:['log','logorders',arg=>{if(arg&&/^\d+$/.test(arg))return LOG.openOrder(+arg);const f=document.getElementById('log-orderform');if(f)f.scrollIntoView({block:'start'});}],
+  order:['buying','bookmail',arg=>{if(arg&&/^(\d+|b\d+)$/.test(arg))return LOG.openOrder(arg);LOG.ordNewToggle(true);}],
   tbr:['reading','tbr',null],read:['reading','tbr',null],
   home:['home','home',null],
   register:['tracking','register',arg=>{if(arg)openRegister(decodeURIComponent(arg));}],
@@ -4787,8 +4887,11 @@ function restoreFromHash(){
     else{try{hash=(localStorage.getItem(LS_LAST_TAB)||'').replace('#','');}catch(e){}}
   }
   const[sec,tab]=hash.split('/');
+  // Log › Orders moved to Buying › Orders (2026-12-02): old bookmarks and
+  // the widget's last link land there
+  if(tab==='logorders'){switchSection('buying','bookmail');return;}
   const validSecs=new Set(['home','tracking','reading','buying','collecting','bookclub','log']);
-  const validTabs=new Set(['home','overview','bytype','genre','universe','register','rooms','tbr','plan','history','thisyear','completion','byseries','toread','comingup','bookmail','toacquire','someday','libgrowth','buythisyear','col-fr','col-dl','col-sr','flyer','bnauthors','logbook','logorders','logpending','logproposed','logmeta','logsheet','col-awards']);
+  const validTabs=new Set(['home','overview','bytype','genre','universe','register','rooms','tbr','plan','history','thisyear','completion','byseries','toread','comingup','bookmail','toacquire','someday','libgrowth','buythisyear','col-fr','col-dl','col-sr','flyer','bnauthors','logbook','logpending','logproposed','logmeta','logsheet','col-awards']);
   const validFRTabs=new Set(['fr-overview','fr-series','fr-completion']);
   const validDLTabs=new Set(['dl-overview','dl-series','dl-completion']);
   const validSRTabs=new Set(['sr-overview','sr-publisher','sr-completion']);
@@ -4840,7 +4943,7 @@ function renderTabInner(id){
   else if(id==='byseries')renderBySeries();
   else if(id==='toread')renderToRead(bm);
   else if(id==='comingup')renderComingUp();
-  else if(id==='bookmail')renderBookMail(H?G.orders:[]);
+  else if(id==='bookmail')LOG.renderOrders();   // Buying › Orders: both ledgers, by the header's reader
   else if(id==='toacquire')renderToAcquire(G.workRows||G.bookRows,H?G.interested:{up:[],sd:[]});
   else if(id==='someday')renderSomeday(H?G.interested:{up:[],sd:[]});
   else if(id==='libgrowth')renderLibGrowth(H?G.growthMetrics:[],G.books);
@@ -4848,7 +4951,6 @@ function renderTabInner(id){
   else if(id==='flyer')renderBookClub();
   else if(id==='bnauthors')renderBnAuthors();
   else if(id==='logbook')LOG.renderBook();
-  else if(id==='logorders')LOG.renderOrders();
   else if(id==='logpending')LOG.renderPending();
   else if(id==='logproposed')LOG.renderProposed();
   else if(id==='logsheet')LOG.renderSheet();
@@ -5973,15 +6075,11 @@ function bcRelParts(rel){
   return{mo:99,moName:'Date TBA',day:''};
 }
 // The open order lines (ordered or shipped, plus the ones still queued in
-// the inbox) and the one that names a book: by exact title, else by series
-// + number. Buying › Book Orders is the ledger; the flyer and Coming Up ask
-// it so a pre-order nobody listed still shows as ORDERED (John, 2026-10-06).
+// the inbox): Buying › Orders is the ledger, and a pre-order nobody listed
+// still gets its own flyer card as ORDERED (John, 2026-10-06). Whether a
+// book is on order is ordOpenFor's one answer (2026-12-02).
 function bcOpenLines(){
-  return[...(G.orderLines||[]).filter(l=>l.status==='ordered'||l.status==='shipped'),...(G.pendLines||[]).map(l=>Object.assign({status:'ordered',pending:true},l))];
-}
-function bcOpenLineFor(b,lines){
-  const k=bcKey(b.title||'');
-  return(lines||bcOpenLines()).find(l=>(k&&l.title&&bcKey(l.title)===k)||(l.series&&l.seq&&b.series&&b.seq&&bcKey(l.series)===bcKey(b.series)&&parseFloat(l.seq)===parseFloat(b.seq)))||null;
+  return[...(G.orderLines||[]).filter(ordLineOpen),...(G.pendLines||[]).map(l=>Object.assign({status:'ordered',pending:true},l))];
 }
 function bcBuildItems(){
   const items=[],seen=new Map();
@@ -6013,7 +6111,7 @@ function bcBuildItems(){
      if(!l.title)continue;
      const k=bcKey(l.title);if(have.has(k))continue;have.add(k);
      const b=reg(l.title);
-     const it={title:l.title,author:l.author||(b&&b.author)||'',series:l.series||(b&&b.series!=='Standalones'?b.series:'')||'',genre:(b&&b.type)||'',release:l.eta||(b&&b.pubDate)||'',ordered:'Preordered',store:l.store||'',pendingOrder:!!l.pending,publisher:(b&&b.publisher)||'',isbn:'',notes:'',cover:'',isNew:false,src:'order'};
+     const it={title:l.title,author:l.author||(b&&b.author)||'',series:l.series||(b&&b.series!=='Standalones'?b.series:'')||'',genre:(b&&b.type)||'',release:l.eta||(b&&b.pubDate)||'',ordered:'Preordered',store:l.store||'',pendingOrder:!!l.pending,ord:{state:l.pending?'ordered':ordLineState(l),store:l.store||'',eta:l.eta||'',pending:!!l.pending,key:l.orderId&&!l.pending?String(l.orderId):''},publisher:(b&&b.publisher)||'',isbn:'',notes:'',cover:'',isNew:false,src:'order'};
      seen.set(k,it);items.push(it);}}
   // HAVE IT / ORDERED come from the register and the open orders, not only
   // the sheet's Ordered column: a book either owner owns is had, and a title
@@ -6027,18 +6125,15 @@ function bcBuildItems(){
   const sn=a=>{const out=new Set();(a||'').split(/\s+(?:and|with|&)\s+|\s*;\s*/i).forEach(person=>{const s=person.trim();if(!s)return;let last;if(s.includes(',')){last=s.split(',')[0].trim().split(/\s+/).pop();}else{const p=s.split(/\s+/).filter(x=>x.length>1&&!/\.$/.test(x));last=p[p.length-1];}if(last)out.add(last.toLowerCase());});return out;};
   const owned=new Map();
   (G.allIndBooks||[]).filter(b=>b.owned).forEach(b=>{const k=nl(b.title);if(k)(owned.get(k)||owned.set(k,[]).get(k)).push(sn(b.author));});
-  // Open orders name the book: the register's (with the shop and date) and
-  // the ones still queued in the inbox (logged from this flyer minutes ago).
-  const openOrders=(G.orders||[]).filter(o=>o.delivered!=='Fulfilled'&&o.delivered!=='Cancelled').map(o=>({k:nl(o.books),store:o.store||'',date:o.date||'',pending:false}));
-  (G.orderLines||[]).filter(l=>l.title&&(l.status==='ordered'||l.status==='shipped')).forEach(l=>openOrders.push({k:nl(l.title),store:l.store||'',date:l.date||'',pending:false,eta:l.eta||''}));
-  (G.pendLines||[]).filter(l=>l.title).forEach(l=>openOrders.push({k:nl(l.title),store:l.store||'',date:l.date||'',pending:true,eta:l.eta||''}));
-  if(G.pendOrd&&G.pendOrd.mail)for(const[k,sets]of G.pendOrd.mail)if(sets.__new)openOrders.push({k:nl(k.split('|')[1]),store:'',date:'',pending:true});
+  // On order: the one answer every view shares (ordOpenFor — open lines,
+  // the ones still queued in the inbox, an old order's Books text). An
+  // ordered book is never NEW! (2026-12-02).
   items.forEach(it=>{
     const k=nl(it.title),who=sn(it.author),owners=owned.get(k);
     const had=!!owners&&(!who.size||owners.some(o=>!o.size||[...who].some(w=>o.has(w))));
     if(had){it.ordered='Have';it.isNew=false;return;}
-    const oo=k&&it.ordered!=='Have'&&openOrders.find(t=>t.k&&t.k.includes(k));
-    if(oo){it.ordered='Preordered';it.store=oo.store;it.orderDate=oo.date;it.pendingOrder=oo.pending;if(oo.eta&&!it.release)it.release=oo.eta;}
+    const oo=it.ord||(k?ordOpenFor({title:it.title,series:'',seq:''},'butthead'):null);
+    if(oo){it.ordered='Preordered';it.isNew=false;it.ord=oo;it.store=oo.store;it.pendingOrder=oo.pending;if(oo.eta&&!it.release)it.release=oo.eta;}
   });
   // Release calendars read forward. ISO dates carry their year; a month-only
   // date (the Interested sheet) is this year when the month is upcoming or
@@ -6050,11 +6145,14 @@ function bcBuildItems(){
   items.forEach((it,i)=>{it.num=101+i;it.key=bcKey(it.title)+'|'+bcKey(it.author);});
   return items;
 }
+// What the card's burst says: had and ordered come before NEW! — a book on
+// order is not news (2026-12-02); shipped says so.
 function bcBurst(it){
-  if(it.isNew)return['bc-b-new','NEW!'];
   if(it.ordered==='Have')return['bc-b-gray','HAVE IT'];
+  if(it.ord&&it.ord.state==='shipped')return['bc-b-blue','SHIPPED ✓'];
   if(it.ordered==='Preordered')return['bc-b-gold','ORDERED ✓'];
   if(it.ordered==='Scheduled')return['bc-b-blue','ON THE WAY'];
+  if(it.isNew)return['bc-b-new','NEW!'];
   return['','GET IT!'];
 }
 // Book Club › Authors to follow. The register knows whom John buys; Book
@@ -6131,7 +6229,8 @@ function renderBookClub(){
           const tag=it.notes||BC_TAGS[it.genre]||'Don\'t miss this one!';
           const rel=it.moName==='Date TBA'?'TBA':(it.moName.slice(0,3)+(it.day?' '+it.day:'')).toUpperCase();
           const gettable=it.ordered!=='Have'&&it.ordered!=='Preordered'&&it.ordered!=='Scheduled';
-          const onOrder=it.ordered==='Preordered'?` · on order${it.store?' at '+bcEsc(it.store):''}${it.pendingOrder?' (pending)':''}`:'';
+          const ost=it.ord?it.ord.state:'ordered';
+          const onOrder=it.ordered==='Preordered'?` · ${ost==='shipped'?'shipped':ost==='late'?'late':'ordered'}${it.store?(ost==='shipped'?' from ':' at ')+bcEsc(it.store):''}${it.pendingOrder?' (pending)':''}`:'';
           return`<div class="bc-card${it.ordered==='Have'?' bc-have':''}">
             ${gettable?`<a class="bc-burst ${bcls}" href="${tomboloUrl(it.title)}" target="_blank" rel="noopener" title="find it at Tombolo Books">${btxt}</a>`:`<div class="bc-burst ${bcls}">${btxt}</div>`}
             <div class="bc-cov" data-cov="${bcEsc(it.key)}" data-t="${bcEsc(it.title)}" data-a="${bcEsc(it.author)}" data-i="${bcEsc(it.isbn)}" data-u="${bcEsc(it.cover||'')}"><div class="bc-cov-none">Cover<br>art<br>coming<br>soon!</div></div>
@@ -6160,7 +6259,7 @@ function renderBookClub(){
     </div>`).join('')||'<div style="font-size:12px;padding:8px 0">Nothing to order — you\'re all caught up!</div>';
   document.getElementById('bc-form-rows')._orderable=orderable;
   bcTally();
-  document.getElementById('bc-foot').textContent='The Library Book Club · sources: Interested sheet'+(G.bookClub&&G.bookClub.length?' + Book Notification ('+G.bookClub.length+' titles)':'')+((n=>n?' + '+n+' on order (Book Orders)':'')(all.filter(it=>it.src==='order').length))+' · covers via Open Library';
+  document.getElementById('bc-foot').textContent='The Library Book Club · sources: Interested sheet'+(G.bookClub&&G.bookClub.length?' + Book Notification ('+G.bookClub.length+' titles)':'')+((n=>n?' + '+n+' on order (Orders)':'')(all.filter(it=>it.src==='order').length))+' · covers via Open Library';
   bcFetchCovers();
 }
 function bcGetChecked(){try{return JSON.parse(localStorage.getItem('bcOrder')||'{}');}catch(e){return{};}}
@@ -6346,7 +6445,8 @@ const LOG=(()=>{
       const isBox=p.list==='bookboxes';
       const src=ev.type==='order_update'?(p.ref||{}):p;
       const tgt=isBox?m.box:m.mail;
-      const k=isBox?ordKeyBox(src):ordKeyMail(src);
+      // an update that names its order by id (2026-12-02) keys on the id
+      const k=isBox?ordKeyBox(src):ev.type==='order_update'&&src.id?'id:'+src.id:ordKeyMail(src);
       const sets=tgt.get(k)||{};
       Object.assign(sets,ev.type==='order_update'?(p.set||{}):{__new:true});
       tgt.set(k,sets);
@@ -7588,23 +7688,558 @@ const LOG=(()=>{
     if(ok){toast('Added “'+title+'” to inbox');isbnPrefill='';toggleAdd();clearSearch();}
   }
 
-  // ── Orders ──
-  // Two order models: Com's Book Mail is one row per order (paid/fulfilled);
-  // Shereen's Book Boxes is one row per book flowing through a subscription
-  // lifecycle (want?/ordered?/received?, vendor × box tier, ETA).
-  let orderStyle=null; // vendor/box picklists come from the vocab (Metadata tab)
+  // ── Orders (2026-12-02): one Orders view — Buying › Orders ──
+  // John: "unify the tracking, updating, and location" of orders. Log ›
+  // Orders, Buying › Book Orders and Home's Arriving each had their own look,
+  // words and buttons. Now Buying › Orders is the one place — tiles, ＋ New
+  // order, open orders as cards (late first, then shipped, then by date), the
+  // whole history — and Home's Arriving draws the same rows (rowHTML) with the
+  // same buttons. Two ledgers: Com's Book Mail (an order with a line per book;
+  // each book ships and arrives on its own) and Shereen's Book Boxes (one row
+  // per book). Keys: m<order id>, b<box index>, l<line id>; ctx says where a
+  // row is drawn — o (open orders), h (history), home — so an order shown in
+  // two places never shares an id with itself. docs/ORDERS.md.
+  let orderStyle=null;   // Both: which form ＋ New order shows (Com's order or Shereen's box)
   function orderRef(o){return{date:o.date,order:o.order,books:o.books,series:o.series,author:o.author};}
-  function setOrderStyle(s){orderStyle=s;renderOrders();}
+  // updates name the order by id (jerry's _find_bookmail_order); the bundle
+  // strings ride along for an inbox older than the id
+  function mailRef(o){return Object.assign({id:o.id},orderRef(o));}
+  // box updates carry the bundle strings incl. charge date: pre-logged boxes
+  // repeat (vendor, box) with blank titles
+  function boxRef(b){return{vendor:b.vendor,box:b.box,title:b.title,order:b.order,date:b.date};}
+  function orderById(id){return(G.orders||[]).find(o=>o.id===+id)||null;}
+  function boxAt(i){return(G.boxes||[])[+i]||null;}
+  function lineById(id){return(G.orderLines||[]).find(l=>l.id===+id)||null;}
+  function ordOwners(){return OWNER==='all'?['butthead','goblin']:[OWNER];}
+  const tintOf=owner=>OWNER==='all'?(owner==='goblin'?' own-gob':' own-com'):'';
+  const nk=t=>(t||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const PH_COVER='<div class="ct ct-ph" style="width:36px;height:54px;flex-shrink:0"><span style="font-size:18px">📦</span></div>';
+  const btn=(label,on,cls,title)=>`<button class="log-act${cls?' '+cls:''}"${title?` title="${esc(title)}"`:''} onclick="${on}">${label}</button>`;
+
+  // ── what is still in the inbox (the one pending overlay) ──
+  // pendingOf(type) — LOG's own: events of that type still in the inbox
+  function pendingLineSets(){return pendingOf('order_line_set');}
+  // order_line_set events in flight laid over the bundle's lines
+  function linesWithPending(o,ps){
+    const L=(o.lines||[]).map(l=>Object.assign({},l));
+    for(const ev of(ps||pendingLineSets())){const p=ev.payload||{};if(!p.ref||+p.ref.id!==o.id)continue;const l=L.find(x=>x.id===+((p.line||{}).id));if(!l)continue;
+      const st=p.set||{};if(st.status)l.status=st.status;if(st.tracking)l.tracking=st.tracking;if(st.arrived_on)l.arrivedOn=st.arrived_on;if(st.shipped_on)l.shippedOn=st.shipped_on;
+      if(st.eta)l.eta=st.eta;if(st.price)l.price=st.price;if(st.qty)l.qty=+st.qty||l.qty;
+      if(st.edition!=null)l.edition=st.edition;if(st.edition_format)l.editionFormat=st.edition_format;if(st.book_id)l.bookId=+st.book_id;
+      if(st.title)l.title=st.title;if(st.author)l.author=st.author;l.pending=true;}
+    return L;
+  }
+
+  // ── every order the header's reader can see, one shape for both ledgers ──
+  function mailEntry(o,ps,td){const L=linesWithPending(o,ps);return{kind:'m',key:'m'+o.id,o,L,owner:'butthead',state:ordMailState(o,L,td),open:ordMailOpen(o,L),date:ordIso(o.date),store:o.store||''};}
+  function boxEntry(b,i,td){return{kind:'b',key:'b'+i,b,i,owner:'goblin',state:ordBoxState(b,td),open:!!b.open,date:ordIso(b.date),store:[b.vendor,b.box].filter(Boolean).join(' ')};}
+  function ordEntries(){
+    const owners=ordOwners(),td=today(),ps=pendingLineSets(),out=[];
+    if(owners.includes('butthead'))(G.orders||[]).forEach(o=>out.push(mailEntry(o,ps,td)));
+    if(owners.includes('goblin'))(G.boxes||[]).forEach((b,i)=>out.push(boxEntry(b,i,td)));
+    return out;
+  }
+  function entryByKey(k){
+    k=String(k||'');
+    if(k[0]==='m'){const o=orderById(k.slice(1));return o?mailEntry(o,null,today()):null;}
+    if(k[0]==='b'){const b=boxAt(k.slice(1));return b?boxEntry(b,+k.slice(1),today()):null;}
+    return null;
+  }
+  // The card's name: what is still to come once part of an order is in (a
+  // 22-book Tombolo order with one left names that one — John, 2026-10-07).
+  function entryTitle(e){
+    if(e.kind==='b')return e.b.title||[e.b.vendor,e.b.box,'box'].filter(Boolean).join(' ');
+    const live=e.L.filter(l=>l.status!=='cancelled'),open=live.filter(ordLineOpen);
+    if(open.length&&open.length<live.length&&!open.some(linePlaceholder))return open.map(lineLabel).join('; ');
+    return mailTitle(e.o);
+  }
+  function entryCount(e){
+    if(e.state==='cancelled')return 0;
+    if(e.kind==='b')return 1;
+    const live=e.L.filter(l=>l.status!=='cancelled');
+    return live.length?live.reduce((s,l)=>s+(l.qty||1),0):(e.o.count||1);
+  }
+
+  // ── one book on order: the same row on Home and in an order's card ──
+  function rowOfLine(o,l){
+    const ph=linePlaceholder(l),subBox=!ph&&/^subscription/i.test(l.title||'');
+    return{kind:'line',key:'l'+l.id,owner:'butthead',o,l,ph,boxy:ph||subBox,
+      title:ph?subName(o)+' — book not announced yet':subBox?(o.store||'Subscription')+' box':lineLabel(l),
+      series:l.series,author:l.author,store:o.store||l.store||'',eta:l.eta,shippedOn:l.shippedOn,tracking:l.tracking,
+      arrivedOn:l.arrivedOn,qty:l.qty||1,price:l.price,pending:!!l.pending,isbn:l.isbn,state:ordLineState(l,today())};
+  }
+  function rowOfBox(b,i){
+    return{kind:'box',key:'b'+i,owner:'goblin',b,i,ph:false,boxy:!b.title,
+      title:b.title||[b.vendor,b.box,'box'].filter(Boolean).join(' '),series:'',author:b.author,store:[b.vendor,b.box].filter(Boolean).join(' '),
+      eta:b.eta,shippedOn:'',tracking:b.tracking,arrivedOn:ordIso(b.received),qty:1,price:'',pending:false,isbn:'',state:ordBoxState(b,today())};
+  }
+  function rowWhen(x){
+    if(x.state==='arrived')return'arrived'+(x.arrivedOn?' '+ordDate(x.arrivedOn):'');
+    if(x.state==='cancelled')return'cancelled';
+    if(x.state==='planned')return'pencilled in, not ordered'+(isoD(x.eta)?' · ETA '+ordDate(x.eta):'');
+    if(x.state==='shipped')return'shipped'+(x.shippedOn?' '+ordDate(x.shippedOn):'')+(x.tracking&&x.tracking!=='Shipped'?' · '+x.tracking:'');
+    if(!isoD(x.eta))return x.kind==='box'&&x.b.date?'charged '+ordDate(x.b.date)+' · no ETA':'no date yet';
+    const d=homeDaysAgo(x.eta);
+    if(d>45)return`due ${ordDate(x.eta)} — long overdue: arrived, or cancelled?`;
+    if(d>0)return`due ${ordDate(x.eta)} · ${d} day${d>1?'s':''} late`;
+    return d===0?'due today':`due ${ordDate(x.eta)}`;
+  }
+  // Buttons: Arrived (dated, back-datable) or Name it, Shipped — on Home and
+  // in the card alike; the card adds Edition, ✎ (date, price, copies,
+  // tracking) and ✕. Nothing while a change waits for jerry.
+  function rowButtons(x,ctx,compact){
+    const k=x.key,s=w=>`LOG.ordSlot('${ctx}','${k}','${w}')`,b=[];
+    if(x.pending)return'';
+    if(x.state==='arrived'||x.state==='cancelled')return x.kind==='box'&&!compact?btn('✎',s('box'),'','edit the box'):'';
+    if(x.kind==='line'){
+      b.push(x.ph?btn('Name it',s('name'),'primary','TBB has charged the subscription: name the book once it is announced, then mark it arrived'):btn('Arrived',s('arr')));
+      if(x.state!=='shipped'&&!x.ph)b.push(btn('Shipped',s('ship')));
+      if(!compact){
+        if(!x.ph)b.push(btn('Edition',s('ed'),'','an edition of a book already in the register — deluxe, special, a hardback'));
+        b.push(btn('✎',s('line'),'','due date, price, copies, tracking'));
+        b.push(btn('✕',`LOG.ordLineCancel(${x.o.id},${x.l.id})`,'warn','cancel this book'));
+      }
+    }else{
+      if(x.state!=='planned')b.push(btn('Arrived',s('arr')));
+      if(!compact){b.push(btn('✎',s('box'),'','edit the box'));if(x.state!=='planned')b.push(btn('✕',`LOG.ordBoxCancel(${x.i})`,'warn','mark the box cancelled'));}
+    }
+    return b.join('');
+  }
+  function ordRowHTML(x,ctx,compact){
+    const cov=x.boxy?PH_COVER:coverTile(x.title,x.owner,'',x.isbn||null,36,x.series||undefined);
+    const bits=[x.store,x.qty>1?'×'+x.qty:'',x.price?'$'+String(x.price).replace(/^\$/,''):'',!compact&&x.author?x.author:'',compact&&OWNER==='all'?OWNER_LABEL[x.owner]:''].filter(Boolean);
+    return`<div class="home-row ord-line${tintOf(x.owner)}" id="ord-row-${ctx}-${x.key}">${cov}<div class="home-row-i"><div class="home-row-t">${esc(x.title)}${x.kind==='line'?edBadge(x.l):''}</div><div class="home-row-s">${ordBadge(x.state,x.pending?'pending':'')}${esc(bits.join(' · '))}${bits.length?' · ':''}<span${x.state==='late'?' class="home-late"':''}>${esc(rowWhen(x))}</span></div></div><div class="ord-btns">${rowButtons(x,ctx,compact)}</div></div><div class="ord-slot" id="ord-slot-${ctx}-${x.key}"></div>`;
+  }
+
+  // ── an order as a card: header (tap to open), then its books and actions ──
+  function cardHTML(e,ctx){
+    const k=e.key,title=entryTitle(e);let meta,flag='',cov,ttl;
+    if(e.kind==='m'){
+      const o=e.o,live=e.L.filter(l=>l.status!=='cancelled'),arr=live.filter(l=>l.status==='arrived').length,open=live.filter(ordLineOpen);
+      const due=open.filter(l=>ordLineState(l)!=='shipped').map(l=>l.eta).filter(isoD).sort()[0];
+      meta=[o.store||'no shop','ordered '+ordDate(o.date),live.length>1?(arr?`${arr} of ${live.length} arrived`:`${live.length} books`):'',due?'due '+ordDate(due):'',o.type==='Sub'?subName(o):'',o.order];
+      if(o.paid==='Unpaid')flag='<span class="badge b-coral" title="not paid yet">unpaid</span>';
+      const first=open[0]||live[0];
+      cov=first&&!linePlaceholder(first)&&!/^subscription/i.test(first.title||'')?coverTile(lineLabel(first),'butthead','',first.isbn||null,36,first.series||undefined):PH_COVER;
+      ttl=`<div class="log-item-title" data-oid="${o.id}" data-okey="${esc(ordKeyMail(o))}">${esc(title)}</div>`;
+    }else{
+      const b=e.b;
+      meta=[e.store||'box',b.date?'charged '+ordDate(b.date):'',b.author,b.order?'#'+b.order:'',isoD(b.eta)&&e.open?'ETA '+ordDate(b.eta):'',b.want&&b.want!=='Yes'?'want: '+b.want:''];
+      cov=b.title?coverTile(b.title,'goblin','',null,36):PH_COVER;
+      ttl=`<div class="log-item-title" data-okey="${esc(ordKeyBox(b))}" data-olist="box">${esc(title)}</div>`;
+    }
+    return`<div class="log-item ord-card${tintOf(e.owner)}" id="ord-${ctx}-${k}"><div class="log-item-hd" onclick="LOG.ordToggle('${k}','${ctx}')">${cov}<div class="log-item-info">${ttl}<div class="log-item-meta">${esc(meta.filter(Boolean).join(' · '))}</div></div>${flag}${ordBadge(e.state)}</div><div class="log-exp" id="ord-exp-${ctx}-${k}"></div></div>`;
+  }
+  // The register's word on a book: "acquired <date>" answers "when did this
+  // edition arrive" — the arrival lives on the book row.
+  function regTag(t){const r=(G.allIndBooks||[]).find(b=>nk(b.title)===nk(t)&&(b.owner||'butthead')==='butthead');return r?(r.acquiredOn?' · acquired '+ordDate(r.acquiredOn,true):(r.owned?' · owned, no date on the book':' · in the register, not owned')):' · no exact register title';}
+  // The books on an old order without lines, one per line: declared
+  // omnibus contents when there are any, else the Books text as typed.
+  function orderTitles(o){const t=(o.contains||'').split('\n').map(contentTitle).filter(Boolean);return t.length?t:(o.books?[o.books]:[]);}
+  function bodyHTML(e,ctx){
+    const k=e.key,s=w=>`LOG.ordSlot('${ctx}','${k}','${w}')`,acts=[];
+    if(e.kind==='b'){
+      const b=e.b;
+      return`<div class="ord-note">${b.date?'Charged <b>'+esc(ordDate(b.date,true))+'</b>':'No charge date'}${b.received?' · arrived'+(ordIso(b.received)?' <b>'+esc(ordDate(b.received,true))+'</b>':''):''}${b.tracking?' · tracking '+esc(b.tracking):''}${b.notes?' · '+esc(b.notes):''}<div class="ms">From ${esc(OWNER_LABEL.goblin)}’s sheet (Book Boxes), nightly and by ⟳ Sync Shereen’s sheet; a change made here stands until her sheet’s row changes.</div></div>${ordRowHTML(rowOfBox(b,e.i),ctx,false)}`;
+    }
+    const o=e.o,L=e.L,open=L.filter(ordLineOpen),done=L.filter(l=>!ordLineOpen(l));
+    const note=`<div class="ord-note">Ordered <b>${esc(ordDate(o.date,true))}</b>${o.delivered==='Cancelled'?' · cancelled':!open.length&&o.fulfil?' · arrived <b>'+esc(ordDate(o.fulfil,true))+'</b>':''}${o.order?' · '+esc(o.order):''}${o.tracking&&o.tracking!=='Shipped'?' · tracking '+esc(o.tracking):''}${o.storeItem?` · at ${esc(o.store==='The Broken Binding'?'TBB':o.store||'the shop')}: ${esc(o.storeItem)}`:''}${o.contains?` · <span style="color:var(--purple)">omnibus of ${o.contains.split('\n').filter(Boolean).length}</span>`:''}</div>`;
+    if(o.paid==='Unpaid')acts.push(btn('Mark paid',`LOG.doOrderUpdate(${o.id},{paid:'Paid'})`));
+    if(L.length){
+      if(open.filter(l=>!linePlaceholder(l)&&!l.pending).length>1&&!open.some(linePlaceholder))acts.push(btn('All arrived',s('arrall')));
+      if(open.filter(l=>ordLineState(l)!=='shipped'&&!l.pending&&!linePlaceholder(l)).length>1)acts.push(btn('All shipped',s('shipall')));
+    }else if(e.open&&o.delivered!=='Fulfilled'){
+      acts.push(btn('Arrived',s('arr')));
+      acts.push(o.tracking?btn('Un-ship',`LOG.doOrderUpdate(${o.id},{tracking:''},true)`,'','marked shipped by mistake — back to ordered'):btn('Shipped',s('ship')));
+    }
+    acts.push(btn('Edit details',s('edit')));
+    if(o.delivered!=='Cancelled'&&(open.length||(!L.length&&o.delivered!=='Fulfilled')))acts.push(btn('Cancel order',`LOG.ordCancel(${o.id})`,'warn'));
+    const rows=open.map(l=>ordRowHTML(rowOfLine(o,l),ctx,false)).join('');
+    const doneRows=done.map(l=>`<div class="ord-dl"><span>${esc(lineLabel(l))}${edBadge(l)} <span class="ms">${l.status==='cancelled'?'cancelled':'arrived'+(l.arrivedOn?' '+esc(ordDate(l.arrivedOn,true)):'')}${l.pending?' · pending':''}${linePlaceholder(l)?'':(l.edition||l.editionFormat)&&l.bookId?' · its own copy of a register book':esc(regTag(l.title||''))}</span></span>${l.status!=='cancelled'&&!l.pending&&!linePlaceholder(l)?btn('Edition',`LOG.ordSlot('${ctx}','l${l.id}','ed')`,'','an edition of a book already in the register — deluxe, special, a hardback'):''}${l.title?`<button class="log-act" data-t="${esc(l.title)}" onclick="LOG.findInRegister(this.dataset.t)" title="find it on the Books tab">🔎 Find</button>`:''}</div><div class="ord-slot" id="ord-slot-${ctx}-l${l.id}"></div>`).join('');
+    const legacy=L.length?'':`<div class="ord-done">${orderTitles(o).map(t=>`<div class="ord-dl"><span>${esc(t)}<span class="ms">${esc(regTag(t))}</span></span><button class="log-act" data-t="${esc(t)}" onclick="LOG.findInRegister(this.dataset.t)" title="find it on the Books tab — Got it › Edition records a hardback or special edition">🔎 Find</button></div>`).join('')||'<span class="ms">no titles named</span>'}</div>`;
+    const doneHTML=!done.length?'':open.length&&done.length>4?`<details class="ord-done"><summary class="ms" style="cursor:pointer">${done.length} more — arrived or cancelled</summary>${doneRows}</details>`:`<div class="ord-done">${doneRows}</div>`;
+    return`${note}<div class="ord-acts">${acts.join('')}</div><div class="ord-slot" id="ord-slot-${ctx}-${k}"></div>${rows}${doneHTML}${legacy}`;
+  }
+  // Logged here, not applied by jerry yet: the order is in the list at once.
+  function pendCardHTML(ev){
+    const p=ev.payload||{},box=p.list==='bookboxes';
+    const title=box?(p.title||[p.vendor,p.box,'box'].filter(Boolean).join(' ')):(p.books||'(no books named)');
+    const meta=box?[[p.vendor,p.box].filter(Boolean).join(' '),p.date?'charged '+ordDate(p.date):'']:[p.store||'no shop',p.date?'ordered '+ordDate(p.date):'',p.order||'',(p.lines||[]).length>1?p.lines.length+' books':''];
+    return`<div class="log-item ord-card${tintOf(box?'goblin':'butthead')}"><div class="log-item-hd">${PH_COVER}<div class="log-item-info"><div class="log-item-title">${esc(title)}</div><div class="log-item-meta">${esc(meta.filter(Boolean).join(' · '))}</div></div><span class="log-badge-pend" title="logged here; jerry adds it on the next sync (~15 min)">pending · new</span></div></div>`;
+  }
+
+  // ── open / close; cards stay open across a redraw ──
+  const ordOpenCards=new Set();   // `${ctx}|${key}`
+  function ordToggle(k,ctx){
+    const el=document.getElementById(`ord-exp-${ctx}-${k}`);if(!el)return;
+    if(el.classList.contains('open')){el.classList.remove('open');el.innerHTML='';ordOpenCards.delete(ctx+'|'+k);return;}
+    const e=entryByKey(k);if(!e)return;
+    el.innerHTML=bodyHTML(e,ctx);el.classList.add('open');ordOpenCards.add(ctx+'|'+k);
+    decorateOrderPending();
+  }
+  function openCard(k){
+    const el=document.getElementById('ord-exp-o-'+k);if(el&&!el.classList.contains('open'))ordToggle(k,'o');
+    const card=document.getElementById('ord-o-'+k);if(card)card.scrollIntoView({block:'center'});
+  }
+  // A history row opens the same card under itself; an open order is
+  // updated on its card above instead.
+  function ordHistToggle(k){
+    const e=entryByKey(k);if(!e)return;
+    if(e.open&&document.getElementById('ord-o-'+k)){openCard(k);return;}
+    const tr=document.querySelector(`#ord-hist tr[data-ord="${k}"]`);if(!tr)return;
+    const nx=tr.nextElementSibling;
+    if(nx&&nx.classList.contains('ord-xrow')){nx.remove();ordOpenCards.delete('h|'+k);return;}
+    tr.insertAdjacentHTML('afterend',`<tr class="ord-xrow"><td colspan="9"><div id="ord-exp-h-${k}">${bodyHTML(e,'h')}</div></td></tr>`);
+    ordOpenCards.add('h|'+k);
+  }
+  function reopenCards(which){
+    for(const ck of[...ordOpenCards]){const[ctx,k]=ck.split('|');if(which&&ctx!==which)continue;ordOpenCards.delete(ck);
+      if(ctx==='o'&&document.getElementById('ord-exp-o-'+k))ordToggle(k,'o');
+      else if(ctx==='h'&&document.querySelector(`#ord-hist tr[data-ord="${k}"]`))ordHistToggle(k);}
+  }
+  // #order/<id> (#order/b<i> for a box): that order's card, open — on the
+  // open list, else its history row. Returns where it opened (o | h).
+  function openOrder(arg){
+    const k=/^b\d+$/.test(String(arg))?String(arg):'m'+(+arg),e=entryByKey(k);
+    if(!e){toast('That order is not in this bundle — reload',true);return null;}
+    if(!ordOwners().includes(e.owner)){toast(e.owner==='goblin'?'That box is Shereen’s — pick Shereen or Both in the header':'That order is Com’s — pick Com or Both in the header',true);return null;}
+    if(document.getElementById('ord-o-'+k)){openCard(k);return'o';}
+    let tr=document.querySelector(`#ord-hist tr[data-ord="${k}"]`);
+    if(!tr&&(ordYear||ordStore)){ordYear='';ordStore='';ordRenderHistory(ordEntries());tr=document.querySelector(`#ord-hist tr[data-ord="${k}"]`);}
+    if(!tr)return null;
+    if(!(tr.nextElementSibling&&tr.nextElementSibling.classList.contains('ord-xrow')))ordHistToggle(k);
+    tr.scrollIntoView({block:'center'});return'h';
+  }
+
+  // ── the small forms that open under a row or a card ──
+  function ordSlot(ctx,k,what){
+    const el=document.getElementById(`ord-slot-${ctx}-${k}`);if(!el)return;
+    if(el.dataset.w===what){el.innerHTML='';el.dataset.w='';return;}
+    const id=f=>`ord-${ctx}-${k}-${f}`,td=today(),val=f=>`document.getElementById('${id(f)}').value`;
+    let h='';
+    if(k[0]==='m'){
+      const o=orderById(k.slice(1));if(!o)return;
+      if(what==='arrall'||what==='arr')h=`<div class="log-frow"><label>Arrived</label><input type="date" id="${id('d')}" value="${td}"><button class="log-act primary" onclick="LOG.doOrderUpdate(${o.id},{delivered:'Fulfilled',fulfil:${val('d')}})">${what==='arrall'?'Confirm — every open book arrived':'Confirm arrival'}</button></div>`;
+      else if(what==='shipall')h=`<div class="log-frow"><label>Tracking</label><input id="${id('t')}" placeholder="tracking # (optional)"><button class="log-act primary" onclick="LOG.doLinesShipAll(${o.id},${val('t')}.trim())">Confirm — every ordered book shipped</button></div>`;
+      else if(what==='ship')h=`<div class="log-frow"><label>Tracking</label><input id="${id('t')}" placeholder="tracking # (optional)"><button class="log-act primary" onclick="LOG.doOrderUpdate(${o.id},{tracking:${val('t')}.trim()||'Shipped'})">Confirm shipped</button></div>`;
+      else if(what==='edit')h=mailEditHTML(o,ctx,k);
+    }else if(k[0]==='l'){
+      const l0=lineById(k.slice(1)),o=l0&&orderById(l0.orderId);if(!o)return;
+      const l=linesWithPending(o).find(x=>x.id===l0.id)||l0;
+      if(what==='arr')h=`<div class="log-frow"><label>Arrived</label><input type="date" id="${id('d')}" value="${td}"><button class="log-act primary" onclick="LOG.doLineSet(${o.id},${l.id},{status:'arrived',arrived_on:${val('d')}})">Confirm arrived</button></div>`;
+      else if(what==='ship')h=`<div class="log-frow"><label>Tracking</label><input id="${id('t')}" placeholder="tracking # (optional)"><button class="log-act primary" onclick="LOG.ordShipLine(${o.id},${l.id},'${id('t')}')">Confirm shipped</button></div>`;
+      else if(what==='name')h=nameHTML(o,l,ctx,k);
+      else if(what==='ed')h=editionHTML(o,l,ctx,k);
+      else if(what==='line')h=lineEditHTML(o,l,ctx,k);
+    }else if(k[0]==='b'){
+      const i=+k.slice(1),b=boxAt(i);if(!b)return;
+      if(what==='arr')h=`<div class="log-frow"><label>Arrived</label><input type="date" id="${id('d')}" value="${td}"><button class="log-act primary" onclick="LOG.doBoxUpdate(${i},{received:${val('d')}})">Confirm arrival</button></div>`;
+      else if(what==='box')h=boxEditHTML(b,i,ctx,k);
+    }
+    el.innerHTML=h;el.dataset.w=what;
+    if(what==='ship'||what==='shipall'||what==='name'){const f=el.querySelector('input:not([type=date])');if(f)f.focus();}
+  }
+  // A TBB subscription line charged before its book is named (jerry's Shop
+  // sync, 2026-11-05): name the announced book, then it can arrive — jerry
+  // refuses an arrival that names nothing.
+  function nameHTML(o,l,ctx,k){
+    const id=f=>`ord-${ctx}-${k}-${f}`,mine=(G.allIndBooks||[]).filter(b=>(b.owner||'butthead')==='butthead'&&!b.owned);
+    return`<div class="log-frow"><label>Book</label><input id="${id('title')}" list="${id('dlt')}" placeholder="the title TBB announced"></div>
+      <datalist id="${id('dlt')}">${mine.map(b=>`<option value="${esc(b.title)}">`).join('')}</datalist>
+      <div class="log-frow"><label>Author</label><input id="${id('author')}" list="${id('dla')}" placeholder="optional — tells same-titled books apart"></div>
+      <datalist id="${id('dla')}">${(G.authors||[]).map(a=>`<option>${esc(a.name)}</option>`).join('')}</datalist>
+      <div class="log-frow"><label>Arrived</label><input type="date" id="${id('d')}" value="${today()}"></div>
+      <button class="log-act primary" onclick="LOG.doLineName(${o.id},${l.id},'${ctx}',false)">Save</button>
+      <button class="log-act" onclick="LOG.doLineName(${o.id},${l.id},'${ctx}',true)">Save — it has arrived</button>
+      <div class="ms" style="margin-top:4px">TBB marks a subscription fulfilled when it reaches US customs — mark it arrived when it is in your hands.</div>`;
+  }
+  async function doLineName(orderId,lineId,ctx,arrived){
+    const val=f=>((document.getElementById(`ord-${ctx}-l${lineId}-${f}`)||{}).value||'').trim();
+    const title=val('title'),author=val('author'),d=val('d')||today();
+    if(!title)return toast('Type the book’s title',true);
+    const set=Object.assign({title},author?{author}:{},arrived?{status:'arrived',arrived_on:d}:{});
+    const ok=await doLineSet(orderId,lineId,set,true);
+    if(ok){toast(arrived?`“${title}” logged as arrived — owned when jerry catches up`:`Named: “${title}”`);ordRefresh();}
+  }
+  // An order line that is an EDITION of a book already in the register
+  // (John, 2026-11-04: "how do I log that some of my orders are deluxe
+  // versions of books I already own?"): name the book and the edition, and
+  // jerry records the line as its own copy of that book when it arrives —
+  // at once if it already has. Titles like "… (Deluxe Hardcover Edition)"
+  // are caught on arrival anyway; this covers the rest and says which book.
+  const ED_TAIL=/^(.+?)[\s:,;\-–—]*(?:\(([^()]*\b(?:edition|deluxe|hardcover|collector'?s|anniversary|illustrated|signed|exclusive)\b[^()]*)\)|(\b(?:deluxe|special|collector'?s|anniversary|illustrated|signed|exclusive|limited)\b.*\b(?:edition|ed|hardcover|hc)\.?))\s*$/i;
+  function splitEdition(t){const m=String(t||'').trim().match(ED_TAIL);if(!m)return null;const base=m[1].replace(/[\s:,;\-–—]+$/,''),label=(m[2]||m[3]||'').trim();return base&&label?{base,label}:null;}
+  function edBadge(l){return l.edition||l.editionFormat?` <span class="badge b-gold" title="arrives as its own copy of the register book">${esc(l.edition||l.editionFormat)}${l.pending?' · pending':''}</span>`:'';}
+  function editionHTML(o,l,ctx,k){
+    const id=f=>`ord-${ctx}-${k}-${f}`,mine=(G.allIndBooks||[]).filter(b=>(b.owner||'butthead')==='butthead'&&b.id);
+    const seen=new Set(),dupe=new Set();mine.forEach(b=>{const t=nk(b.title);if(seen.has(t))dupe.add(t);seen.add(t);});
+    const optOf=b=>dupe.has(nk(b.title))?`${b.title} — ${realSeries(b)||'standalone'}${b.seq?' #'+b.seq:''}`:b.title;
+    const linked=l.bookId&&mine.find(b=>b.id===l.bookId),sp=splitEdition(l.title);
+    G._edOpts=G._edOpts||{};G._edOpts[l.id]=mine.map(b=>[optOf(b),b.id]);
+    return`<div class="log-frow"><label>Edition of</label><input id="${id('edof')}" list="${id('dle')}" value="${esc(linked?optOf(linked):sp?sp.base:'')}" placeholder="the book you already have"></div>
+      <datalist id="${id('dle')}">${mine.filter(b=>b.owned).map(b=>`<option value="${esc(optOf(b))}">`).join('')}</datalist>
+      <div class="log-frow"><label>Edition</label><input id="${id('edname')}" list="${id('dln')}" value="${esc(l.edition||(sp?sp.label:''))}" placeholder="e.g. Deluxe Hardcover Edition"></div>
+      <datalist id="${id('dln')}">${[...new Set((G.copies||[]).map(c=>c.edition).filter(Boolean))].map(x=>`<option>${esc(x)}</option>`).join('')}</datalist>
+      <div class="log-frow"><label>Format</label><select id="${id('edfmt')}">${COPY_FORMATS.map(f=>`<option${f===(l.editionFormat||'Special Edition')?' selected':''}>${f}</option>`).join('')}</select></div>
+      <button class="log-act primary" onclick="LOG.doLineEdition(${o.id},${l.id},'${ctx}')">Save</button>
+      <div class="ms" style="margin-top:4px">${l.status==='arrived'?'Already arrived: jerry records it now as its own copy of that book — your other copies stay.':'When it arrives it is logged as its own copy of that book — your other copies stay.'}</div>`;
+  }
+  async function doLineEdition(orderId,lineId,ctx){
+    const o=orderById(orderId);if(!o)return;
+    const val=f=>((document.getElementById(`ord-${ctx}-l${lineId}-${f}`)||{}).value||'').trim();
+    const of=val('edof'),name=val('edname'),fmt=val('edfmt')||'Special Edition';
+    if(!of)return toast('Name the book this is an edition of',true);
+    const opts=(G._edOpts||{})[lineId]||[];
+    let hit=opts.filter(([label])=>label===of);if(!hit.length)hit=opts.filter(([label])=>nk(label)===nk(of));
+    if(hit.length!==1)return toast(hit.length?'Several books have that title — pick the one with its series from the list':'No book in your register by that title — pick one from the list',true);
+    const arrived=((o.lines||[]).find(l=>l.id===lineId)||{}).status==='arrived';
+    const ok=await submit('order_line_set',{ref:mailRef(o),line:{id:lineId},set:{book_id:hit[0][1],edition:name,edition_format:fmt}},null,'butthead');
+    if(ok){toast(`Saved — logged as its own copy of “${of}”${arrived?' in a minute or two':' when it arrives'}`);ordRefresh();}
+  }
+  // ✎ on a line: what changes after the order is placed (John's ask,
+  // 2026-12-02 plan) — the due date, price, copies, tracking.
+  function lineEditHTML(o,l,ctx,k){
+    const id=f=>`ord-${ctx}-${k}-${f}`;
+    return`<div class="log-frow"><label>Due</label><input type="date" id="${id('eta')}" value="${esc(isoD(l.eta)?l.eta:'')}" title="the release or expected date"></div>
+      <div class="log-frow"><label>Price</label><input id="${id('price')}" value="${esc(l.price||'')}" placeholder="e.g. 18.99"></div>
+      <div class="log-frow"><label>Copies</label><select id="${id('qty')}">${[1,2,3,4,5].map(n=>`<option value="${n}"${(+l.qty||1)===n?' selected':''}>${n}</option>`).join('')}</select></div>
+      <div class="log-frow"><label>Tracking</label><input id="${id('trk')}" value="${esc(l.tracking||'')}" placeholder="tracking #"></div>
+      <button class="log-act primary" onclick="LOG.doLineEdit(${o.id},${l.id},'${ctx}')">Save changes</button>`;
+  }
+  async function doLineEdit(orderId,lineId,ctx){
+    const o=orderById(orderId),l=o&&linesWithPending(o).find(x=>x.id===lineId);if(!l)return;
+    const val=f=>((document.getElementById(`ord-${ctx}-l${lineId}-${f}`)||{}).value||'').trim(),set={};
+    if(val('eta')!==(isoD(l.eta)?l.eta:''))set.eta=val('eta');
+    if(val('price')!==String(l.price||''))set.price=val('price');
+    if(+val('qty')!==(+l.qty||1))set.qty=+val('qty');
+    if(val('trk')!==String(l.tracking||''))set.tracking=val('trk');
+    if(!Object.keys(set).length)return toast('Nothing changed',true);
+    return doLineSet(orderId,lineId,set);
+  }
+  // Edit details: every field of the order. Dates are date pickers that only
+  // send a change you made (the sheet era's "May 9, 2025" or "Multiple" is
+  // shown, never wiped by an untouched field).
+  const MAIL_EDIT=['date','order','store','books','series','author','count','type','sub','paid','delivered','fulfil','contains'];
+  const MAIL_EDIT_SEL={paid:[['Paid','Paid'],['Unpaid','Unpaid']],delivered:[['Unfulfilled','Open — still to come'],['Fulfilled','Arrived'],['Cancelled','Cancelled']],type:[['One-Time','One-time'],['Sub','Subscription']]};
+  const MAIL_DATES={date:'Ordered',fulfil:'Arrived'};
+  function selHTML(idv,opts,cur){cur=String(cur??'');const has=opts.some(([v])=>v===cur);return`<select id="${idv}">${has?'':`<option value="${esc(cur)}" selected>${esc(cur||'—')}</option>`}${opts.map(([v,t])=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(t)}</option>`).join('')}</select>`;}
+  function mailEditHTML(o,ctx,k){
+    const id=f=>`ord-${ctx}-${k}-e-${f}`;
+    return MAIL_EDIT.map(f=>f==='contains'
+        ?`<div class="log-frow"><label>Contains</label><textarea id="${id(f)}" rows="3" placeholder="omnibus? list the works inside, one per line (optional #seq) — arrival then marks each one owned" style="flex:1;font:inherit">${esc(String(o[f]??''))}</textarea></div>`
+      :MAIL_DATES[f]?`<div class="log-frow"><label>${MAIL_DATES[f]}</label><input type="date" id="${id(f)}" value="${esc(ordIso(o[f]))}">${o[f]&&!ordIso(o[f])?`<span class="ms">now “${esc(o[f])}”</span>`:''}</div>`
+      :f==='store'?`<div class="log-frow"><label>Shop</label>${storeSelect(id(f),o.store||'')}</div>`
+      :MAIL_EDIT_SEL[f]?`<div class="log-frow"><label>${f==='delivered'?'State':f[0].toUpperCase()+f.slice(1)}</label>${selHTML(id(f),MAIL_EDIT_SEL[f],o[f])}</div>`
+      :`<div class="log-frow"><label>${f==='order'?'Order #':f[0].toUpperCase()+f.slice(1)}</label><input id="${id(f)}" value="${esc(String(o[f]??''))}"></div>`).join('')
+      +`<div class="ms" style="margin:2px 0 6px">Setting State back from Arrived does NOT un-own books an arrival already marked — fix those on the Books tab.</div>
+      <button class="log-act primary" onclick="LOG.saveOrderEdit(${o.id},'${ctx}')">Save changed fields</button>`;
+  }
+  async function saveOrderEdit(orderId,ctx){
+    const o=orderById(orderId);if(!o)return;
+    const set={};
+    for(const f of MAIL_EDIT){
+      const el=document.getElementById(`ord-${ctx}-m${orderId}-e-${f}`);if(!el)continue;
+      const v=el.value.trim(),was=MAIL_DATES[f]?ordIso(o[f]):String(o[f]??'').trim();
+      if(v!==was&&!(MAIL_DATES[f]&&!v))set[f]=v;
+    }
+    if(!Object.keys(set).length)return toast('Nothing changed',true);
+    const ok=await submit('order_update',{list:'bookmail',ref:mailRef(o),set},null,'butthead');
+    if(ok){toast('Order edit logged');ordRefresh();}
+  }
+  const BOX_EDIT=['title','author','vendor','box','want','eta','order','notes','tracking'];
+  function boxEditHTML(b,i,ctx,k){
+    const id=f=>`ord-${ctx}-${k}-e-${f}`;
+    return BOX_EDIT.map(f=>`<div class="log-frow"><label>${f==='order'?'Order #':f==='eta'?'ETA':f[0].toUpperCase()+f.slice(1)}</label>${
+        f==='want'?selHTML(id(f),[['Yes','Yes'],['Unsure','Unsure'],['No','No']],b.want||'')
+        :(f==='vendor'||f==='box')?vocabInput(id(f),f,b[f]||'')
+        :f==='eta'?`<input type="date" id="${id(f)}" value="${esc(isoD(b.eta)?b.eta:'')}">`
+        :`<input id="${id(f)}" value="${esc(b[f]||'')}">`}</div>`).join('')
+      +`<button class="log-act primary" onclick="LOG.saveBoxEdit(${i},'${ctx}')">Save changed fields</button>`;
+  }
+  async function saveBoxEdit(i,ctx){
+    const b=boxAt(i);if(!b)return;
+    const set={};
+    for(const f of BOX_EDIT){
+      const el=document.getElementById(`ord-${ctx}-b${i}-e-${f}`);if(!el)continue;
+      const v=el.value.trim(),was=f==='eta'?(isoD(b.eta)?b.eta:''):(b[f]||'').trim();
+      if(v!==was)set[f]=v;
+    }
+    if(!Object.keys(set).length)return toast('Nothing changed',true);
+    const bad=vetVocab(set);if(bad)return toast(bad,true);
+    const ok=await submit('order_update',{list:'bookboxes',ref:boxRef(b),set},null,'goblin');
+    if(ok){toast('Box edit logged');ordRefresh();}
+  }
+
+  // ── the changes (inbox events) ──
+  // After one: redraw the view it came from (Home or Orders); the other
+  // redraws on its next visit, with the change shown as pending.
+  function ordRefresh(){if(curTab==='home'&&typeof renderHome==='function')renderHome();else renderOrders();}
+  async function doLineSet(orderId,lineId,set,quiet){
+    const o=orderById(orderId);if(!o){toast('That order is not in this bundle any more — reload',true);return false;}
+    const ok=await submit('order_line_set',{ref:mailRef(o),line:{id:lineId},set},null,'butthead');
+    if(ok&&!quiet){toast(set.status==='arrived'?'Arrival logged — the book is marked owned when jerry catches up':set.status==='shipped'?'Shipped':set.status==='cancelled'?'Book cancelled':'Saved');ordRefresh();}
+    return ok;
+  }
+  function ordShipLine(orderId,lineId,inputId){const t=((document.getElementById(inputId)||{}).value||'').trim();return doLineSet(orderId,lineId,Object.assign({status:'shipped'},t?{tracking:t}:{}));}
+  function ordLineCancel(orderId,lineId){const l=lineById(lineId);if(confirm(`Cancel “${l?lineLabel(l):'this book'}” on this order?`))return doLineSet(orderId,lineId,{status:'cancelled'});}
+  async function doLinesShipAll(orderId,tracking){
+    const o=orderById(orderId);if(!o)return;
+    const open=linesWithPending(o).filter(l=>ordLineState(l)!=='shipped'&&ordLineOpen(l)&&!l.pending&&!linePlaceholder(l));let n=0;
+    for(const l of open){if(await doLineSet(orderId,l.id,Object.assign({status:'shipped'},tracking?{tracking}:{}),true))n++;else break;}
+    toast(`${n} book${n===1?'':'s'} marked shipped`);ordRefresh();
+  }
+  async function doOrderUpdate(orderId,set,allowEmptyTracking){
+    const o=orderById(orderId);if(!o)return;
+    // Save must not wipe tracking with an empty box; Un-ship passes allowEmptyTracking
+    if(set.tracking===''&&!allowEmptyTracking)return toast('Tracking number is empty',true);
+    const ok=await submit('order_update',{list:'bookmail',ref:mailRef(o),set},null,'butthead');
+    if(ok){toast(set.delivered==='Fulfilled'?'Arrival logged — the books are marked owned when jerry catches up':set.delivered==='Cancelled'?'Order cancelled':set.paid?'Marked paid':'Order update logged');ordRefresh();}
+  }
+  function ordCancel(orderId){if(confirm('Cancel the whole order? Open books close; arrived ones stay.'))return doOrderUpdate(orderId,{delivered:'Cancelled'});}
+  async function doBoxUpdate(i,set){
+    const b=boxAt(i);if(!b)return;
+    const ok=await submit('order_update',{list:'bookboxes',ref:boxRef(b),set},null,'goblin');
+    if(ok){toast(set.received?'Arrival logged':set.ordered==='CANCELLED'?'Box cancelled':'Box update logged');ordRefresh();}
+  }
+  function ordBoxCancel(i){const b=boxAt(i);if(!b)return;if(confirm(`Mark “${b.title||[b.vendor,b.box].filter(Boolean).join(' ')||'this box'}” cancelled?`))return doBoxUpdate(i,{ordered:'CANCELLED'});}
+
+  // ── the view: tiles, ＋ New order, open orders, history ──
+  let ordYear='',ordStore='',ordFormOpen=false;
   function renderOrders(){
-    // Com's ledger is Book Mail, Shereen's is Book Boxes; Both keeps the switch.
+    const root=document.getElementById('ord-open');if(!root)return;
+    document.getElementById('ord-setup').innerHTML=hintCard();
+    const td=today(),entries=ordEntries(),owners=ordOwners();
+    document.getElementById('ord-m').innerHTML=tilesHTML(entries,td);
+    renderOrderForm(false);
+    // late first, then shipped, then by the soonest date, then undated;
+    // orders logged here and not applied yet on top
+    const rank=e=>{const etas=e.kind==='m'?e.L.filter(ordLineOpen).map(l=>l.eta).filter(isoD).sort():(isoD(e.b.eta)?[e.b.eta]:[]);
+      return[e.state==='late'?0:e.state==='shipped'?1:e.state==='arrived'?4:etas.length?2:3,etas[0]||'9999'];};
+    const open=entries.filter(e=>e.open).map(e=>({e,r:rank(e)})).sort((a,b)=>a.r[0]-b.r[0]||a.r[1].localeCompare(b.r[1])||(b.e.date||'').localeCompare(a.e.date||'')).map(x=>x.e);
+    const pend=pendingOf('order_new').filter(ev=>owners.includes((ev.payload||{}).list==='bookboxes'?'goblin':'butthead'));
+    root.innerHTML=pend.map(pendCardHTML).join('')+(open.map(e=>cardHTML(e,'o')).join('')||(pend.length?'':'<div class="ms" style="margin-bottom:1rem">Nothing on order.</div>'));
+    document.getElementById('ord-open-n').textContent='· '+(open.length+pend.length);
+    ordRenderHistory(entries,true);
+    reopenCards();
+    refreshBadge();
+  }
+  function tilesHTML(entries,td){
+    const y=td.slice(0,4),wk=ordAddDays(td,7),yearAgo=ordAddDays(td,-365);
+    let openN=0,unpaid=0,onWay=0,shipped=0,soon=0,late=0,arrivedY=0;const storeY={},lead=[];
+    // days to arrive: from the order, or from the release when that came
+    // later. Arrivals dated the day of the order are left out — a shop
+    // pickup, or an arrival logged with the order's own date — they say
+    // nothing about how long the post takes.
+    const leadOf=(from,eta,to,shop)=>{if(!isoD(to)||!from||to<yearAgo||to<=from)return;lead.push({d:Math.max(0,ordDaysBetween(isoD(eta)&&eta>from?eta:from,to)),shop:shop||'no shop'});};
+    for(const e of entries){
+      if(e.open){openN++;if(e.kind==='m'&&e.o.paid==='Unpaid')unpaid++;}
+      if(e.state==='cancelled'||e.state==='planned')continue;
+      const n=entryCount(e);
+      if(e.date.startsWith(y))storeY[e.store||'no shop']=(storeY[e.store||'no shop']||0)+n;
+      if(e.kind==='m'){
+        const o=e.o,live=e.L.filter(l=>l.status!=='cancelled');
+        if(live.length)for(const l of live){
+          const st=ordLineState(l,td),q=l.qty||1;
+          if(ordLineOpen(l)){onWay+=q;if(st==='shipped'){shipped+=q;soon+=q;}else if(st==='late')late+=q;else if(isoD(l.eta)&&l.eta<=wk)soon+=q;}
+          else if(l.status==='arrived'){if((l.arrivedOn||'').startsWith(y))arrivedY+=q;leadOf(e.date,l.eta,l.arrivedOn,e.store);}
+        }
+        else if(o.delivered!=='Fulfilled'){onWay+=n;if(o.tracking){shipped+=n;soon+=n;}}
+        else{const f=ordIso(o.fulfil);if(f.startsWith(y))arrivedY+=n;leadOf(e.date,'',f,e.store);}
+      }else{
+        const b=e.b,st=e.state;
+        if(b.open){onWay++;if(st==='shipped'){shipped++;soon++;}else if(st==='late')late++;else if(isoD(b.eta)&&b.eta<=wk)soon++;}
+        const r=ordIso(b.received);if(r.startsWith(y))arrivedY++;leadOf(e.date,b.eta,r,e.store);
+      }
+    }
+    const top=Object.entries(storeY).sort((a,b)=>b[1]-a[1]);
+    const median=a=>{a=a.map(x=>x.d).sort((p,q)=>p-q);return a.length?a[Math.floor((a.length-1)/2)]:null;};
+    const med=median(lead),byShop={};lead.forEach(x=>(byShop[x.shop]=byShop[x.shop]||[]).push(x));
+    const shopMed=Object.entries(byShop).filter(([,a])=>a.length>=3).sort((a,b)=>b[1].length-a[1].length).slice(0,2).map(([sh,a])=>`${sh==='The Broken Binding'?'TBB':sh} ${median(a)}d`);
+    return mH(openN,'Open orders',[onWay+' book'+(onWay===1?'':'s')+' on the way',shipped?shipped+' shipped':'',unpaid?unpaid+' unpaid':''].filter(Boolean).join(' · '))
+      +mH(soon,'Arriving this week','shipped, or due by '+ordDate(wk),'t')
+      +mH(late,'Late','past their date, not shipped',late?'c':'')
+      +mH(arrivedY,'Arrived in '+y,'books')
+      +mH(top.length?`<span style="font-size:1.05rem">${esc(top[0][0])}</span>`:'—','Top shop '+y,top.length?`${top[0][1]} book${top[0][1]>1?'s':''} · ${top.length} shop${top.length>1?'s':''} this year`:'')
+      +mH(med==null?'—':med+'d','Days to arrive',med==null?'':`median of ${lead.length} in the last year${shopMed.length?' · '+shopMed.join(' · '):''} · from the order or the release`);
+  }
+  function ordRenderHistory(entries,quiet){
+    const yrs=[...new Set(entries.map(e=>e.date.slice(0,4)).filter(Boolean))].sort().reverse();
+    const shops=[...new Set(entries.map(e=>e.store).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+    if(ordYear&&!yrs.includes(ordYear))ordYear='';if(ordStore&&!shops.includes(ordStore))ordStore='';
+    document.getElementById('ord-filt').innerHTML=`<select onchange="LOG.ordSetFilter('year',this.value)" aria-label="year"><option value="">All years</option>${yrs.map(y=>`<option${y===ordYear?' selected':''}>${y}</option>`).join('')}</select>
+      <select onchange="LOG.ordSetFilter('store',this.value)" aria-label="shop"><option value="">All shops</option>${shops.map(s=>`<option${s===ordStore?' selected':''}>${esc(s)}</option>`).join('')}</select>`;
+    const rows=entries.filter(e=>(!ordYear||e.date.startsWith(ordYear))&&(!ordStore||e.store===ordStore))
+      // newest first; Shereen's pencilled-in boxes (not orders yet) at the end
+      .sort((a,b)=>(a.state==='planned')-(b.state==='planned')||(b.date||'').localeCompare(a.date||'')||(a.kind==='m'&&b.kind==='m'?b.o.id-a.o.id:0));
+    const books=rows.reduce((s,e)=>s+entryCount(e),0);
+    document.getElementById('ord-hist-n').textContent=`· ${rows.length} order${rows.length===1?'':'s'} · ${books} book${books===1?'':'s'}`;
+    document.getElementById('ord-hist').innerHTML=rows.map(histRowHTML).join('')||'<tr><td colspan="9" class="ms">No orders match.</td></tr>';
+    if(!quiet){reopenCards('h');decorateOrderPending();}
+  }
+  function histRowHTML(e){
+    const k=e.key,tr=`<tr class="ord-hrow${tintOf(e.owner)}" data-ord="${k}" onclick="LOG.ordHistToggle('${k}')">`;
+    if(e.kind==='m'){
+      const o=e.o,arrived=e.state==='arrived'?ordDate(o.fulfil,true):'';
+      return`${tr}<td class="ord-d">${esc(ordDate(o.date,true)||'—')}</td><td class="ord-d">${esc(arrived||'—')}</td><td class="ord-books" title="${esc(mailTitle(o))}">${esc(mailTitle(o))}</td><td>${esc(o.series||'—')}</td><td>${esc(o.author||'—')}</td><td>${esc(o.store||'—')}</td><td>${esc(o.type==='Sub'?'Sub'+(o.sub&&o.sub!=='N/A'?' · '+o.sub:''):(o.type||'—'))}</td><td class="nr">${entryCount(e)||'—'}</td><td style="white-space:nowrap" data-oid="${o.id}" data-okey="${esc(ordKeyMail(o))}">${o.paid==='Unpaid'?'<span class="badge b-coral">unpaid</span> ':''}${ordBadge(e.state)}</td></tr>`;
+    }
+    const b=e.b;
+    return`${tr}<td class="ord-d">${esc(ordDate(b.date,true)||'—')}</td><td class="ord-d">${esc(ordIso(b.received)?ordDate(b.received,true):'—')}</td><td class="ord-books" title="${esc(entryTitle(e))}">${esc(entryTitle(e))}</td><td>—</td><td>${esc(b.author||'—')}</td><td>${esc(e.store||'—')}</td><td>Box${b.want&&b.want!=='Yes'?' · want '+esc(b.want):''}</td><td class="nr">${entryCount(e)||'—'}</td><td style="white-space:nowrap" data-okey="${esc(ordKeyBox(b))}" data-olist="box">${ordBadge(e.state)}</td></tr>`;
+  }
+  function ordSetFilter(which,v){if(which==='year')ordYear=v;else ordStore=v;ordRenderHistory(ordEntries());}
+
+  // ── Home's Arriving window (John, 2026-12-02: "a small window into what we
+  // should be expecting this week/month" that "shouldn't feel different"):
+  // the same rows and buttons — shipped, late, or due within the window. ──
+  function homeArriving(days){
+    const td=today(),lim=ordAddDays(td,days),owners=ordOwners(),ps=pendingLineSets(),rows=[];let undated=0,next=null;
+    const later=(title,eta)=>{if(!next||eta<next.eta)next={title,eta};};
+    if(owners.includes('butthead'))(G.orders||[]).forEach(o=>{
+      if(o.delivered==='Cancelled')return;
+      linesWithPending(o,ps).forEach(l=>{
+        const justIn=!!l.pending&&l.status==='arrived';   // tapped here; jerry has not caught up
+        if(!ordLineOpen(l)&&!justIn)return;
+        const x=rowOfLine(o,l);
+        if(justIn||x.state==='shipped'||x.state==='late'||(isoD(l.eta)&&l.eta<=lim))rows.push(x);
+        else if(isoD(l.eta))later(x.title,l.eta);else undated++;
+      });
+    });
+    if(owners.includes('goblin'))(G.boxes||[]).forEach((b,i)=>{
+      if(!b.open)return;const x=rowOfBox(b,i);
+      if(x.state==='shipped'||x.state==='late'||(isoD(b.eta)&&b.eta<=lim))rows.push(x);
+      else if(isoD(b.eta))later(x.title,b.eta);else undated++;
+    });
+    const rk=x=>x.state==='late'?0:x.state==='shipped'?1:x.state==='arrived'?3:2;
+    rows.sort((a,b)=>rk(a)-rk(b)||(a.eta||'9999').localeCompare(b.eta||'9999'));
+    return{html:rows.map(x=>ordRowHTML(x,'home',true)).join(''),n:rows.length,late:rows.filter(x=>x.state==='late').length,next,undated};
+  }
+
+  // ── ＋ New order ──
+  // The shop chooses the form: The Broken Binding keeps its order number,
+  // subscription type and paid flag; the rest need only a date and the books.
+  // Each book is a line that ships on its own; a title typed as "Series 4-6"
+  // becomes one line per volume (John, 2026-09-30). Shereen's form is her box.
+  // the typed order is read back before the form is swapped or closed, so it
+  // is still there when the form comes back
+  function setOrderStyle(s){if(document.getElementById('log-o-lines'))orderFormRead();orderStyle=s;renderOrderForm(true);}
+  function ordNewToggle(force){
+    if(document.getElementById('log-o-lines'))orderFormRead();
+    ordFormOpen=force===true?true:force===false?false:!ordFormOpen;
+    renderOrderForm(true);
+    if(ordFormOpen){const f=document.getElementById('ord-form');if(f)setTimeout(()=>f.scrollIntoView({block:'start',behavior:'smooth'}),30);}
+  }
+  function renderOrderForm(force){
+    const wrap=document.getElementById('ord-form'),b=document.getElementById('ord-new-btn');if(!wrap)return;
+    if(b)b.textContent=ordFormOpen?'− Close the new-order form':'＋ New order';
+    wrap.style.display=ordFormOpen?'':'none';
+    if(!ordFormOpen){wrap.innerHTML='';wrap.dataset.style='';return;}
     if(OWNER==='butthead')orderStyle='bookmail';else if(OWNER==='goblin')orderStyle='bookboxes';else if(!orderStyle)orderStyle='bookmail';
-    document.getElementById('log-setup-orders').innerHTML=hintCard();
-    const tog=OWNER!=='all'?'':`<div class="ytog" style="margin-bottom:1rem">
-      <button class="${orderStyle==='bookmail'?'active':''}" onclick="LOG.setOrderStyle('bookmail')">Book Orders · Com</button>
-      <button class="${orderStyle==='bookboxes'?'active':''}" onclick="LOG.setOrderStyle('bookboxes')">Book Box · Shereen</button></div>`;
-    if(orderStyle==='bookboxes'){
-      document.getElementById('log-orderform').innerHTML=tog+`
-      <div class="cb">
+    // a redraw for some other change keeps the form as it is, typing and all
+    if(!force&&wrap.dataset.style===orderStyle&&wrap.innerHTML)return;
+    const tog=OWNER!=='all'?'':`<div class="ytog" style="margin-bottom:1rem"><button class="${orderStyle==='bookmail'?'active':''}" onclick="LOG.setOrderStyle('bookmail')">Com · an order</button><button class="${orderStyle==='bookboxes'?'active':''}" onclick="LOG.setOrderStyle('bookboxes')">Shereen · a book box</button></div>`;
+    wrap.innerHTML=tog+(orderStyle==='bookboxes'?boxFormHTML():mailFormHTML());wrap.dataset.style=orderStyle;
+  }
+  function boxFormHTML(){
+    return`<div class="cb">
       <div class="log-frow"><label>Vendor</label>${vocabInput('log-b-vendor','vendor','')}</div>
       <div class="log-frow"><label>Box</label>${vocabInput('log-b-box','box','')}</div>
       <div class="log-frow"><label>Title</label><input id="log-b-title" placeholder="blank if not announced yet" oninput="LOG.dupeCheck('log-b-title','log-b-dupes')"></div>
@@ -7617,40 +8252,16 @@ const LOG=(()=>{
       <div class="log-frow"><label>Notes</label><input id="log-b-notes" placeholder="Book 2, Sept YA box, …"></div>
       <button class="log-act primary" onclick="LOG.doNewBoxOrder()">Log box order</button>
       </div>`;
-      // Only rows the sheet marks Ordered count as on the way (John,
-      // 2026-09-23); boxes she has pencilled in but not ordered sit apart.
-      const openB=(G.boxes||[]).filter(b=>b.open).slice().reverse();
-      const aheadB=(G.boxes||[]).filter(b=>!b.ordered&&!b.received).slice().reverse();
-      const doneB=(G.boxes||[]).filter(b=>b.received).slice(-5).reverse();
-      const brow=(b,i,canEdit)=>`<div class="log-item">
-        <div class="log-item-hd" ${canEdit?`style="cursor:pointer" onclick="LOG.expandBox(${i})"`:''}>
-          <div class="log-item-info">
-            <div class="log-item-title" data-okey="${esc(ordKeyBox(b))}" data-olist="box">${esc(b.title||'Title TBA')}</div>
-            <div class="log-item-meta">${esc(b.vendor||'—')}${b.box?' · '+esc(b.box):''}${b.date?' · charged '+esc(b.date):''}${b.eta?' · ETA '+esc(b.eta):''}${b.order?' · #'+esc(b.order):''}${b.author?' · '+esc(b.author):''}</div>
-          </div>
-          ${b.open?'<span class="badge b-gold">ordered</span>':b.received?'<span class="badge b-green">received</span>':b.ordered==='CANCELLED'?'<span class="badge b-gray">cancelled</span>':'<span class="badge b-gray">not ordered yet</span>'}
-          <span class="badge ${b.want==='No'?'b-coral':b.want==='Unsure'?'b-gold':'b-green'}">${esc(b.want||'—')}</span>
-        </div>
-        ${canEdit?`<div class="log-exp" id="log-bexp-${i}"></div>`:''}</div>`;
-      document.getElementById('log-orders-open').innerHTML=`<div class="ms" style="margin-bottom:6px">${openB.length} ordered, not yet received — mirrored from Shereen's sheet (Book Boxes tab) nightly and by ⟳ Sync Shereen's sheet on the Proposed tab; edits made here stand until the sheet row changes</div>`+(openB.map((b,i)=>brow(b,i,true)).join('')||'<div class="ms">No open boxes.</div>');
-      document.getElementById('log-orders-open')._openB=openB;
-      document.getElementById('log-orders-done').innerHTML=(aheadB.length?`<div class="ms" style="margin:6px 0">Pencilled in, not ordered yet · ${aheadB.length}</div>`+aheadB.map(b=>brow(b,-1,false)).join(''):'')+`<div class="ms" style="margin:10px 0 6px">Received · last 5</div>`+(doneB.map(b=>brow(b,-1,false)).join('')||'<div class="ms">—</div>');
-      refreshBadge();return;
-    }
-    // The store chooses the form: The Broken Binding keeps its order number,
-    // subscription type and paid flag; Barnes & Noble and Tombolo need only a
-    // date and the books. Each book is a line that ships on its own; a title
-    // typed as "Series 4-6" becomes one line per volume (John, 2026-09-30).
-    const stores=storeOptions();if(!stores.includes('Barnes & Noble'))stores.splice(1,0,'Barnes & Noble');
-    const st=orderForm.store,isTBB=st==='The Broken Binding';
-    document.getElementById('log-orderform').innerHTML=tog+`
-      <div class="cb">
-      <div class="log-frow"><label>Store</label><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${stores.map(x=>`<button class="pchip${x===st?' on':''}" data-s="${esc(x)}" onclick="LOG.orderStore(this.dataset.s)">${esc(x)}</button>`).join('')}<input id="log-o-store-other" placeholder="another shop…" value="${st&&!stores.includes(st)?esc(st):''}" style="max-width:150px;font:inherit;font-size:12px;padding:4px 6px;border:1px solid var(--border2);border-radius:6px" onchange="LOG.orderStore(this.value)"></div></div>
+  }
+  function mailFormHTML(){
+    const stores=storeOptions(),st=orderForm.store,isTBB=st==='The Broken Binding';
+    return`<div class="cb">
+      <div class="log-frow"><label>Shop</label><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${stores.map(x=>`<button class="pchip${x===st?' on':''}" data-s="${esc(x)}" onclick="LOG.orderStore(this.dataset.s)">${esc(x)}</button>`).join('')}<input id="log-o-store-other" placeholder="another shop…" value="${st&&!stores.includes(st)?esc(st):''}" style="max-width:150px;font:inherit;font-size:12px;padding:4px 6px;border:1px solid var(--border2);border-radius:6px" onchange="LOG.orderStore(this.value)"></div></div>
       <div class="log-frow"><label>Date</label><input type="date" id="log-o-date" value="${esc(orderForm.date||today())}"></div>
       <div class="log-frow"><label>Order #</label><input id="log-o-num" value="${esc(orderForm.num||'')}" placeholder="${isTBB?'#TBBSUB…':'optional'}" onchange="LOG.storeFromOrderNo(this.value)"></div>
       ${isTBB?`<div class="log-frow"><label>Type</label><select id="log-o-type"><option>One-Time</option><option value="Sub">Subscription</option></select></div>
-      <div class="log-frow"><label>Sub</label><input id="log-o-sub" list="log-sub-kinds" placeholder="SF&amp;F, Fantasy, …"><datalist id="log-sub-kinds"><option>SF&amp;F</option><option>Fantasy</option><option>Sci-fi</option><option>N/A</option></datalist></div>
-      <div class="log-frow"><label>Paid?</label><select id="log-o-paid"><option>Paid</option><option>Unpaid</option></select></div>`:''}
+      <div class="log-frow"><label>Sub</label><input id="log-o-sub" list="log-sub-kinds" placeholder="SF&amp;F, Fantasy, …"><datalist id="log-sub-kinds"><option>SF&amp;F</option><option>Fantasy</option><option>Sci-fi</option><option>N/A</option></datalist></div>`:''}
+      <div class="log-frow"><label>Paid?</label><select id="log-o-paid"><option>Paid</option><option>Unpaid</option></select></div>
       <div class="log-frow" style="align-items:flex-start"><label style="padding-top:6px">Books</label><div style="flex:1" id="log-o-lines">${orderLineRows()}</div></div>
       <div class="log-frow"><label></label><button class="log-act" onclick="LOG.orderLineAdd()">＋ another book</button><span class="ms">each book ships on its own · "Series 4-6" becomes one line per volume · ETA is the release or expected date</span></div>
       <div class="log-frow"><label>Status</label><select id="log-o-status" onchange="LOG.orderStatus(this.value)"><option value="ordered"${orderForm.status!=='arrived'&&orderForm.status!=='shipped'?' selected':''}>Ordered — not shipped yet</option><option value="shipped"${orderForm.status==='shipped'?' selected':''}>Shipped — on its way</option><option value="arrived"${orderForm.status==='arrived'?' selected':''}>Arrived — received</option></select></div>
@@ -7662,51 +8273,22 @@ const LOG=(()=>{
       </div>
       <button class="log-act primary" onclick="LOG.doNewOrder()">Log order</button>
       </div>`;
-    // Same classification as the Book Mail tab. Cancelled is terminal: never
-    // an open order, whatever the paid state says.
-    const isOpen=o=>o.delivered!=='Cancelled'&&(o.delivered==='Unfulfilled'||o.paid==='Unpaid');
-    const open=(G.orders||[]).filter(isOpen).slice().reverse();
-    // History = everything else (fulfilled, cancelled), newest first: five
-    // by default, all on request. Every row expands, so the special
-    // edition that arrived weeks ago can still be logged from its order
-    // (John, 2026-09-22).
-    const hist=(G.orders||[]).filter(o=>!isOpen(o)).slice().reverse();
-    const done=histAll?hist:hist.slice(0,5);
-    // With lines the badge counts arrivals; legacy orders keep the old states.
-    const mailBadge=o=>{const L=o.lines||[],live=L.filter(l=>l.status!=='cancelled'),arr=live.filter(l=>l.status==='arrived').length,shp=live.filter(l=>l.status==='shipped').length;
-      if(o.delivered==='Cancelled')return'<span class="badge b-gray">Cancelled</span>';
-      if(o.delivered==='Fulfilled')return'<span class="badge b-green">Fulfilled</span>';
-      if(o.paid==='Unpaid')return'<span class="badge b-coral">Unpaid</span>';
-      if(live.length&&arr)return`<span class="badge b-teal">${arr} of ${live.length} in</span>`;
-      if(live.length&&shp)return`<span class="badge b-teal">${shp===live.length?'Shipped':shp+' of '+live.length+' shipped'}</span>`;
-      if(live.length)return`<span class="badge b-gold">Ordered${live.length>1?' · '+live.length+' books':''}</span>`;
-      return o.tracking?'<span class="badge b-teal">Shipped</span>':'<span class="badge b-gold">Unfulfilled</span>';};
-    const row=(o,i,list)=>`<div class="log-item">
-      <div class="log-item-hd" style="cursor:pointer" onclick="LOG.expandOrder(${i},'${list}')">
-        <div class="log-item-info">
-          <div class="log-item-title" data-okey="${esc(ordKeyMail(o))}">${esc(mailTitle(o))}</div>
-          <div class="log-item-meta">${esc(o.date)}${o.type==='Sub'?' · '+esc(o.sub&&o.sub!=='N/A'?o.sub+' subscription':'subscription'):''} · ${esc(o.order||'no #')}${o.store?' · '+esc(o.store):''}${o.series?' · '+esc(o.series):''}${o.contains?` · <span style="color:var(--purple)">omnibus of ${o.contains.split('\n').filter(Boolean).length}</span>`:''}</div>
-        </div>
-        ${mailBadge(o)}
-      </div>
-      <div class="log-exp" id="log-oexp-${list}${i}"></div></div>`;
-    document.getElementById('log-orders-open').innerHTML=open.map((o,i)=>row(o,i,'open')).join('')||'<div class="ms">No open orders.</div>';
-    document.getElementById('log-orders-open')._open=open;
-    document.getElementById('log-orders-done').innerHTML=(done.map((o,i)=>row(o,i,'done')).join('')+(hist.length>5?`<button class="log-act" style="margin-top:8px" onclick="LOG.toggleOrderHistory()">${histAll?'Show recent only':`Show all ${hist.length} orders`}</button>`:''))||'<div class="ms">—</div>';
-    document.getElementById('log-orders-done')._done=done;
-    refreshBadge();
   }
-  let histAll=false;
-  function toggleOrderHistory(){histAll=!histAll;renderOrders();}
-  function orderAt(i,list){const el=document.getElementById(list==='done'?'log-orders-done':'log-orders-open');return((el&&(list==='done'?el._done:el._open))||[])[i];}
-  // Shops an order can name: the two John actually uses first, then every
-  // acquisition source the register knows.
-  function storeOptions(){const s=['The Broken Binding','Tombolo'];vocabFor('source').forEach(v=>{if(!s.includes(v))s.push(v);});return s;}
-  function storeSelect(id,cur){return`<select id="${id}"><option value="">—</option>${storeOptions().map(v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`).join('')}</select>`;}
-  // A #TBB… order number means The Broken Binding — fill the store when it
-  // is still blank, never overwrite a choice.
+  function toggleRow(id){const e=document.getElementById(id);if(e)e.style.display=e.style.display==='none'?'':'none';}
+  // Shops an order can name: the ones John uses first, then every shop on an
+  // order and every acquisition source the register knows. The flyer offers
+  // the same list.
+  function storeOptions(){
+    const s=['The Broken Binding','Barnes & Noble','Tombolo'];
+    (G.orders||[]).forEach(o=>{if(o.store&&!s.includes(o.store))s.push(o.store);});
+    vocabFor('source').forEach(v=>{if(v&&!s.includes(v)&&v!=='B&N')s.push(v);});
+    return s;
+  }
+  function storeSelect(id,cur){const opts=storeOptions();return`<select id="${id}"><option value="">—</option>${cur&&!opts.includes(cur)?`<option selected>${esc(cur)}</option>`:''}${opts.map(v=>`<option${v===cur?' selected':''}>${esc(v)}</option>`).join('')}</select>`;}
+  // A #TBB… order number means The Broken Binding — fill the shop when it is
+  // still blank, never overwrite a choice.
   function storeFromOrderNo(v){if(!orderForm.store&&/^#?TBB/i.test((v||'').trim()))orderStore('The Broken Binding');}
-  // Jump to the Book tab with this title in the search box: the row's Got
+  // Jump to the Books tab with this title in the search box: the row's Got
   // it › Edition is where a hardback or special edition gets recorded.
   function findInRegister(t){
     switchTab('logbook','log');
@@ -7714,268 +8296,8 @@ const LOG=(()=>{
     q.value=t;search();
     const r=document.getElementById('log-results');if(r)r.scrollIntoView({behavior:'smooth',block:'start'});
   }
-  const MAIL_EDIT=['date','order','store','books','series','author','count','type','sub','paid','delivered','fulfil','contains'];
-  const MAIL_EDIT_SEL={paid:['Paid','Unpaid'],delivered:['Unfulfilled','Fulfilled','Cancelled']};
-  // The order's books, one per line: declared omnibus contents when there
-  // are any (seq markers dropped), else the Books text as typed.
-  function orderTitles(o){
-    const t=(o.contains||'').split('\n').map(contentTitle).filter(Boolean);
-    return t.length?t:(o.books?[o.books]:[]);
-  }
-  function expandOrder(i,list){
-    list=list||'open';
-    const o=orderAt(i,list);if(!o)return;
-    const tag=list+i;
-    const el=document.getElementById('log-oexp-'+tag);
-    if(el.classList.contains('open')){el.classList.remove('open');return;}
-    document.querySelectorAll('#log-orders-open .log-exp.open,#log-orders-done .log-exp.open').forEach(e=>e.classList.remove('open'));
-    // Each named book with the register's own acquired date beside it —
-    // the answer to "when did this edition arrive" lives on the book row.
-    const nk=t=>(t||'').toLowerCase().replace(/[^a-z0-9]/g,'');
-    const regOf=t=>(G.allIndBooks||[]).find(b=>nk(b.title)===nk(t)&&(b.owner||'butthead')==='butthead');
-    const regTag=t=>{const r=regOf(t);return r?(r.acquiredOn?` · acquired ${esc(r.acquiredOn)}`:(r.owned?' · owned, no date on the book':' · in the register, not owned')):' · no exact register title';};
-    const atShop=o.storeItem?`<div class="log-frow"><label>At ${esc(o.store==='The Broken Binding'?'TBB':o.store||'the shop')}</label><span style="flex:1">${esc(o.storeItem)}</span></div>`:'';
-    const books=atShop+((o.lines||[]).length?histLinesHTML(o,i,regTag):`<div class="log-frow"><label>Books</label><div style="flex:1">${orderTitles(o).map(t=>`<div style="display:flex;gap:8px;align-items:center;margin:2px 0;flex-wrap:wrap"><span>${esc(t)}<span class="ms">${regTag(t)}</span></span><button class="log-act" data-t="${esc(t)}" onclick="LOG.findInRegister(this.dataset.t)" title="find it on the Book tab — Got it › Edition records a hardback or special edition">🔎 Find</button></div>`).join('')||'<span class="ms">no titles named</span>'}</div></div>`);
-    const edit=`<div id="log-o-edit-${tag}" style="display:none">
-        ${MAIL_EDIT.map(f=>f==='contains'
-          ?`<div class="log-frow"><label>Contains</label><textarea id="log-oe-${f}-${tag}" rows="3" placeholder="omnibus? list the works inside, one per line (optional #seq) — arrival then marks each one owned" style="flex:1;font:inherit">${esc(String(o[f]??''))}</textarea></div>`
-          :f==='fulfil'
-          ?`<div class="log-frow"><label>Arrived</label><input type="date" id="log-oe-${f}-${tag}" value="${esc(o.fulfil||'')}"></div>`
-          :f==='store'
-          ?`<div class="log-frow"><label>Store</label>${storeSelect(`log-oe-${f}-${tag}`,o.store||'')}</div>`
-          :MAIL_EDIT_SEL[f]
-          ?`<div class="log-frow"><label>${f[0].toUpperCase()+f.slice(1)}</label><select id="log-oe-${f}-${tag}">${MAIL_EDIT_SEL[f].map(v=>`<option${v===o[f]?' selected':''}>${v}</option>`).join('')}</select></div>`
-          :`<div class="log-frow"><label>${f==='date'?'Ordered':f[0].toUpperCase()+f.slice(1)}</label><input id="log-oe-${f}-${tag}" value="${esc(String(o[f]??''))}"></div>`).join('')}
-        <div class="ms" style="margin:2px 0 6px">Reverting Delivered from Fulfilled does NOT un-own books an arrival already marked — fix those on the Books tab.</div>
-        <button class="log-act primary" onclick="LOG.saveOrderEdit(${i},'${list}')">Save changed fields</button>
-      </div>`;
-    if(list==='done'){
-      // History rows: status, the books (to log editions), edit details.
-      el.innerHTML=`
-      <div class="log-frow"><label>Dates</label><span style="flex:1">Ordered <strong>${esc(o.date||'?')}</strong> · ${o.delivered==='Cancelled'?'cancelled':o.fulfil?`arrived <strong>${esc(o.fulfil)}</strong>`:'<span style="color:var(--coral)">arrival date not recorded — set Arrived under Edit details</span>'}${o.tracking?` · <span class="ms">${esc(o.tracking)}</span>`:''}${o.store?` · <span class="ms">${esc(o.store)}</span>`:''}</span>
-        <button class="log-act" onclick="LOG.toggleRow('log-o-edit-${tag}')">Edit details</button></div>
-      ${books}${edit}`;
-      el.classList.add('open');return;
-    }
-    if(o.lines&&o.lines.length){
-      // Lines (migration 029): each book ships and arrives on its own. Order-level
-      // All arrived / All shipped sweep whatever is still open; Cancel closes the open lines.
-      const L=linesWithPending(o),td=today(),anyOrdered=L.some(l=>l.status==='ordered'&&!l.pending);
-      const phOpen=L.some(l=>linePlaceholder(l)&&(l.status==='ordered'||l.status==='shipped'));
-      const lineRow=l=>`<div class="log-frow" style="align-items:center"><label></label><div style="flex:1;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-        <span${linePlaceholder(l)?' class="ms" style="font-style:italic"':''}>${esc(lineLabel(l))}${l.author?` <span class="ms">· ${esc(l.author)}</span>`:''}${l.qty>1?' ×'+l.qty:''}${l.eta?` <span class="ms">· due ${esc(l.eta)}</span>`:''}${l.title&&!linePlaceholder(l)?`<span class="ms">${(l.edition||l.editionFormat)&&l.bookId?' · its own copy of a register book':regTag(l.title)}</span>`:''}${edBadge(l)}</span>
-        <span class="badge ${l.status==='arrived'?'b-green':l.status==='shipped'?'b-teal':l.status==='cancelled'?'b-gray':'b-gold'}">${esc(l.status)}${l.status==='shipped'&&l.tracking?' · '+esc(l.tracking):''}${l.status==='arrived'&&l.arrivedOn?' '+esc(l.arrivedOn):''}${l.pending?' · pending':''}</span>
-        ${(l.status==='ordered'||l.status==='shipped')&&!l.pending&&linePlaceholder(l)?`<button class="log-act primary" onclick="LOG.lineNamePrompt(${i},${l.id})" title="TBB has charged the subscription; name the book once it is announced, then mark it arrived">Name the book</button>`:''}
-        ${(l.status==='ordered'||l.status==='shipped')&&!l.pending&&!linePlaceholder(l)?`<button class="log-act" onclick="LOG.doLineSet(${i},${l.id},{status:'arrived',arrived_on:'${td}'})">Arrived today</button>`:''}
-        ${l.status==='ordered'&&!l.pending?`<button class="log-act" onclick="LOG.lineShipPrompt(${i},${l.id})">Shipped</button>`:''}
-        ${(l.status==='ordered'||l.status==='shipped')&&!l.pending?`<button class="log-act" style="border-color:var(--coral);color:var(--coral)" title="cancel this line" onclick="if(confirm('Cancel this line?'))LOG.doLineSet(${i},${l.id},{status:'cancelled'})">✕</button>`:''}
-        ${l.status!=='cancelled'&&!l.pending&&!linePlaceholder(l)?`<button class="log-act" title="an edition of a book already in the register — deluxe, special, a hardback" onclick="LOG.lineEditionPrompt(${i},'open',${l.id})">Edition</button>`:''}
-        <span id="log-ol-${l.id}" style="flex-basis:100%"></span></div></div>`;
-      el.innerHTML=`
-      <div class="log-frow"><label>Update</label>
-        ${o.paid==='Unpaid'?`<button class="log-act" onclick="LOG.doOrderUpdate(${i},{paid:'Paid'})">Mark paid</button>`:''}
-        ${phOpen?'':`<button class="log-act" onclick="LOG.toggleRow('log-o-arr-${tag}')">All arrived</button>`}
-        ${anyOrdered?`<button class="log-act" onclick="LOG.toggleRow('log-o-shp-${tag}')">All shipped</button>`:''}
-        <button class="log-act" onclick="LOG.toggleRow('log-o-edit-${tag}')">Edit details</button>
-        <button class="log-act" style="border-color:var(--coral);color:var(--coral)" onclick="if(confirm('Cancel the whole order? Open lines close; arrived ones stay.'))LOG.doOrderUpdate(${i},{delivered:'Cancelled'})">Cancel order</button>
-      </div>
-      <div class="log-frow" id="log-o-arr-${tag}" style="display:none"><label>On</label>
-        <input type="date" id="log-o-arrd-${tag}" value="${td}">
-        <button class="log-act primary" onclick="LOG.doOrderUpdate(${i},{delivered:'Fulfilled',fulfil:document.getElementById('log-o-arrd-${tag}').value})">Confirm — every open line arrived</button></div>
-      <div class="log-frow" id="log-o-shp-${tag}" style="display:none"><label>Tracking</label>
-        <input id="log-o-shpt-${tag}" placeholder="tracking # (optional)">
-        <button class="log-act primary" onclick="LOG.doLinesShipAll(${i},document.getElementById('log-o-shpt-${tag}').value.trim())">Confirm — every ordered line shipped</button></div>
-      ${atShop}${L.map(lineRow).join('')}${edit}`;
-      el.classList.add('open');return;
-    }
-    el.innerHTML=`
-      <div class="log-frow"><label>Update</label>
-        ${o.paid==='Unpaid'?`<button class="log-act" onclick="LOG.doOrderUpdate(${i},{paid:'Paid'})">Mark paid</button>`:''}
-        <button class="log-act" onclick="LOG.toggleRow('log-o-arr-${tag}')">Arrived</button>
-        ${!o.tracking?`<button class="log-act" onclick="LOG.doOrderUpdate(${i},{tracking:'Shipped'})" title="shipped, no tracking number — paste a number below if one turns up later">Shipped</button>`:''}
-        <button class="log-act" onclick="LOG.toggleRow('log-o-edit-${tag}')">Edit details</button>
-        <button class="log-act" style="border-color:var(--coral);color:var(--coral)" onclick="if(confirm('Cancel this order? It leaves the open list and shows as Cancelled in history.'))LOG.doOrderUpdate(${i},{delivered:'Cancelled'})">Cancel order</button>
-      </div>
-      <div class="log-frow" id="log-o-arr-${tag}" style="display:none"><label>On</label>
-        <input type="date" id="log-o-arrd-${tag}" value="${today()}">
-        <button class="log-act primary" onclick="LOG.doOrderUpdate(${i},{delivered:'Fulfilled',fulfil:document.getElementById('log-o-arrd-${tag}').value})">Confirm arrival</button></div>
-      <div class="log-frow"><label>Tracking</label><input id="log-o-trk-${tag}" value="${esc(o.tracking||'')}" placeholder="tracking #"><button class="log-act" onclick="LOG.doOrderUpdate(${i},{tracking:document.getElementById('log-o-trk-${tag}').value.trim()})">Save</button>${o.tracking?`<button class="log-act" onclick="LOG.doOrderUpdate(${i},{tracking:''},true)" title="marked shipped by mistake — back to plain unfulfilled">Un-ship</button>`:''}</div>
-      ${books}${edit}`;
-    el.classList.add('open');
-  }
-  function toggleRow(id){const e=document.getElementById(id);if(e)e.style.display=e.style.display==='none'?'':'none';}
-  function openOrder(orderId){
-    const el=document.getElementById('log-orders-open');const i=((el&&el._open)||[]).findIndex(o=>o.id===orderId);
-    if(i<0)return toast('That order is no longer open',true);
-    const row=document.getElementById('log-oexp-open'+i);if(row&&!row.classList.contains('open'))expandOrder(i,'open');
-    if(row)row.scrollIntoView({block:'center'});
-  }
-  // order_line_set events still in flight overlay the bundle's lines.
-  function pendingLineSets(){const seen=new Set();return[...(pendCache||[]),...sent().filter(e=>!BUNDLE||e.at>BUNDLE.generated_at)].filter(e=>e.type==='order_line_set'&&!seen.has(e.id)&&seen.add(e.id));}
-  // An order line that is an EDITION of a book already in the register
-  // (John, 2026-11-04: "how do I log that some of my orders are deluxe
-  // versions of books I already own?"): name the book and the edition, and
-  // jerry records the line as its own copy of that book when it arrives —
-  // at once if it already has. Titles like "… (Deluxe Hardcover Edition)"
-  // are caught on arrival anyway; this covers the rest and says which book.
-  const ED_TAIL=/^(.+?)[\s:,;\-–—]*(?:\(([^()]*\b(?:edition|deluxe|hardcover|collector'?s|anniversary|illustrated|signed|exclusive)\b[^()]*)\)|(\b(?:deluxe|special|collector'?s|anniversary|illustrated|signed|exclusive|limited)\b.*\b(?:edition|ed|hardcover|hc)\.?))\s*$/i;
-  function splitEdition(t){const m=String(t||'').trim().match(ED_TAIL);if(!m)return null;const base=m[1].replace(/[\s:,;\-–—]+$/,''),label=(m[2]||m[3]||'').trim();return base&&label?{base,label}:null;}
-  function edBadge(l){return l.edition||l.editionFormat?` <span class="badge b-gold" title="arrives as its own copy of the register book">${esc(l.edition||l.editionFormat)}${l.pending?' · pending':''}</span>`:'';}
-  function histLinesHTML(o,i,regTag){
-    return`<div class="log-frow"><label>Books</label><div style="flex:1">${linesWithPending(o).map(l=>`<div style="display:flex;gap:8px;align-items:center;margin:2px 0;flex-wrap:wrap"><span>${esc(lineLabel(l))}<span class="ms">${linePlaceholder(l)?'':(l.edition||l.editionFormat)&&l.bookId?' · its own copy of a register book':regTag(l.title||'')}</span>${edBadge(l)}</span>${l.title?`<button class="log-act" data-t="${esc(l.title)}" onclick="LOG.findInRegister(this.dataset.t)" title="find it on the Book tab">🔎 Find</button>`:''}${l.status!=='cancelled'&&!l.pending?`<button class="log-act" title="an edition of a book already in the register — deluxe, special, a hardback" onclick="LOG.lineEditionPrompt(${i},'done',${l.id})">Edition</button>`:''}<span id="log-ol-${l.id}" style="flex-basis:100%"></span></div>`).join('')}</div></div>`;
-  }
-  // A TBB subscription line charged but not yet named (jerry's Shop sync,
-  // 2026-11-05): put the announced book on the line, then it can arrive —
-  // jerry refuses an arrival that names nothing.
-  function lineNamePrompt(i,lineId){
-    const slot=document.getElementById('log-ol-'+lineId);if(!slot)return;
-    if(slot.dataset.nm==='1'){slot.innerHTML='';slot.dataset.nm='';return;}
-    slot.dataset.nm='1';
-    const mine=(G.allIndBooks||[]).filter(b=>(b.owner||'butthead')==='butthead'&&!b.owned);
-    slot.innerHTML=`<div class="log-frow"><label>Book</label><input id="log-nm-t-${lineId}" list="log-dl-nm-${lineId}" placeholder="the title TBB announced"></div>
-      <datalist id="log-dl-nm-${lineId}">${mine.map(b=>`<option value="${esc(b.title)}">`).join('')}</datalist>
-      <div class="log-frow"><label>Author</label><input id="log-nm-a-${lineId}" list="log-dl-nma-${lineId}" placeholder="optional — tells same-titled books apart"></div>
-      <datalist id="log-dl-nma-${lineId}">${(G.authors||[]).map(a=>`<option>${esc(a.name)}</option>`).join('')}</datalist>
-      <button class="log-act primary" onclick="LOG.doLineName(${i},${lineId},false)">Save</button>
-      <button class="log-act" onclick="LOG.doLineName(${i},${lineId},true)">Save — arrived today</button>
-      <div class="ms" style="margin-top:4px">TBB marks a subscription fulfilled when it reaches US customs — mark it arrived when it is in your hands.</div>`;
-    const inp=document.getElementById('log-nm-t-'+lineId);if(inp)inp.focus();
-  }
-  async function doLineName(i,lineId,arrived){
-    const val=id=>((document.getElementById(id)||{}).value||'').trim();
-    const title=val('log-nm-t-'+lineId),author=val('log-nm-a-'+lineId);
-    if(!title)return toast('Type the book’s title',true);
-    const set=Object.assign({title},author?{author}:{},arrived?{status:'arrived',arrived_on:today()}:{});
-    const ok=await doLineSet(i,lineId,set,true);
-    if(ok){toast(arrived?`“${title}” logged as arrived — owned when jerry catches up`:`Named: “${title}”`);renderOrders();}
-  }
-  function lineEditionPrompt(i,list,lineId){
-    const o=orderAt(i,list),l=o&&linesWithPending(o).find(x=>x.id===lineId),slot=document.getElementById('log-ol-'+lineId);if(!l||!slot)return;
-    if(slot.dataset.ed==='1'){slot.innerHTML='';slot.dataset.ed='';return;}
-    slot.dataset.ed='1';
-    const mine=(G.allIndBooks||[]).filter(b=>(b.owner||'butthead')==='butthead'&&b.id);
-    const nk=t=>(t||'').toLowerCase().replace(/[^a-z0-9]/g,'');
-    const seen=new Set(),dupe=new Set();mine.forEach(b=>{const k=nk(b.title);if(seen.has(k))dupe.add(k);seen.add(k);});
-    const optOf=b=>dupe.has(nk(b.title))?`${b.title} — ${realSeries(b)||'standalone'}${b.seq?' #'+b.seq:''}`:b.title;
-    const linked=l.bookId&&mine.find(b=>b.id===l.bookId),sp=splitEdition(l.title);
-    G._edOpts=G._edOpts||{};G._edOpts[lineId]=mine.map(b=>[optOf(b),b.id]);
-    slot.innerHTML=`<div class="log-frow"><label>Edition of</label><input id="log-ed-of-${lineId}" list="log-dl-edof-${lineId}" value="${esc(linked?optOf(linked):sp?sp.base:'')}" placeholder="the book you already have"></div>
-      <datalist id="log-dl-edof-${lineId}">${mine.filter(b=>b.owned).map(b=>`<option value="${esc(optOf(b))}">`).join('')}</datalist>
-      <div class="log-frow"><label>Edition</label><input id="log-ed-name-${lineId}" list="log-dl-ed-${lineId}" value="${esc(l.edition||(sp?sp.label:''))}" placeholder="e.g. Deluxe Hardcover Edition"></div>
-      <datalist id="log-dl-ed-${lineId}">${[...new Set((G.copies||[]).map(c=>c.edition).filter(Boolean))].map(e=>`<option>${esc(e)}</option>`).join('')}</datalist>
-      <div class="log-frow"><label>Format</label><select id="log-ed-fmt-${lineId}">${COPY_FORMATS.map(f=>`<option${f===(l.editionFormat||'Special Edition')?' selected':''}>${f}</option>`).join('')}</select></div>
-      <button class="log-act primary" onclick="LOG.doLineEdition(${i},'${list}',${lineId})">Save</button>
-      <div class="ms" style="margin-top:4px">${l.status==='arrived'?'Already arrived: jerry records it now as its own copy of that book — your other copies stay.':'When it arrives it is logged as its own copy of that book — your other copies stay.'}</div>`;
-  }
-  async function doLineEdition(i,list,lineId){
-    const o=orderAt(i,list);if(!o)return;
-    const val=id=>((document.getElementById(id)||{}).value||'').trim();
-    const of=val('log-ed-of-'+lineId),name=val('log-ed-name-'+lineId),fmt=val('log-ed-fmt-'+lineId)||'Special Edition';
-    if(!of)return toast('Name the book this is an edition of',true);
-    const opts=(G._edOpts||{})[lineId]||[],nk=t=>(t||'').toLowerCase().replace(/[^a-z0-9]/g,'');
-    let hit=opts.filter(([label])=>label===of);if(!hit.length)hit=opts.filter(([label])=>nk(label)===nk(of));
-    if(hit.length!==1)return toast(hit.length?'Several books have that title — pick the one with its series from the list':'No book in your register by that title — pick one from the list',true);
-    const arrived=((o.lines||[]).find(l=>l.id===lineId)||{}).status==='arrived';
-    const ok=await submit('order_line_set',{ref:Object.assign({id:o.id},orderRef(o)),line:{id:lineId},set:{book_id:hit[0][1],edition:name,edition_format:fmt}},null,'butthead');
-    if(ok){toast(`Saved — logged as its own copy of “${of}”${arrived?' in a minute or two':' when it arrives'}`);renderOrders();}
-  }
-  function linesWithPending(o){
-    const L=(o.lines||[]).map(l=>Object.assign({},l));
-    for(const ev of pendingLineSets()){const p=ev.payload||{};if(!p.ref||+p.ref.id!==o.id)continue;const l=L.find(x=>x.id===+((p.line||{}).id));if(!l)continue;
-      const st=p.set||{};if(st.status)l.status=st.status;if(st.tracking)l.tracking=st.tracking;if(st.arrived_on)l.arrivedOn=st.arrived_on;
-      if(st.edition!=null)l.edition=st.edition;if(st.edition_format)l.editionFormat=st.edition_format;if(st.book_id)l.bookId=+st.book_id;
-      if(st.title)l.title=st.title;if(st.author)l.author=st.author;l.pending=true;}
-    return L;
-  }
-  async function doLineSet(i,lineId,set,quiet){
-    const o=orderAt(i,'open');if(!o)return false;
-    const ok=await submit('order_line_set',{ref:Object.assign({id:o.id},orderRef(o)),line:{id:lineId},set},null,'butthead');
-    if(ok&&!quiet){toast(set.status==='arrived'?'Arrival logged — the book is marked owned when jerry catches up':set.status==='shipped'?'Shipped':set.status==='cancelled'?'Line cancelled':'Line updated');renderOrders();}
-    return ok;
-  }
-  // Home's "Arrived" (2026-10-24): the same order_line_set event as the
-  // Orders card's "Arrived today", found by ids instead of that list's row.
-  async function homeArrive(orderId,lineId){
-    const o=(G.orders||[]).find(x=>x.id===orderId);if(!o)return toast('That order is not in this bundle any more — reload',true);
-    const ok=await submit('order_line_set',{ref:Object.assign({id:o.id},orderRef(o)),line:{id:lineId},set:{status:'arrived',arrived_on:today()}},null,'butthead');
-    if(ok){toast('Arrival logged — the book is marked owned when jerry catches up');if(typeof renderHome==='function')renderHome();}
-    return ok;
-  }
-  function lineArrivePending(lineId){return[...(pendCache||[]),...sent().filter(e=>!BUNDLE||e.at>BUNDLE.generated_at)].some(ev=>ev.type==='order_line_set'&&((ev.payload||{}).line||{}).id===lineId&&((ev.payload||{}).set||{}).status==='arrived');}
-  async function doLinesShipAll(i,tracking){
-    const o=orderAt(i,'open');if(!o)return;
-    const open=linesWithPending(o).filter(l=>l.status==='ordered'&&!l.pending);let n=0;
-    for(const l of open){if(await doLineSet(i,l.id,Object.assign({status:'shipped'},tracking?{tracking}:{}),true))n++;else break;}
-    toast(`${n} line${n===1?'':'s'} marked shipped`);renderOrders();
-  }
-  function lineShipPrompt(i,lineId){
-    const slot=document.getElementById('log-ol-'+lineId);if(!slot)return;
-    slot.innerHTML=`<input id="log-olt-${lineId}" placeholder="tracking # (optional)" style="font:inherit;font-size:12px;padding:4px 6px;border:1px solid var(--border2);border-radius:6px"><button class="log-act primary" onclick="LOG.doLineSet(${i},${lineId},Object.assign({status:'shipped'},document.getElementById('log-olt-${lineId}').value.trim()?{tracking:document.getElementById('log-olt-${lineId}').value.trim()}:{}))">Confirm shipped</button>`;
-    const inp=document.getElementById('log-olt-'+lineId);if(inp)inp.focus();
-  }
-  async function doOrderUpdate(i,set,allowEmptyTracking,list){
-    const o=orderAt(i,list||'open');if(!o)return;
-    // the Save button must not wipe tracking via an empty input; the
-    // explicit Un-ship button passes allowEmptyTracking to do exactly that
-    if(set.tracking===''&&!allowEmptyTracking)return toast('Tracking number is empty',true);
-    const ok=await submit('order_update',{list:'bookmail',ref:orderRef(o),set},null,'butthead');
-    if(ok){toast('Order update logged');renderOrders();}
-  }
-  async function saveOrderEdit(i,list){
-    list=list||'open';
-    const o=orderAt(i,list);if(!o)return;
-    const tag=list+i,set={};
-    for(const f of MAIL_EDIT){
-      const v=document.getElementById(`log-oe-${f}-${tag}`).value.trim();
-      if(v!==String(o[f]??'').trim())set[f]=v;
-    }
-    if(!Object.keys(set).length)return toast('Nothing changed',true);
-    const ok=await submit('order_update',{list:'bookmail',ref:orderRef(o),set},null,'butthead');
-    if(ok){toast('Order edit logged');renderOrders();}
-  }
-  // ── Box updates (Shereen) — ref carries the bundle strings incl. charge
-  // date, because pre-logged boxes repeat (vendor, box) with blank titles.
-  const BOX_EDIT=['title','author','vendor','box','want','eta','order','notes','tracking'];
-  function boxRef(b){return{vendor:b.vendor,box:b.box,title:b.title,order:b.order,date:b.date};}
-  function expandBox(i){
-    const b=(document.getElementById('log-orders-open')._openB||[])[i];if(!b)return;
-    const el=document.getElementById('log-bexp-'+i);
-    if(el.classList.contains('open')){el.classList.remove('open');return;}
-    document.querySelectorAll('#log-orders-open .log-exp.open').forEach(e=>e.classList.remove('open'));
-    el.innerHTML=`
-      <div class="log-frow"><label>Update</label>
-        <button class="log-act" onclick="LOG.toggleRow('log-b-arr-${i}')">Arrived</button>
-        <button class="log-act" onclick="LOG.doBoxUpdate(${i},{ordered:'CANCELLED'})">Mark cancelled</button>
-      </div>
-      <div class="log-frow" id="log-b-arr-${i}" style="display:none"><label>On</label>
-        <input type="date" id="log-b-arrd-${i}" value="${today()}">
-        <button class="log-act primary" onclick="LOG.doBoxUpdate(${i},{received:document.getElementById('log-b-arrd-${i}').value})">Confirm arrival</button></div>
-      ${BOX_EDIT.map(f=>`<div class="log-frow"><label>${f==='order'?'Order #':f==='eta'?'ETA':f[0].toUpperCase()+f.slice(1)}</label>${
-        f==='want'?`<select id="log-be-${f}-${i}">${['Yes','Unsure','No'].map(w=>`<option${b.want===w?' selected':''}>${w}</option>`).join('')}</select>`
-        :(f==='vendor'||f==='box')?vocabInput(`log-be-${f}-${i}`,f,b[f]||'')
-        :`<input id="log-be-${f}-${i}" ${f==='eta'?'type="date"':''} value="${esc(b[f]||'')}">`}</div>`).join('')}
-      <button class="log-act primary" onclick="LOG.saveBoxEdit(${i})">Save changed fields</button>`;
-    el.classList.add('open');
-  }
-  async function doBoxUpdate(i,set){
-    const b=(document.getElementById('log-orders-open')._openB||[])[i];if(!b)return;
-    const ok=await submit('order_update',{list:'bookboxes',ref:boxRef(b),set},null,'goblin');
-    if(ok){toast('Box update logged');renderOrders();}
-  }
-  async function saveBoxEdit(i){
-    const b=(document.getElementById('log-orders-open')._openB||[])[i];if(!b)return;
-    const set={};
-    for(const f of BOX_EDIT){
-      const v=document.getElementById(`log-be-${f}-${i}`).value.trim();
-      if(v!==(b[f]||'').trim())set[f]=v;
-    }
-    if(!Object.keys(set).length)return toast('Nothing changed',true);
-    const bad=vetVocab(set);if(bad)return toast(bad,true);
-    const ok=await submit('order_update',{list:'bookboxes',ref:boxRef(b),set},null,'goblin');
-    if(ok){toast('Box edit logged');renderOrders();}
-  }
-  // The form's state survives a re-render (a store chip re-draws the form).
-  let orderForm={store:'',date:'',num:'',status:'ordered',tracking:'',arrivedOn:'',lines:[{}]};
+  // The form's state survives a redraw (a shop chip re-draws the form).
+  let orderForm={store:'',date:'',num:'',paid:'Paid',status:'ordered',tracking:'',arrivedOn:'',lines:[{}]};
   function orderFormRead(){
     const v=id=>{const e=document.getElementById(id);return e?e.value.trim():'';};
     if(document.getElementById('log-o-date'))orderForm.date=v('log-o-date');
@@ -7985,7 +8307,7 @@ const LOG=(()=>{
     if(document.getElementById('log-o-arrived'))orderForm.arrivedOn=v('log-o-arrived');
     if(document.getElementById('log-o-lines'))orderForm.lines=orderLinesRead();
   }
-  function orderStore(sname){orderFormRead();orderForm.store=(sname||'').trim();renderOrders();}
+  function orderStore(sname){orderFormRead();orderForm.store=(sname||'').trim();ordFormOpen=true;renderOrderForm(true);}
   function orderStatus(st){orderForm.status=st;const r=document.getElementById('log-o-trkrow');if(r)r.style.display=st==='shipped'?'':'none';const a=document.getElementById('log-o-arrrow');if(a)a.style.display=st==='arrived'?'':'none';}
   function orderLineRows(){
     const mine=(G.allIndBooks||[]).filter(b=>(b.owner||'butthead')==='butthead');
@@ -8003,8 +8325,8 @@ const LOG=(()=>{
     return[...document.querySelectorAll('#log-o-lines .log-line:not(.log-line-hd)')].map(r=>{const g=c=>{const e=r.querySelector('.'+c);return e?e.value.trim():'';};
       return{title:g('ol-title'),author:g('ol-author'),series:g('ol-series'),seq:g('ol-seq'),qty:+g('ol-qty')||1,eta:g('ol-eta'),price:g('ol-price')};});
   }
-  function orderLineAdd(){orderFormRead();orderForm.lines.push({});renderOrders();const rows=document.querySelectorAll('#log-o-lines .log-line');const last=rows[rows.length-1];if(last)last.querySelector('.ol-title').focus();}
-  function orderLineDel(i){orderFormRead();orderForm.lines.splice(i,1);if(!orderForm.lines.length)orderForm.lines.push({});renderOrders();}
+  function orderLineAdd(){orderFormRead();orderForm.lines.push({});renderOrderForm(true);const rows=document.querySelectorAll('#log-o-lines .log-line');const last=rows[rows.length-1];if(last)last.querySelector('.ol-title').focus();}
+  function orderLineDel(i){orderFormRead();orderForm.lines.splice(i,1);if(!orderForm.lines.length)orderForm.lines.push({});renderOrderForm(true);}
   // "Series 4-6" typed as a title is one line per volume; the range keeps the line's ETA and price.
   function expandLines(lines){
     const out=[];
@@ -8019,8 +8341,8 @@ const LOG=(()=>{
   async function doNewOrder(){
     orderFormRead();
     const v=id=>{const e=document.getElementById(id);return e?e.value.trim():'';};
-    const store=orderForm.store;if(!store)return toast('Pick the store first',true);
-    const isTBB=store==='The Broken Binding',type=isTBB?v('log-o-type'):'One-Time',sub=isTBB?v('log-o-sub'):'',paid=isTBB?v('log-o-paid'):'Paid';
+    const store=orderForm.store;if(!store)return toast('Pick the shop first',true);
+    const isTBB=store==='The Broken Binding',type=isTBB?v('log-o-type'):'One-Time',sub=isTBB?v('log-o-sub'):'',paid=v('log-o-paid')||'Paid';
     const lines=expandLines(orderForm.lines.filter(l=>l.title||l.series));
     if(!lines.length&&!(type==='Sub'&&sub))return toast('Name at least one book (or mark a subscription credit and its kind)',true);
     // books mirrors what jerry stores (lines_summary) so pending chips key the same
@@ -8035,19 +8357,20 @@ const LOG=(()=>{
       p.contains=cl;
     }
     const ok=await submit('order_new',p,null,'butthead');
-    if(ok){toast(p.status==='arrived'?`Logged as arrived — ${lines.length} book${lines.length===1?'':'s'} marked owned when jerry catches up`:p.status==='shipped'?`Order logged as shipped — ${lines.length} line${lines.length===1?'':'s'}`:`Order logged — ${lines.length} line${lines.length===1?'':'s'}`);orderForm={store,date:'',num:'',status:'ordered',tracking:'',arrivedOn:'',lines:[{}]};renderOrders();}
+    if(ok){toast(p.status==='arrived'?`Logged as arrived — ${lines.length} book${lines.length===1?'':'s'} marked owned when jerry catches up`:p.status==='shipped'?`Order logged as shipped — ${lines.length} book${lines.length===1?'':'s'}`:`Order logged — ${lines.length} book${lines.length===1?'':'s'}`);
+      orderForm={store,date:'',num:'',paid:'Paid',status:'ordered',tracking:'',arrivedOn:'',lines:[{}]};renderOrderForm(true);renderOrders();}
   }
-  // Book Club flyer → real orders: one bookmail order per checked title,
-  // no order number, store as picked (Tombolo by default). Arrival then
-  // follows the normal path — the exact title marks the book owned with
-  // the shop on the acquisition (John, 2026-09-22).
+  // Book Club flyer → real orders: one order per checked title at the shop
+  // picked, the same event ＋ New order sends (its release as the line's due
+  // date). Arrival then follows the normal path (John, 2026-09-22).
   async function logFlyerOrders(items,store,paid){
-    let n=0;
+    let n=0;store=store||'Tombolo';
     for(const it of items){
-      const p={list:'bookmail',date:today(),order:'',books:it.title,series:it.series||'',author:it.author||'',count:1,type:'One-Time',sub:'',paid:paid||'Unpaid',store:store||'Tombolo',lines:[{title:it.title,series:it.series||'',qty:1}]};
+      const lines=[{title:it.title,author:it.author||'',series:it.series||'',seq:'',qty:1,eta:isoD(it.release)?it.release:'',price:''}];
+      const p={list:'bookmail',date:today(),order:'',store,type:'One-Time',sub:'',paid:paid||'Paid',lines,books:linesText(lines),author:it.author||'',status:'ordered'};
       if(await submit('order_new',p,null,'butthead'))n++;else break;
     }
-    if(n)toast(`${n} order${n===1?'':'s'} logged at ${store||'Tombolo'}`);
+    if(n)toast(`${n} order${n===1?'':'s'} logged at ${store}`);
     return n;
   }
   async function doNewBoxOrder(){
@@ -8059,7 +8382,7 @@ const LOG=(()=>{
       eta:v('log-b-eta'),order:v('log-b-num'),notes:v('log-b-notes')};
     const bad=vetVocab(p);if(bad)return toast(bad,true);
     const ok=await submit('order_new',p,null,'goblin');
-    if(ok){toast('Box order logged'+(v('log-b-title')?': “'+v('log-b-title')+'”':''));renderOrders();}
+    if(ok){toast('Box order logged'+(p.title?': “'+p.title+'”':''));renderOrderForm(true);renderOrders();}
   }
 
   // ── Proposed (Add/Drop review of machine suggestions) ──
@@ -8534,14 +8857,11 @@ const LOG=(()=>{
     refreshBadge();
   }
 
-  return{renderBook,renderOrders,renderPending,renderProposed,doPropDecide,propEdit,propFill,doPropDecideSet,lineEditionPrompt,doLineEdition,lineNamePrompt,doLineName,splitEdition,homeArrive,lineArrivePending,missOpen,missPreview,doMissQueue,doMissSearch,parseSeriesPaste,doSyncRequest,importLibib,renderMeta,doMetaAdd,dupeCheck,showNeedsData,search,browse,brMode,expand,doFinished,doReading,doAcquired,
-    toggleAdd,doAdd,addDates,toggleTrack,doTrackSeries,trackFromRow,isbnLookup,addFromIsbn,isbnPickSeries,isbnPropDecide,isbnSeriesHint,seqFromText,proposalForIsbn,scanNewEdition,scanIsbn,stopScan,saveBookEdit,doCopyLetGo,vocabFor,pendingVocab,followAuthor,doNewOrder,doNewBoxOrder,setOrderStyle,expandOrder,doOrderUpdate,
-    toggleRow,saveOrderEdit,expandBox,doBoxUpdate,saveBoxEdit,saveSetup,forgetSetup,refreshBadge,bcAdd,saveGbKey,forgetGbKey,
-    toggleOrderHistory,findInRegister,storeFromOrderNo,logFlyerOrders,trackSeriesFromIsbn,submitTrackSeries,
-    finishBook,setNeed,pendingBooks,today,queueSet,pendingQueue,acquireBook,setPubDate,
-    startReading,stopReading,pendingReading,
-    renderPeople,doAuthorMerge,doAuthorRename,doAuthorAlias,addCreditRow,saveCredits,
-    pendingLinks,linkGoodreads,prefillAdd,doScanUpcoming,planSet,pendingPlan,themeSet,ideaSet,pendingOf,webAdd,clearSearch,setReadMedia,pendingReadMedia,pendingReadSets,pendingAcqSets,registerBook,bookSetsFor,editCell,trackQueued,awardTrackSeries,renderSheet,sheetFilter,sheetEdit,sheetTick,sheetTickGo,sheetNeed,sheetNewBook,orderStore,orderStatus,orderLineAdd,orderLineDel,doLineSet,doLinesShipAll,lineShipPrompt,openOrder};
+  return{renderBook,renderOrders,renderPending,renderProposed,doPropDecide,propEdit,propFill,doPropDecideSet,doLineEdition,doLineName,splitEdition,missOpen,missPreview,doMissQueue,doMissSearch,parseSeriesPaste,doSyncRequest,importLibib,renderMeta,doMetaAdd,dupeCheck,showNeedsData,search,browse,brMode,expand,doFinished,doReading,doAcquired,toggleAdd,doAdd,addDates,toggleTrack,doTrackSeries,trackFromRow,isbnLookup,addFromIsbn,isbnPickSeries,isbnPropDecide,isbnSeriesHint,
+    seqFromText,proposalForIsbn,scanNewEdition,scanIsbn,stopScan,saveBookEdit,doCopyLetGo,vocabFor,pendingVocab,followAuthor,doNewOrder,doNewBoxOrder,setOrderStyle,doOrderUpdate,toggleRow,saveOrderEdit,doBoxUpdate,saveBoxEdit,saveSetup,forgetSetup,refreshBadge,bcAdd,saveGbKey,forgetGbKey,
+    findInRegister,storeFromOrderNo,logFlyerOrders,trackSeriesFromIsbn,submitTrackSeries,finishBook,setNeed,pendingBooks,today,queueSet,pendingQueue,acquireBook,setPubDate,startReading,stopReading,pendingReading,renderPeople,doAuthorMerge,doAuthorRename,doAuthorAlias,addCreditRow,saveCredits,pendingLinks,linkGoodreads,
+    prefillAdd,doScanUpcoming,planSet,pendingPlan,themeSet,ideaSet,pendingOf,webAdd,clearSearch,setReadMedia,pendingReadMedia,pendingReadSets,pendingAcqSets,registerBook,bookSetsFor,editCell,trackQueued,awardTrackSeries,renderSheet,sheetFilter,sheetEdit,sheetTick,sheetTickGo,sheetNeed,
+    sheetNewBook,orderStore,orderStatus,orderLineAdd,orderLineDel,doLineSet,doLinesShipAll,openOrder,ordToggle,ordHistToggle,ordSlot,ordSetFilter,ordNewToggle,ordCancel,ordLineCancel,ordBoxCancel,ordShipLine,doLineEdit,homeArriving,storeOptions};
 })();
 
 async function init(){

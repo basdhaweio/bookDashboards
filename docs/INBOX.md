@@ -679,11 +679,13 @@ Yes/Unsure/No; there is no paid field because subscriptions auto-charge
 ```
 
 ### `order_update`
-Update an existing order, referenced by its bundle strings. Carries the same
-`list` discriminator; currently the UI only emits updates for `bookmail`
-(Book Boxes rows aren't in the bundle yet, so there is nothing to tap).
-Expected `set` keys for `bookboxes` once wired: `received` (date or "Yes"),
-`want` (Yes/Unsure/No), `ordered` ("CANCELLED"), `tracking`, `eta`.
+Update an existing order. Carries the same `list` discriminator. A
+`bookmail` ref names the order by `id` (since 2026-12-02; the bundle strings
+`date`/`order`/`books` ride along for an older inbox). A `bookboxes` ref is
+the bundle strings `vendor`/`box`/`title`/`order`/`date` (charge date): the
+box rows carry no id. Box `set` keys: `received` (date or "Yes"), `want`
+(Yes/Unsure/No), `ordered` ("CANCELLED"), `tracking`, `eta`, `title`,
+`author`, `vendor`, `box`, `order`, `notes`. Buying › Orders emits both.
 An edit to a Book Boxes row makes it the app's row (`source = 'inbox'`). The
 nightly sync of Shereen's sheet overwrites only the rows the sheet made, so the
 edit stands even when her sheet still says otherwise. Before 2026-11-16 the
