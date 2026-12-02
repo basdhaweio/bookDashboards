@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-02T16:06:27+00:00",
+ "generated_at": "2026-12-02T16:42:44+00:00",
  "owner": "butthead",
  "site": "https://basdhaweio.github.io/bookDashboards/",
  "reading_now": [
@@ -276,7 +276,7 @@
   "add": "https://basdhaweio.github.io/bookDashboards/#add",
   "order": "https://basdhaweio.github.io/bookDashboards/#order",
   "tbr": "https://basdhaweio.github.io/bookDashboards/#tbr",
-  "orders": "https://basdhaweio.github.io/bookDashboards/#log/logorders",
+  "orders": "https://basdhaweio.github.io/bookDashboards/#buying/bookmail",
   "proposed": "https://basdhaweio.github.io/bookDashboards/#log/logproposed"
  }
 }
