@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-02T08:50:24+00:00",
+ "generated_at": "2026-12-02T14:20:11+00:00",
  "owner": "butthead",
  "site": "https://basdhaweio.github.io/bookDashboards/",
  "reading_now": [
@@ -147,7 +147,7 @@
   }
  ],
  "orders": {
-  "open": 29,
+  "open": 30,
   "shipped": 0,
   "lines": [
    {
@@ -191,6 +191,16 @@
     "ordered": "2026-09-30"
    },
    {
+    "id": 1955,
+    "order_id": 1629,
+    "title": "The Fires of December",
+    "store": "Dragonsteel",
+    "status": "ordered",
+    "eta": "",
+    "tracking": "",
+    "ordered": "2026-03-03"
+   },
+   {
     "id": 103,
     "order_id": 170,
     "title": "Reaper's Gale",
@@ -219,16 +229,6 @@
     "eta": "",
     "tracking": "",
     "ordered": "2026-08-04"
-   },
-   {
-    "id": 106,
-    "order_id": 182,
-    "title": "Rise of a Ranger",
-    "store": "The Broken Binding",
-    "status": "ordered",
-    "eta": "",
-    "tracking": "",
-    "ordered": "2026-08-16"
    }
   ]
  },
@@ -243,7 +243,7 @@
   "bought": 208
  },
  "proposals": {
-  "open": 25
+  "open": 38
  },
  "charts": [
   {
