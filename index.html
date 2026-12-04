@@ -4475,7 +4475,10 @@ function ordIndex(){
   return _ordIx={src,lens,
     lines:(G.orderLines||[]).filter(ordLineOpen).map(key),
     pend:(G.pendLines||[]).map(key),
-    legacy:(G.orders||[]).filter(o=>!(o.lines||[]).length&&o.delivered==='Unfulfilled').map(o=>({o,k:ordKey(o.books),cs:(o.contains||'').split('\n').map(c=>ordKey(contentTitle(c))).filter(Boolean)})),
+    // open orders: one that declares its works (an omnibus — TBB's Book of
+    // the New Sun volumes, Riyria) answers for each work inside; one without
+    // lines (before migration 029) by its Books text
+    orders:(G.orders||[]).filter(o=>o.delivered==='Unfulfilled').map(o=>({o,lined:(o.lines||[]).length>0,k:ordKey(o.books),cs:(o.contains||'').split('\n').map(c=>ordKey(contentTitle(c))).filter(Boolean)})),
     boxes:(G.boxes||[]).map((x,i)=>({x,i,k:x.open&&x.title?ordKey(x.title):''})).filter(y=>y.k)};
 }
 function ordOpenFor(b,owner){
@@ -4493,8 +4496,8 @@ function ordOpenFor(b,owner){
   const p=ix.pend.find(same);
   if(p)return{state:'ordered',store:p.l.store||'',eta:p.l.eta||'',pending:true,key:''};
   if(!k)return null;
-  const o=ix.legacy.find(y=>y.k.includes(k)||y.cs.includes(k));
-  return o?{state:o.o.tracking?'shipped':'ordered',store:o.o.store||'',eta:'',pending:false,key:String(o.o.id)}:null;
+  const o=ix.orders.find(y=>y.cs.includes(k)||(!y.lined&&y.k.includes(k)));
+  return o?{state:o.lined?ordMailState(o.o,null,td):o.o.tracking?'shipped':'ordered',store:o.o.store||'',eta:'',pending:false,key:String(o.o.id)}:null;
 }
 // The shared "on order" badge: Ordered / Shipped / Late · shop · due date.
 // Tapping it opens that order in Buying › Orders.

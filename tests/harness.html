@@ -1413,6 +1413,20 @@ async function main(){
       res(name,mo>=wk&&/This month/.test(on)&&same&&rows.length>0&&inYear&&editOk,`Home: week ${wk} rows, month ${mo} (switch showed “${on}”), Orders' own buttons ${same}; History ${y}: ${rows.length} rows, all that year ${inYear}; ${editNote}`);
     }finally{W.homeArriveSet('week');}
   });
+  await check('Orders: a work inside an open omnibus order reads as on order',async()=>{
+    // 2026-12-04: TBB's Book of the New Sun comes as two volumes of two works
+    // each; the works are the register rows, so each is "on order" through
+    // the volume's declared contents (ordOpenFor lost this on 2026-12-02)
+    const name='Orders: a work inside an open omnibus order reads as on order';
+    const W=w(),G=W.eval('G');
+    const line={id:99887711,orderId:99887799,date:'2099-01-03',orderNo:'',store:'Harness Books',position:1,title:'Harness Saga: Volume One',series:'Harness Saga',seq:'',bookId:0,qty:1,price:'',eta:'',status:'ordered',shippedOn:'',tracking:'',arrivedOn:'',notes:'',author:'Harness Author',edition:'',editionFormat:'Special Edition',isbn:''};
+    const stub={id:99887799,date:'2099-01-03',order:'',books:'Harness Saga: Volume One',series:'Harness Saga',author:'Harness Author',paid:'Unpaid',delivered:'Unfulfilled',tracking:'',fulfil:'',type:'Sub',sub:'Sci-fi',count:1,contains:'Harness Work One #1\nHarness Work Two #2',store:'Harness Books',storeItem:'',lines:[line]};
+    G.orders.push(stub);G.orderLines.push(line);
+    try{
+      const a=W.ordOpenFor({title:'Harness Work Two',series:'Harness Saga',seq:'2'},'butthead'),b=W.ordOpenFor({title:'Harness Work Three'},'butthead');
+      res(name,!!a&&a.key==='99887799'&&a.state==='ordered'&&!b,`work inside: ${a?a.state+' · '+a.store+' · order '+a.key:'NOT on order'}; a work not inside: ${b?'on order (wrong)':'not on order'}`);
+    }finally{const i=G.orders.indexOf(stub);if(i>=0)G.orders.splice(i,1);const j=G.orderLines.indexOf(line);if(j>=0)G.orderLines.splice(j,1);}
+  });
   await check('Order contents: the number in front or at the end names the same work',async()=>{
     // John typed the Riyria omnibus orders' contents "1 - The Crown Conspiracy";
     // jerry stores "The Crown Conspiracy #1" (2026-11-16) — both are the work
