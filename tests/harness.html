@@ -1670,6 +1670,53 @@ async function main(){
     res(name,ok,Object.entries(got).map(([k,v])=>`${k} ${v===true?'ok':v}`).join('; '));
   });
 
+  await check('Keep going: the next volume of a series read lately shows on Home and leads the TBR',async()=>{
+    // John, 2026-12-06: a new manga series "not automatically showing up on
+    // next read" — option 1: Up next on Home, Keep going at the top of the
+    // TBR; a finish in flight counts at once; stale series and holes stay out.
+    const name='Keep going: the next volume of a series read lately shows on Home and leads the TBR';
+    const W=w(),D=doc(),G=W.eval('G'),tick=ms=>new Promise(r=>setTimeout(r,ms));
+    const sentBodies=[],realFetch=W.fetch,got={},keepAll=G.allIndBooks,keepInd=G.indBooks;let LOGi=null;
+    const iso=n=>{const d=new Date(W.eval('LOG').today()+'T12:00:00');d.setDate(d.getDate()-n);return d.toISOString().slice(0,10);};
+    const mk=(series,seq,o)=>Object.assign({title:series+' Vol '+seq,series,seq:String(seq),author:'Qq Mangaka',type:'Fantasy',media:'Manga',owned:true,read:false,universe:'',notes:'',owner:'butthead',
+      subGenre:'',publisher:'',readOn:'',acquiredOn:'',pubDate:'',need:false,room:'',pages:0,collection:'main',firstPub:'',formats:['Manga'],copies:1,id:990100+Math.floor(Math.random()*9000),addedOn:'',acquiredYear:0},o||{});
+    const fresh=[mk('Qq Keep Saga',1,{read:true,readOn:iso(2)}),mk('Qq Keep Saga',2),mk('Qq Keep Saga',3),
+      mk('Qq Stale Saga',1,{read:true,readOn:iso(45)}),mk('Qq Stale Saga',2),
+      mk('Qq Hole Saga',1,{read:true,readOn:iso(1)}),mk('Qq Hole Saga',3)];
+    const [v1,v2,v3]=fresh;
+    try{
+      W.fetch=async(url,opts={})=>{const u=String(url);if(!u.includes('api.github.com'))return realFetch(url,opts);
+        if((opts.method||'GET')==='PUT'){try{sentBodies.push(JSON.parse(decodeURIComponent(escape(atob(JSON.parse(opts.body).content)))));}catch(e){sentBodies.push({err:String(e)});}
+          return new W.Response('{"content":{}}',{status:201,headers:{'Content-Type':'application/json'}});}
+        return new W.Response(u.includes('/contents/inbox')?'[]':'{}',{status:200,headers:{'Content-Type':'application/json'}});};
+      const fakeBtn={closest:()=>({querySelector:sel=>({value:sel.includes('repo')?'harness/stub':'harness-stand-in'})})};
+      LOGi=W.eval('LOG');await LOGi.saveSetup(fakeBtn);await tick(300);
+      G.allIndBooks=keepAll.concat(fresh);W.setOwner('butthead');
+      const kgTitles=()=>W.keepGoing(['butthead']).map(x=>x.next.title);
+      const k0=kgTitles();
+      got.next=k0.includes('Qq Keep Saga Vol 2');
+      got.staleOut=!k0.some(t=>t.startsWith('Qq Stale Saga'));
+      got.holeOut=!k0.some(t=>t.startsWith('Qq Hole Saga'));
+      const L0=W.keepGoing(['butthead']);got.newestFirst=L0.every((x,i)=>i===0||L0[i-1].last>=x.last);
+      W.switchSection('home');W.renderHome();await tick(300);
+      got.home=/Qq Keep Saga Vol 2/.test((D.getElementById('home-keep')||{}).textContent||'');
+      await go('tbr','reading');W.renderTBR();await tick(300);
+      got.tbr=/Qq Keep Saga/.test(D.getElementById('tbr-keep').textContent)&&!/Qq Keep Saga/.test(D.getElementById('tbr-prog').textContent)&&D.getElementById('tbr-keep-wrap').style.display!=='none';
+      // ▶ Reading on Home: started today, and the series moves to Reading now
+      W.switchSection('home');W.renderHome();await tick(200);
+      const hi=W.eval('G._homeKeep').findIndex(x=>x.next===v2);
+      await W.homeKeepStart(hi);await tick(300);
+      const st=sentBodies.find(e=>e.type==='reading_set');
+      got.start=!!st&&st.payload.action==='start'&&st.payload.book.title==='Qq Keep Saga Vol 2'&&st.payload.date===W.eval('LOG').today();
+      got.whileReading=!kgTitles().some(t=>t.startsWith('Qq Keep Saga'));
+      // finished (still on its way to jerry): the next one is up at once
+      await LOGi.finishBook(v2,LOGi.today());await tick(200);
+      got.afterFinish=kgTitles().includes('Qq Keep Saga Vol 3');
+    }finally{W.fetch=realFetch;if(LOGi)LOGi.forgetSetup();localStorage.removeItem('library-log-cfg');localStorage.removeItem('library-log-sent');
+      G.allIndBooks=keepAll;G.indBooks=keepInd;W.setOwner('all');W.setOwner('butthead');W.renderHome();}
+    res(name,Object.values(got).every(v=>v===true),Object.entries(got).map(([k,v])=>`${k} ${v===true?'ok':v}`).join('; '));
+  });
+
   res('no runtime errors in the app',errors.length===0,errors.slice(0,3).join(' | '));
   draw();
 }

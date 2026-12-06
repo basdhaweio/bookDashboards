@@ -784,7 +784,9 @@ button.ord-chip{border:0;cursor:pointer;line-height:inherit}
       <div class="tbr-legend" id="tbr-legend"></div>
       <div id="tbr-reading-wrap"><div class="sl">Reading now — ▶ Reading on any card, or drag a Next up card here</div>
       <div class="tbr-grid" id="tbr-reading"></div></div>
-      <div class="sl">Next up — your own order · drag a card, or ▲ ▼</div>
+      <div id="tbr-keep-wrap" style="display:none"><div class="sl" style="margin-top:1.5rem">Keep going — the next volume of a series you read from in the last 30 days, on the shelf</div>
+      <div class="tbr-grid" id="tbr-keep"></div></div>
+      <div class="sl" style="margin-top:1.5rem">Next up — your own order · drag a card, or ▲ ▼</div>
       <div class="tbr-grid" id="tbr-queue"></div>
       <div class="sl" style="margin-top:1.5rem">Focus series — this year's list, still unfinished</div>
       <div class="tbr-grid" id="tbr-focus"></div>
@@ -2507,7 +2509,13 @@ function renderTBR(){
   // next only — no double listing (John, 2026-09-22).
   const byPct=(a,b)=>b.pct-a.pct||(b.last||'').localeCompare(a.last||'')||a.name.localeCompare(b.name);
   const onShelfOrWay=s=>!s.next||s.next.owned||!!onOrder(s.next);
-  const prog=inProg.filter(s=>!focusSet.has(s)&&!touched(s)&&!s.gap&&(!s.next||rel(s.next)==='out')&&onShelfOrWay(s)).sort(byPct);
+  // Keep going (keepGoing, 2026-12-06): a series read from lately whose next
+  // volume is on the shelf leads the page, newest read first, and is not
+  // listed again under In progress. A focus series keeps its own row.
+  const kgNext=new Set(keepGoing(owners).map(x=>x.next));
+  const keep=inProg.filter(s=>s.next&&kgNext.has(s.next)&&!focusSet.has(s)&&!touched(s)&&!s.gap).sort((a,b)=>(b.last||'').localeCompare(a.last||'')||a.name.localeCompare(b.name));
+  const keepSet=new Set(keep);
+  const prog=inProg.filter(s=>!keepSet.has(s)&&!focusSet.has(s)&&!touched(s)&&!s.gap&&(!s.next||rel(s.next)==='out')&&onShelfOrWay(s)).sort(byPct);
   // Unreleased volumes in any series with a book read: dated inside six
   // months = New book in series (with Book Notification's not-yet-adopted
   // announcements); TBA, year-only or further out = Waiting for. Titles
@@ -2646,6 +2654,8 @@ function renderTBR(){
   // reorder within Next up; dropped on Reading now or the start-reading bar,
   // the book is started today (2026-11-15)
   dndBind(document.getElementById('tbr-queue'),{items:'.tbr-card',handle:'.tbr-handle',onMove:(f,b)=>tbrMoveBefore(f,b),reading:startOf});
+  const kw=document.getElementById('tbr-keep-wrap');if(kw)kw.style.display=keep.length?'':'none';
+  const ke=document.getElementById('tbr-keep');if(ke)ke.innerHTML=keep.map(seriesCard).join('');
   document.getElementById('tbr-focus').innerHTML=focusLeft.map(seriesCard).join('')||'<div class="ms">'+(focusRows.length?'Every focus series is finished.':'No focus list for this year.')+'</div>';
   document.getElementById('tbr-prog').innerHTML=grouped(prog)||'<div class="ms">Nothing in progress outside the focus list.</div>';
   document.getElementById('tbr-new').innerHTML=newBook.map(x=>x.src==='register'?bookCard(x.b,x.s,`<span class="badge b-teal">📅 ${esc(x.date)}</span>${orderChip(x.b)}`):bnCard(x)).join('')
@@ -2664,7 +2674,7 @@ function renderTBR(){
   document.getElementById('tbr-start').innerHTML=`<div class="log-frow" style="grid-column:1/-1"><label>Series</label><input id="tbr-start-q" list="tbr-dl-start" value="${esc(G._tbrStart||'')}" placeholder="${fresh.length} series on the shelf with nothing read yet" onchange="tbrPickStart()"><datalist id="tbr-dl-start">${fresh.map(s=>`<option>${esc(s.label)}</option>`).join('')}</datalist></div>`
     +(first?bookCard(first,pick,chip(first)):(G._tbrStart?'<div class="ms">No unstarted series by that name.</div>':''));
   // every other section's startable cards drag onto Reading now too (2026-11-15)
-  for(const id of ['tbr-focus','tbr-prog','tbr-new','tbr-wait','tbr-get','tbr-start'])
+  for(const id of ['tbr-keep','tbr-focus','tbr-prog','tbr-new','tbr-wait','tbr-get','tbr-start'])
     dndBind(document.getElementById(id),{items:'.tbr-card[data-bi]',handle:'.tbr-handle',reading:startOf});
 }
 // ── Reading › Plan (John, 2026-09-23): "some way of vaguely planning my TBR
@@ -4123,10 +4133,13 @@ function renderHome(){
     return`<button class="home-book${tint(r.owner)}" data-i="${i}" onclick="homeOpenBook(${i})" title="${esc(homeTitle(r))}">${cov(r,104)}<div class="home-t">${esc(homeTitle(r))}</div><div class="home-s">${esc(homeSeries(r))}</div><div class="home-s">${done?'✓ finished · pending':d==null?'':d===0?'started today':'day '+(d+1)}${both?' · '+who(r.owner):''}</div></button>`;};
   // each reader's newest leads, so the whole house shows before the scroll
   const act=reading.map((r,i)=>[r,i]).filter(([r])=>!dipping(r)).sort(([a],[b])=>(newest[b.owner]===b)-(newest[a.owner]===a)),dip=reading.map((r,i)=>[r,i]).filter(([r])=>dipping(r));
+  // Up next: the next volume of a series read from lately (keepGoing)
+  const kg=keepGoing(owners),kgShown=kg.slice(0,HOME_KEEP_MAX);G._homeKeep=kg;
+  const keepHtml=kg.length?`<div class="home-dip-hd" id="home-keep-hd">Up next · keep going</div><div id="home-keep">${kgShown.map((x,i)=>`<div class="home-row${tint(x.owner)}">${coverTile(x.next.title,x.owner,'',null,36,x.next.series)}<div class="home-row-i"><div class="home-row-t">${esc(x.next.title)}</div><div class="home-row-s">${esc(x.next.series)}${x.next.seq?' #'+esc(x.next.seq):''} · read #${esc(x.lastBook.seq||'?')} ${esc(homeDate(x.last))}${both?' · '+who(x.owner):''}</div></div><button class="log-act" onclick="homeKeepStart(${i})" title="start it today — it moves to Reading now">▶ Reading</button></div>`).join('')}</div>${kg.length>kgShown.length?`<div class="home-foot">${kg.length-kgShown.length} more under Keep going on the TBR</div>`:''}`:'';
   const readingHtml=`<div class="home-sec" id="home-reading"><div class="home-hd"><div class="sl">Reading now</div>${more('TBR','reading','tbr')}</div>
     ${reading.length?`<div class="home-shelf">${act.map(([r,i])=>card(r,i)).join('')}</div>
     ${dip.length?`<div class="home-dip-hd">Dipping into · ${dip.length}</div><div class="home-dip">${dip.map(([r,i])=>`<button class="home-book${tint(r.owner)}" data-i="${i}" onclick="homeOpenBook(${i})" title="${esc(homeTitle(r))} — since ${esc(homeDate(r.added))}">${cov(r,46)}</button>`).join('')}</div>`:''}
-    <div class="home-sheet" id="home-sheet"></div>`:'<div class="ms">Nothing on a currently-reading shelf.</div>'}</div>`;
+    <div class="home-sheet" id="home-sheet"></div>`:'<div class="ms">Nothing on a currently-reading shelf.</div>'}${keepHtml}</div>`;
 
   // Arriving: the Orders view's own rows and buttons (LOG.homeArriving) —
   // shipped, late, or due within the week or the month ahead (John,
@@ -4215,6 +4228,47 @@ async function homeFinish(i){
   if(await LOG.finishBook(r.reg,d)){toast('Logged — “'+homeTitle(r)+'” leaves the shelf when jerry catches up');renderHome();}
 }
 function homeTrack(){switchSection('log','logbook');setTimeout(()=>{try{LOG.toggleTrack();}catch(e){}},60);}
+// ── Keep going (John, 2026-12-06: a new manga series was "not automatically
+// showing up on next read"; he picked this over filling Next up by itself —
+// "we'll test it out and see how well it goes"). A series read from in the
+// last KEEP_DAYS days whose next volume is on the shelf, out and not being
+// read: that volume is the obvious next read. Home lists them under Reading
+// now as Up next (▶ Reading starts one today); the TBR leads with them,
+// newest read first. Next up, the hand-ordered list, is left alone. A finish
+// still on its way to jerry counts at once, so the next volume shows the
+// moment ✓ Read is tapped. Numbered series only: without numbers there is
+// no "next".
+const KEEP_DAYS=30,HOME_KEEP_MAX=4;
+function keepGoing(owners){
+  const td=LOG.today(),d=new Date(td+'T12:00:00');d.setDate(d.getDate()-KEEP_DAYS);const lim=d.toISOString().slice(0,10);
+  const own=b=>b.owner||'butthead',ser=b=>!b.series||b.series==='Standalones'?'':b.series;
+  const fin=new Map();
+  for(const ev of LOG.pendingOf('finished')){const p=ev.payload||{},b=p.book||{};fin.set((b.owner||ev.by||'butthead')+'|'+b.title+'|'+(b.series||''),p.date||td);}
+  // the day a book was read, '' when read undated, null when not read (yet)
+  const readOn=b=>{if(b.read)return b.readOn||'';const k=own(b)+'|'+b.title+'|'+ser(b);return fin.has(k)?fin.get(k):null;};
+  const nk=t=>(t||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const reading=new Set(tbrReadingNow(nk,owners).flatMap(r=>[...(r.reg?[r.reg]:[]),...(r.works||[])]));
+  const seqN=b=>{const v=parseFloat(String(b.seq||'').replace(/[^0-9.]/g,''));return isNaN(v)?null:v;};
+  const by=new Map();
+  for(const b of G.allIndBooks||[]){if(!owners.includes(own(b))||!ser(b))continue;const k=own(b)+'|'+seriesKey(b);if(!by.has(k))by.set(k,[]);by.get(k).push(b);}
+  const out=[];
+  for(const books of by.values()){
+    let last='',lastBook=null,maxRead=null;
+    for(const b of books){const r=readOn(b);if(r==null)continue;const n=seqN(b);if(n!=null&&(maxRead==null||n>maxRead))maxRead=n;if(r>last){last=r;lastBook=b;}}
+    if(!lastBook||last<lim||maxRead==null)continue;                 // nothing dated and numbered read lately
+    if(books.some(b=>reading.has(b)&&readOn(b)==null))continue;     // a volume is being read: Reading now has the series
+    const next=books.filter(b=>readOn(b)==null&&seqN(b)!=null&&seqN(b)>maxRead).sort((a,b)=>seqN(a)-seqN(b)||a.title.localeCompare(b.title))[0];
+    if(!next||!next.owned||!canStartReading(next))continue;          // on the shelf, out, not started
+    // a hole before it (read 15, own 17): the TBR's Get these next has the missing number
+    if(Number.isInteger(maxRead)&&Number.isInteger(seqN(next))&&seqN(next)>maxRead+1&&!books.some(b=>seqN(b)===maxRead+1))continue;
+    out.push({next,owner:own(next),last,lastBook});
+  }
+  return out.sort((a,b)=>b.last.localeCompare(a.last)||a.next.series.localeCompare(b.next.series));
+}
+async function homeKeepStart(i){
+  const x=(G._homeKeep||[])[i];if(!x)return;
+  if(await LOG.startReading(x.next,LOG.today())){toast('Reading now: “'+x.next.title+'” (started today)');renderHome();}
+}
 // Every book on a Next up list, bundle + pending queue_set: book → {pos, pending}
 function queuedBooks(){const m=new Map();for(const o of['butthead','goblin'])for(const q of queueListFor(o))m.set(q.b,q);return m;}
 // ── Home search (John, 2026-12-06: "there's no way to search for a book from
