@@ -594,6 +594,33 @@ input[type=range]{flex:1;accent-color:var(--gold2);}
 .home-foot{font-family:var(--font-m);font-size:10px;color:var(--text3);margin:2px 0 0}
 .home-tag{display:inline-block;font-family:var(--font-m);font-size:9px;padding:1px 5px;border-radius:3px;margin-top:4px}
 .home-tog{display:flex;gap:4px;margin-left:auto}
+/* Home search (2026-12-06): the box, then results as cards with their buttons on a line of their own */
+.home-find{margin:0 0 1rem;max-width:720px}
+.hf-box{position:relative}
+.hf-box .log-search{margin-bottom:.5rem;padding-right:46px}
+#home-q::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
+.hf-clear{position:absolute;right:5px;top:5px;width:38px;height:38px;border:none;border-radius:8px;background:none;color:var(--text3);font-size:15px;cursor:pointer}
+.hf-sec{font-family:var(--font-m);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);margin:10px 2px 6px}
+.hf-note{font-family:var(--font-m);font-size:10px;color:var(--text3);margin:2px 2px 8px}
+.hf-item{border:1px solid var(--border);border-radius:10px;background:var(--bg2);margin-bottom:8px;padding:8px 10px}
+.hf-item.own-com{background:var(--teal-bg);border-color:#9dcdc4}
+.hf-item.own-gob{background:var(--purple-bg);border-color:#b8afd6}
+.hf-hd{display:flex;gap:10px;align-items:center}
+.hf-hd .ct{width:36px;height:54px}
+.hf-t{font-size:13px;line-height:1.3}
+.hf-st{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:4px}
+.hf-st .badge{font-size:9px}
+.hf-src{font-family:var(--font-m);font-size:9px;color:var(--text3)}
+.hf-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.hf-acts .log-act{padding:8px 11px}
+.hf-x{margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
+.hf-manual{margin:2px 0 6px}
+/* Suggestion lists on phones (2026-12-06): the page's own, in place of Android's datalist popup */
+#sugg{position:fixed;z-index:1000;display:none;background:var(--bg2);border:1px solid var(--border2);border-radius:10px;box-shadow:var(--shadow2);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#sugg button{display:block;width:100%;text-align:left;padding:11px 14px;border:none;border-bottom:1px solid var(--border);background:none;font-family:var(--font-b);font-size:15px;color:var(--text);cursor:pointer}
+#sugg button:last-child{border-bottom:none}
+#sugg button:active{background:var(--bg3)}
+#sugg .sugg-more{font-family:var(--font-m);font-size:10px;color:var(--text3);padding:8px 14px}
 /* ── Orders (2026-12-02): one view under Buying; Home's Arriving draws the same rows ── */
 .ord-bar{margin:0 0 1rem}
 .ord-filt{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 .8rem}
@@ -658,7 +685,9 @@ button.ord-chip{border:0;cursor:pointer;line-height:inherit}
 <div id="dash">
   <!-- TRACKING -->
   <div id="sec-home" style="display:none">
-    <div class="panel active" id="tab-home"><div id="home-body"></div></div>
+    <div class="panel active" id="tab-home"><div id="home-head"></div>
+      <div class="home-find"><div class="hf-box"><input id="home-q" class="log-search" type="search" placeholder="Find a book — title, series or author" autocomplete="off" enterkeyhint="search" oninput="homeFindInput(this)" onkeydown="homeFindKey(event)"><button type="button" id="home-q-x" class="hf-clear" style="display:none" onclick="homeFindClear()" aria-label="Clear the search">✕</button></div><div id="home-res"></div></div>
+      <div id="home-body"></div></div>
   </div>
 
   <div id="sec-tracking">
@@ -4140,8 +4169,12 @@ function renderHome(){
     scan.state==='blind'||scan.state==='stale'?`<button class="home-chip warn" id="home-scan-chip" title="${esc(scan.text)}" onclick="switchSection('log','logproposed')">${scan.state==='blind'?'Upcoming scan blind':'Upcoming scan not run since '+esc(scan.when)}</button>`:'',
     grh.state==='failing'?`<button class="home-chip warn" id="home-gr-chip" title="${esc(grh.text)}" onclick="switchSection('reading','tbr')">Goodreads sync failing</button>`:''].join('');
   const day=new Date(td+'T12:00:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
-  el.innerHTML=`<div class="home-date">${esc(day)}</div>
-    ${chips?`<div class="home-chips">${chips}</div>`:''}
+  // the date and chips sit above the search box (#home-find), the rest below it
+  const head=document.getElementById('home-head');
+  const headHtml=`<div class="home-date">${esc(day)}</div>
+    ${chips?`<div class="home-chips">${chips}</div>`:''}`;
+  if(head)head.innerHTML=headHtml;
+  el.innerHTML=`${head?'':headHtml}
     <div class="home-acts"><button class="home-act" onclick="runHashAction('scan')"><span>📷</span>Scan</button><button class="home-act" onclick="runHashAction('add')"><span>＋</span>Add</button><button class="home-act" onclick="runHashAction('order')"><span>📦</span>Order</button><button class="home-act" onclick="homeTrack()"><span>🔍</span>Track</button></div>
     ${both?'<div class="tbr-legend" style="margin-bottom:.8rem"><span><i style="background:var(--teal-bg);border-color:#9dcdc4"></i>Com</span><span><i style="background:var(--purple-bg);border-color:#b8afd6"></i>Shereen</span></div>':''}
     ${readingHtml}${arrivingHtml}${newHtml}${newsHtml}`;
@@ -4150,6 +4183,9 @@ function renderHome(){
   // reading on Home too"). The list is rebuilt each render, so it binds anew.
   dndBind(document.getElementById('home-new'),{items:'.home-row[data-ni]',handle:'.home-handle',
     reading:it=>{const x=((G._homeNew||{}).rows||[])[+it.dataset.ni];return x&&x.kind==='book'&&canStartReading(x.b)?x.b:null;}});
+  // the search results follow the header and the data — unless a date or
+  // a Track check is open under one of them (a refresh would wipe it)
+  if(!hfOpen)homeFindRender();
 }
 // Tap a cover: finish it right here, or go to its TBR card (collections and
 // books not yet in the register are handled there).
@@ -4179,6 +4215,253 @@ async function homeFinish(i){
   if(await LOG.finishBook(r.reg,d)){toast('Logged — “'+homeTitle(r)+'” leaves the shelf when jerry catches up');renderHome();}
 }
 function homeTrack(){switchSection('log','logbook');setTimeout(()=>{try{LOG.toggleTrack();}catch(e){}},60);}
+// Every book on a Next up list, bundle + pending queue_set: book → {pos, pending}
+function queuedBooks(){const m=new Map();for(const o of['butthead','goblin'])for(const q of queueListFor(o))m.set(q.b,q);return m;}
+// ── Home search (John, 2026-12-06: "there's no way to search for a book from
+// the home page and add it to tbr, tracking, etc."). One box for the
+// header's reader(s). A register book gets ＋ Next up, ▶ Reading, ✓ Read,
+// 📦 Got it and ✎ right here. A book the register lacks — your Book Club
+// list, then the Log search's own sources (Open Library · Google Books ·
+// Apple Books) — gets ＋ Track or ＋ Track + Next up: a short check of
+// title, series, number, author and whose it is, then it goes straight into
+// the register (add_book direct, docs/INBOX.md; John: "adding it
+// immediately is fine as long as I can edit the details easily later", so ✎
+// sits on every register result). A series the reader already has lends
+// the new book its spelling, media, genre and universe, and a numbered
+// volume is named the way that series names its volumes ("Sakamoto Days
+// Vol 19"). The box sits outside #home-body, so a Home re-render never
+// takes the words or the keyboard away.
+const HF_MAX=10;
+let hfQ='',hfT=null,hfMore=false,hfOpen='',hfReg=[],hfOut=[],hfManualItem=null,hfWeb={q:'',items:[],note:'',busy:false},hfWebSeq=0;
+function hfOwners(){return OWNER==='all'?['butthead','goblin']:[OWNER];}
+function hfNk(t){return(t||'').toLowerCase().replace(/[^a-z0-9]/g,'');}
+function hfNl(t){return(t||'').toLowerCase().replace(/^\s*(the|a|an)\s+/,'').replace(/[^a-z0-9]/g,'');}
+// the words a result must hold: "&" reads as "and", and the little words
+// need not appear at all ("nettle and bone" finds Nettle & Bone)
+function hfWords(q){const w=q.toLowerCase().replace(/&/g,' and ').split(/\s+/).filter(Boolean),big=w.filter(x=>!/^(a|an|the|and|of|to|in|on|for)$/.test(x));return big.length?big:w;}
+function homeFindInput(el){hfQ=(el.value||'').trim();hfOpen='';hfMore=false;clearTimeout(hfT);hfT=setTimeout(homeFindRender,150);}
+function homeFindKey(e){if(e.key==='Enter'){e.preventDefault();e.target.blur();}}
+function homeFindClear(){const i=document.getElementById('home-q');if(i)i.value='';hfQ='';hfOpen='';hfMore=false;homeFindRender();}
+// Register books for the words: every word in the title, series, author,
+// universe or an alias, a number also matching the book's number; the
+// typed title first, then series order.
+function hfRegister(q,owners){
+  const ql=q.toLowerCase(),words=hfWords(q),out=[];
+  const num=w=>/^\d+(\.\d+)?$/.test(w);
+  for(const b of G.allIndBooks||[]){
+    const o=b.owner||'butthead';if(!owners.includes(o))continue;
+    const t=b.title.toLowerCase(),s=b.series==='Standalones'?'':b.series.toLowerCase(),a=(b.author||'').toLowerCase();
+    const als=(G.aliasesOf&&G.aliasesOf[o+'|'+hfNk(b.title)])||[];
+    const hay=[t,s,a,(b.universe||'').toLowerCase(),...als.map(x=>x.toLowerCase())].join(' | ').replace(/&/g,' and ');
+    if(!words.every(w=>num(w)?(parseFloat(b.seq)===parseFloat(w)||new RegExp('(^|[^0-9.])'+w.replace('.','\\.')+'([^0-9]|$)').test(hay)):hay.includes(w)))continue;
+    out.push({sc:t===ql?0:t.startsWith(ql)?1:t.includes(ql)?2:words.every(w=>t.includes(w))?3:s.includes(ql)?4:a.includes(ql)?5:6,b});
+  }
+  const sq=b=>{const n=parseFloat(b.seq);return isNaN(n)?9e9:n;};
+  out.sort((x,y)=>x.sc-y.sc||(x.b.series||'').localeCompare(y.b.series||'')||sq(x.b)-sq(y.b)||x.b.title.localeCompare(y.b.title)||(x.b.owner==='goblin')-(y.b.owner==='goblin'));
+  return out.map(x=>x.b);
+}
+// The reader's own series by that name (case, punctuation and a leading
+// "The" ignored), and what its newest book says about the next one.
+function hfPrecedent(series,o){
+  const s=(series||'').trim(),none={series:s,media:'',genre:'',sub_genre:'',universe:'',author:'',books:null};
+  if(!s)return none;
+  const sb=(G.allIndBooks||[]).filter(b=>(b.owner||'butthead')===o&&b.series!=='Standalones'&&hfNl(b.series)===hfNl(s));
+  if(!sb.length)return none;
+  const n=b=>{const x=parseFloat(b.seq);return isNaN(x)?-1:x;};
+  const last=sb.slice().sort((a,b)=>n(b)-n(a))[0];
+  return{series:last.series,media:last.media||'',genre:last.type||'',sub_genre:last.subGenre||'',universe:last.universe||'',author:last.author||'',books:sb};
+}
+// How a series names its numbered volumes: "Sakamoto Days Vol 17" → "Sakamoto Days Vol {n}"
+function hfVolPattern(books){
+  const cnt={};
+  for(const b of books){
+    if(!b.seq||!b.title.startsWith(b.series))continue;
+    const suf=b.title.slice(b.series.length),m=suf.match(/\d+(?:\.\d+)?/);
+    if(!m||parseFloat(m[0])!==parseFloat(b.seq))continue;
+    const k=suf.replace(m[0],'{n}');cnt[k]=(cnt[k]||0)+1;
+  }
+  const best=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
+  return best&&best[1]>=2?books[0].series+best[0]:'';
+}
+// The register's spelling of a person: the series' own author when the
+// surname agrees, else a person on the Authors tab by the same name.
+function hfAuthor(a,pre){
+  a=(a||'').trim();if(!a)return pre.author||'';
+  const sur=n=>((n||'').trim().split(/\s+/).pop()||'').toLowerCase();
+  if(pre.author&&sur(pre.author)===sur(a))return pre.author;
+  const hit=(G.authors||[]).find(p=>(p.name||'').toLowerCase()===a.toLowerCase());
+  return hit?hit.name:a;
+}
+// A listing as the register would file it for reader o: "(Series, #3)",
+// "(Series, Book 3)" and "Series, Vol. 3" give series and number, and a
+// series the reader has names the volume its own way.
+function hfShape(it,o){
+  let title=(it.title||'').trim(),series=(it.series||'').trim(),seq=String(it.seq||'').trim(),m;
+  if((m=title.match(/^(.*?)\s*\(([^()]*?)[,:]?\s*(?:#|book|vol\.?|volume)\s*(\d+(?:\.\d+)?)\)\s*$/i))){title=m[1].trim();if(!series)series=m[2].replace(/[,:]\s*$/,'').trim();if(!seq)seq=m[3];}
+  if((m=title.match(/^(.+?)[,:]?\s+(?:vol\.?|volume)\s*(\d+(?:\.\d+)?)\s*$/i))){if(!series)series=m[1].trim();if(!seq)seq=m[2];}
+  const pre=hfPrecedent(series,o);
+  if(pre.books){series=pre.series;const pat=seq?hfVolPattern(pre.books):'';if(pat)title=pat.replace('{n}',seq);}
+  return{title,series,seq,author:hfAuthor(it.author,pre),owner:o,isbn:it.isbn||'',cover:it.cover||'',src:it.src||'',when:it.when||'',pub:it.pub||''};
+}
+function hfScheduleWeb(q){
+  if(q.length<4){if(hfWeb.q){hfWebSeq++;hfWeb={q:'',items:[],note:'',busy:false};}return;}
+  if(hfWeb.q===q)return;
+  hfWeb={q,items:[],note:'',busy:true};
+  const my=++hfWebSeq;
+  setTimeout(async()=>{
+    if(my!==hfWebSeq)return;
+    const r=await LOG.webLookup(q).catch(()=>({items:[],note:'the lookup failed'}));
+    if(my!==hfWebSeq)return;
+    hfWeb={q,items:r.items||[],note:r.note||'',busy:false};
+    if(!hfOpen)homeFindRender();
+  },600);
+}
+function homeFindRender(){
+  const box=document.getElementById('home-res');if(!box)return;
+  const x=document.getElementById('home-q-x');if(x)x.style.display=hfQ?'':'none';
+  const q=hfQ;
+  if(q.length<2){box.innerHTML='';hfReg=[];hfOut=[];hfScheduleWeb('');return;}
+  hfScheduleWeb(q);
+  const owners=hfOwners(),both=owners.length>1,who=o=>esc(OWNER_LABEL[o]||o);
+  const tint=o=>both?(o==='goblin'?' own-gob':' own-com'):'';
+  // ── in the register
+  const all=hfRegister(q,owners);
+  hfReg=all.slice(0,hfMore?60:HF_MAX);
+  const qd=queuedBooks(),fin=LOG.pendingBooks('finished'),acq=LOG.pendingBooks('acquired');
+  const pk=b=>b.title+'|'+(!b.series||b.series==='Standalones'?'':b.series);
+  const rdg=new Set(tbrReadingNow(hfNk,owners).map(r=>r.reg).filter(Boolean));
+  const regRow=(b,i)=>{
+    const o=b.owner||'butthead',reading=rdg.has(b),qq=qd.get(b),done=fin.has(pk(b)),got=acq.has(pk(b));
+    const st=[b.read?'<span class="badge b-teal">read</span>':reading?'<span class="badge b-gold">reading now</span>':b.owned?'<span class="badge b-green">on the shelf</span>':'<span class="badge b-gray">tracked</span>',
+      qq&&!b.read&&!reading?`<span class="badge b-teal">on Next up${qq.pending?' · pending':''}</span>`:'',
+      done?'<span class="badge b-teal">✓ read · pending</span>':'',got?'<span class="badge b-gold">📦 got it · pending</span>':''].join('');
+    const acts=[!b.read&&!reading&&!qq&&!done?`<button class="log-act" onclick="homeFindQueue(${i})" title="the end of ${who(o)}'s Next up (TBR)">＋ Next up</button>`:'',
+      !b.read&&!reading&&!done?`<button class="log-act" onclick="homeFindOpen(${i},'reading')">▶ Reading</button>`:'',
+      done?'':`<button class="log-act primary" onclick="homeFindOpen(${i},'read')">✓ Read</button>`,
+      b.owned||got?'':`<button class="log-act gold" onclick="homeFindOpen(${i},'got')">📦 Got it</button>`,
+      `<button class="log-act" onclick="homeFindEdit(${i})" title="edit the details — Log › Books">✎</button>`].join('');
+    return`<div class="hf-item${tint(o)}"><div class="hf-hd">${coverTile(b.title,o,'',null,36,b.series)}<div class="home-row-i"><div class="hf-t">${esc(b.title)}</div><div class="home-row-s">${esc([b.series&&b.series!=='Standalones'?seriesLabel(b)+(b.seq?' #'+b.seq:''):'',b.author].filter(Boolean).join(' · '))}${both?' · '+who(o):''}</div><div class="hf-st">${st}</div></div></div><div class="hf-acts">${acts}</div><div class="hf-x" id="hf-x-${i}" style="display:none"></div></div>`;
+  };
+  // ── not in the register: your Book Club list, then the web
+  const words=hfWords(q);
+  const bc=(G.bookClub||[]).filter(r=>r.title&&words.every(w=>[r.title,r.author,r.series].join(' ').toLowerCase().replace(/&/g,' and ').includes(w))).slice(0,6)
+    .map(r=>({title:r.title,series:r.series||'',seq:'',author:r.author||'',isbn:String(r.isbn||'').replace(/[^0-9Xx]/g,''),cover:r.cover||'',src:'your Book Club list',
+      when:r.release?(/^\d{4}-\d{2}-\d{2}$/.test(r.release)&&r.release>LOG.today()?'out '+r.release:r.release.slice(0,4)):'',pub:/^\d{4}(-\d{2}(-\d{2})?)?$/.test(r.release||'')?r.release:''}));
+  const web=(hfWeb.q===q?hfWeb.items:[]).map(w=>({title:w.title,series:w.series||'',seq:w.seq||'',author:w.author||'',isbn:(w.isbns||[]).find(i=>i.length===13)||(w.isbns||[])[0]||'',
+    cover:w.cover||'',src:(w.src||[]).join(' + '),when:w.year||'',pub:/^\d{4}$/.test(w.year||'')?w.year:''}));
+  const have=new Set((G.allIndBooks||[]).map(b=>(b.owner||'butthead')+'|'+hfNk(b.title)));
+  const has=(o,t)=>have.has(o+'|'+hfNk(t))||have.has(o+'|'+hfNk(aliasTitle(t,o)));
+  const added=new Set(LOG.pendingOf('add_book').map(e=>{const p=e.payload||{};return(p.owner||e.by||'butthead')+'|'+hfNk(p.title);}));
+  // a listing must hold every word typed (a number may be its volume) —
+  // unless that leaves nothing, when the sources' own guesses stand
+  const num=w=>/^\d+(\.\d+)?$/.test(w);
+  const holds=it=>words.every(w=>[it.title,it.series,it.author].join(' ').toLowerCase().replace(/&/g,' and ').includes(w)||(num(w)&&parseFloat(it.seq)===parseFloat(w)));
+  const webHeld=web.filter(holds);
+  // the title typed, word for word, leads ("nettle and bone": Nettle & Bone before its sneak peek)
+  const qn=hfNk(q.replace(/&/g,' and ')),rk=it=>{const t=hfNk((it.title||'').replace(/&/g,' and '));return t===qn?0:t.startsWith(qn)?1:2;};
+  const webRanked=(webHeld.length?webHeld:web).map((x,i)=>[x,i]).sort((a,b)=>rk(a[0])-rk(b[0])||a[1]-b[1]).map(a=>a[0]);
+  const seen=new Set();hfOut=[];
+  for(const it of[...bc,...webRanked]){
+    // a book either reader here has is listed above, not offered again
+    if(owners.some(o=>has(o,hfShape(it,o).title)))continue;
+    const o=owners[0];
+    const s=hfShape(it,o),k=o+'|'+hfNk(s.title);if(seen.has(k))continue;seen.add(k);
+    s.added=owners.some(p=>added.has(p+'|'+hfNk(hfShape(it,p).title)));s.other=['butthead','goblin'].find(p=>p!==o&&has(p,s.title))||'';
+    hfOut.push(s);if(hfOut.length>=12)break;
+  }
+  const outRow=(x,i)=>`<div class="hf-item"><div class="hf-hd">${x.cover?`<div class="ct" style="width:36px;height:54px"><img loading="lazy" alt="" referrerpolicy="no-referrer" src="${esc(x.cover)}" onerror="this.style.visibility='hidden'"></div>`:coverTile(x.title,x.owner,'',x.isbn||null,36,x.series)}
+      <div class="home-row-i"><div class="hf-t">${esc(x.title)}</div><div class="home-row-s">${esc([x.series?x.series+(x.seq?' #'+x.seq:''):'',x.author,x.when].filter(Boolean).join(' · '))}</div>
+      <div class="hf-st"><span class="hf-src">${esc(x.src)}</span>${x.other?`<span class="badge ${x.other==='goblin'?'b-purple':'b-teal'}">${who(x.other)} has it</span>`:''}</div></div></div>
+    <div class="hf-acts">${x.added?'<span class="badge b-teal">＋ added · pending</span>':`<button class="log-act primary" onclick="homeFindTrack(${i},false)">＋ Track</button><button class="log-act" onclick="homeFindTrack(${i},true)">＋ Track + Next up</button>`}</div>
+    <div class="hf-x" id="hf-y-${i}" style="display:none"></div></div>`;
+  const regHd=all.length?`<div class="hf-sec">In the register${both?'':' · '+who(owners[0])}${all.length>hfReg.length?' · '+hfReg.length+' of '+all.length:''}</div>`:`<div class="hf-sec">Nothing in the register${both?'':' · '+who(owners[0])} matches</div>`;
+  const webLine=q.length<4?'':hfWeb.busy?'<div class="hf-note">Looking on Open Library · Google Books · Apple Books…</div>':hfWeb.note?`<div class="hf-note">${esc(hfWeb.note)}</div>`:'';
+  box.innerHTML=regHd+hfReg.map(regRow).join('')
+    +(all.length>hfReg.length?`<button class="log-ghost" style="margin-bottom:8px" onclick="hfMore=true;homeFindRender()">${hfMore?'Only the first 60 — add a word to narrow it':'Show all '+all.length}</button>`:'')
+    +(hfOut.length?`<div class="hf-sec">Not in the register yet</div>`+hfOut.map(outRow).join(''):'')
+    +webLine
+    +`<button class="log-ghost hf-manual" onclick="homeFindTrack(-1,false)">＋ Not listed? Track “${esc(q)}” by hand</button><div class="hf-x" id="hf-y--1" style="display:none"></div>`;
+}
+function hfCloseAll(){document.querySelectorAll('#home-res .hf-x').forEach(e=>{e.style.display='none';e.innerHTML='';});}
+async function homeFindQueue(i){
+  const b=hfReg[i];if(!b)return;
+  if(await LOG.queueEnd(b)){toast('On '+(OWNER_LABEL[b.owner||'butthead']||'')+'’s Next up: “'+b.title+'”');hfOpen='';homeFindRender();}
+}
+function homeFindEdit(i){const b=hfReg[i];if(b)LOG.openEdit(b);}
+// ▶ Reading, ✓ Read and 📦 Got it open a date (and a shop) under the row
+function homeFindOpen(i,kind){
+  const b=hfReg[i],el=document.getElementById('hf-x-'+i);if(!b||!el)return;
+  if(hfOpen==='r'+i+kind){hfOpen='';hfCloseAll();return;}
+  hfCloseAll();hfOpen='r'+i+kind;el.style.display='';
+  const td=LOG.today(),who=esc(OWNER_LABEL[b.owner||'butthead']||'');
+  el.innerHTML=kind==='read'?`<div class="log-frow"><label>Finished</label><input type="date" id="hf-d" value="${td}"><button class="log-act primary" onclick="homeFindDo(${i},'read')">✓ Log it — ${who} read this</button></div>`
+    :kind==='reading'?`<div class="log-frow"><label>Started</label><input type="date" id="hf-d" value="${td}"><button class="log-act primary" onclick="homeFindDo(${i},'reading')">▶ ${who} is reading this</button></div>`
+    :`<div class="log-frow"><label>Got it</label><input type="date" id="hf-d" value="${td}"></div><div class="log-frow"><label>Shop</label><input id="hf-shop" list="hf-dl-src" placeholder="optional" autocomplete="off"><datalist id="hf-dl-src">${(LOG.vocabFor('source')||[]).map(v=>`<option>${esc(v)}</option>`).join('')}</datalist></div><button class="log-act gold" onclick="homeFindDo(${i},'got')">📦 Log it — now owned</button>`;
+}
+async function homeFindDo(i,kind){
+  const b=hfReg[i],d=(document.getElementById('hf-d')||{}).value;if(!b||!d)return;
+  let ok=false;
+  if(kind==='read'){ok=await LOG.finishBook(b,d);if(ok)toast('Logged: '+(OWNER_LABEL[b.owner||'butthead']||'')+' read “'+b.title+'”');}
+  else if(kind==='reading'){ok=await LOG.startReading(b,d);if(ok)toast('Reading now: “'+b.title+'”');}
+  else ok=await LOG.acquireBook(b,d,(document.getElementById('hf-shop')||{}).value||'');
+  if(ok){hfOpen='';renderHome();}
+}
+// ＋ Track / ＋ Track + Next up: the short check, under the listing (i = -1: typed by hand)
+function homeFindTrack(i,queue){
+  const el=document.getElementById('hf-y-'+i);if(!el)return;
+  if(i<0)hfManualItem=hfShape({title:hfQ},hfOwners()[0]);
+  const x=i<0?hfManualItem:hfOut[i];if(!x)return;
+  if(hfOpen==='t'+i){
+    const cb=document.getElementById('hf-q');
+    if(cb&&cb.checked!==!!queue&&(document.getElementById('hf-st')||{}).value!=='read'){cb.checked=!!queue;hfTrackLabel();return;}
+    hfOpen='';hfCloseAll();return;
+  }
+  hfCloseAll();hfOpen='t'+i;el.style.display='';
+  const owners=hfOwners();
+  el.innerHTML=`<div class="log-frow"><label>Title</label><input id="hf-t" value="${esc(x.title)}"></div>
+    <div class="log-frow"><label>Series</label><input id="hf-s" list="hf-dl-series" value="${esc(x.series)}" placeholder="blank = standalone" autocomplete="off"><input id="hf-n" value="${esc(x.seq)}" placeholder="#" inputmode="decimal" style="flex:0 0 64px;min-width:64px;max-width:64px"></div>
+    <div class="log-frow"><label>Author</label><input id="hf-a" list="hf-dl-people" value="${esc(x.author)}" autocomplete="off"></div>
+    ${owners.length>1?`<div class="log-frow"><label>Whose</label><select id="hf-o" onchange="hfTrackLists();hfTrackLabel()">${owners.map(o=>`<option value="${o}"${o===x.owner?' selected':''}>${esc(OWNER_LABEL[o]||o)}</option>`).join('')}</select></div>`:''}
+    <div class="log-frow"><label>Status</label><select id="hf-st" onchange="hfTrackLabel()"><option value="wish">Don’t have it yet</option><option value="owned">Have it</option><option value="read">Read it</option></select></div>
+    <div class="log-frow" id="hf-dt-row" style="display:none"><label id="hf-dt-l">Got it</label><input type="date" id="hf-dt" value="${LOG.today()}"></div>
+    <div class="log-frow" id="hf-q-row"><label>Next up</label><label class="ms"><input type="checkbox" id="hf-q"${queue?' checked':''} onchange="hfTrackLabel()"> put it on the TBR’s Next up</label></div>
+    <div id="hf-lists"></div>
+    <button class="log-act primary" id="hf-go" onclick="homeFindTrackGo(${i})"></button>
+    <div class="ms" style="margin-top:6px">Goes straight into the register. A series you already have lends it its media and genre; ✎ changes anything later.</div>`;
+  hfTrackLists();hfTrackLabel();
+}
+function hfTrackOwner(){const s=document.getElementById('hf-o');return s?s.value:hfOwners()[0];}
+function hfTrackLists(){
+  const el=document.getElementById('hf-lists');if(!el)return;
+  const o=hfTrackOwner();
+  const sers=[...new Set((G.allIndBooks||[]).filter(b=>(b.owner||'butthead')===o&&b.series&&b.series!=='Standalones').map(b=>b.series))].sort((a,b)=>a.localeCompare(b));
+  const ppl=[...new Set(G.authors&&G.authors.length?G.authors.filter(a=>a.kind!=='group').flatMap(a=>[a.name,...(a.aliases||[])]):(G.allIndBooks||[]).flatMap(b=>peopleOf(b.author)))].filter(Boolean).sort((a,b)=>a.localeCompare(b));
+  el.innerHTML=`<datalist id="hf-dl-series">${sers.map(v=>`<option>${esc(v)}</option>`).join('')}</datalist><datalist id="hf-dl-people">${ppl.map(v=>`<option>${esc(v)}</option>`).join('')}</datalist>`;
+}
+function hfTrackLabel(){
+  const st=(document.getElementById('hf-st')||{}).value||'wish',o=hfTrackOwner();
+  const dr=document.getElementById('hf-dt-row');if(dr)dr.style.display=st==='wish'?'none':'';
+  const dl=document.getElementById('hf-dt-l');if(dl)dl.textContent=st==='read'?'Read on':'Got it';
+  const qr=document.getElementById('hf-q-row');if(qr)qr.style.display=st==='read'?'none':'';
+  const q=st!=='read'&&!!(document.getElementById('hf-q')||{}).checked;
+  const b=document.getElementById('hf-go');if(b)b.textContent='＋ Add to '+(OWNER_LABEL[o]||o)+'’s register'+(q?' and Next up':'');
+}
+async function homeFindTrackGo(i){
+  const x=i<0?hfManualItem:hfOut[i];if(!x)return;
+  const v=id=>((document.getElementById(id)||{}).value||'').trim();
+  const title=v('hf-t');if(!title)return toast('The title, please',true);
+  const o=hfTrackOwner(),st=v('hf-st')||'wish',d=v('hf-dt');
+  if(st!=='wish'&&!d)return toast('Pick the date',true);
+  const who=OWNER_LABEL[o]||o;
+  if((G.allIndBooks||[]).some(b=>(b.owner||'butthead')===o&&hfNk(b.title)===hfNk(title))
+    &&!confirm(`${who}’s register already has a book called “${title}”. Add another anyway? It will wait on the Proposed tab.`))return;
+  const pre=hfPrecedent(v('hf-s'),o),queue=st!=='read'&&!!(document.getElementById('hf-q')||{}).checked;
+  const p={title,series:pre.series,seq:v('hf-n'),author:hfAuthor(v('hf-a'),pre),owner:o,owned:st==='owned',read:st==='read',
+    acquired_on:st==='owned'?d:'',read_on:st==='read'?d:'',source_store:'',media:pre.media,genre:pre.genre,sub_genre:pre.sub_genre,
+    universe:pre.universe,publisher:'',notes:'',pub_date:x.pub||'',queue};
+  if(x.isbn)p.isbn=x.isbn;
+  if(await LOG.trackNew(p)){toast('Added “'+title+'” to '+who+'’s register'+(queue?' and Next up':'')+' — it shows up in a minute or two');hfOpen='';homeFindRender();}
+}
 function renderComingUp(){
   const el=document.getElementById('upcoming-list'),cuc=document.getElementById('cu-covers');
   const now=new Date(),cy=now.getFullYear(),cm=now.getMonth()+1,todayIso=LOG.today();
@@ -6546,6 +6829,7 @@ const LOG=(()=>{
         <div class="log-acts">
           <button class="log-act primary" onclick="LOG.expand(${key},'finished')">✓ Read it</button>
           ${b.read?'':`<button class="log-act" onclick="LOG.expand(${key},'reading')" title="start reading it — it shows under Reading now">▶ Reading</button>`}
+          ${b.read?'':(pend.queued&&pend.queued.has(b))?`<span class="badge b-teal" style="align-self:center">on Next up${pend.queued.get(b).pending?' · pending':''}</span>`:`<button class="log-act" onclick="LOG.queueAdd(${key})" title="put it at the end of ${esc(OWNER_LABEL[b.owner||'butthead']||'')}'s Next up (TBR)">＋ Next up</button>`}
           <button class="log-act gold" onclick="LOG.expand(${key},'acquired')" ${b.owned?'title="already owned — log another copy or a new edition here (tick Edition)"':''}>📦 Got it</button>
           <button class="log-act" onclick="LOG.expand(${key},'edit')" title="edit register details">✎</button>
           ${realSeries(b)?`<button class="log-act" onclick="LOG.trackFromRow(${key})" title="find the rest of this series — books land on the Proposed tab">🔍</button>`:''}
@@ -6556,7 +6840,7 @@ const LOG=(()=>{
   }
   function renderHits(hits,emptyMsg){
     const out=document.getElementById('log-results');
-    const pend=pendingKeys(pendCache);
+    const pend=pendingKeys(pendCache);pend.queued=queuedBooks();
     out.innerHTML=hits.map((b,i)=>rowHTML(b,i,pend)).join('')||emptyMsg;
     out._hits=hits;expanded=null;G._scanEd=null;   // a scan's ISBN never rides along to other rows
   }
@@ -6607,7 +6891,7 @@ const LOG=(()=>{
         t.n++;if(b.owned)t.o++;if(b.read)t.r++;
       }
       const out=document.getElementById('log-results');
-      const pend=pendingKeys(pendCache);
+      const pend=pendingKeys(pendCache);pend.queued=queuedBooks();
       const cap=400,shown=hits.slice(0,cap);
       let html='',lastU=null,lastS=null;
       shown.forEach((b,i)=>{
@@ -6700,8 +6984,9 @@ const LOG=(()=>{
     const m=String(t||'').match(/^(.*?)\s*\(([^()]*?)[,:]?\s*(?:#|book|vol\.?|volume)\s*(\d+(?:\.\d+)?)\)\s*$/i);
     return m?{title:m[1].trim(),series:m[2].replace(/[,:]\s*$/,'').trim(),seq:m[3]}:{title:String(t||'').trim(),series:'',seq:''};
   }
-  async function webSearch(q){
-    const my=++webSeq,box=document.getElementById('log-web');if(!box)return;
+  // The lookup itself, shared by this tab and the Home search (2026-12-06):
+  // merged, ranked listings for the words, cached per query string.
+  async function webLookup(q){
     let items=webCache[q];
     if(!items){
       const to=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),ms))]);
@@ -6724,7 +7009,6 @@ const LOG=(()=>{
       const ap=to(fetch('https://itunes.apple.com/search?media=ebook&entity=ebook&country=US&limit=8&term='+enc)
         .then(async r=>r.ok?((await r.json()).results||[]):[]).catch(()=>[]),7000);
       const [od0,oa,gi,ai]=await Promise.all([ol,byAuthor,gb,ap]);
-      if(my!==webSeq)return;
       const od=(od0||[]).concat((oa||[]).filter(a=>!(od0||[]).some(d=>d.key===a.key)));
       webCache[q+'|note']=gbNote;
       const fromGB=(gi||[]).map(v=>{const vi=v.volumeInfo||{},ids=(vi.industryIdentifiers||[]);
@@ -6737,7 +7021,9 @@ const LOG=(()=>{
       items=fromGB.map(g=>{const o=fromOL.find(x=>same(g,x));if(o){o._used=true;return Object.assign({},g,{isbns:[...new Set([...g.isbns,...o.isbns])],cover:g.cover||o.cover,year:g.year||o.year,publisher:g.publisher||o.publisher,src:['Google Books','Open Library']});}return g;})
         .concat(fromOL.filter(x=>!x._used)).filter(x=>x.title);
       // Apple Books folds into a listing it matches (cover, year, series), else stands on its own
-      (ai||[]).filter(a=>a.trackName).forEach(a=>{const t=apTitle(a.trackName);
+      // (not its single chapters or foreign-language volumes: "Sakamoto
+      // Days - Chapitre 202", "… - Tome 19" — 2026-12-06)
+      (ai||[]).filter(a=>a.trackName&&!/\b(chapitre|chapter|cap[ií]tulo|kapitel|tome|band)\s*\d+\s*$/i.test(a.trackName)).forEach(a=>{const t=apTitle(a.trackName);
         const x={title:t.title,subtitle:'',series:t.series,seq:t.seq,author:a.artistName||'',year:(a.releaseDate||'').slice(0,4),publisher:'',
           isbns:[],cover:(a.artworkUrl100||'').replace(/\/\d+x\d+bb\.(jpg|png)$/,'/200x200bb.$1'),src:['Apple Books']};
         const o=items.find(y=>same(y,x));
@@ -6752,6 +7038,11 @@ const LOG=(()=>{
       const seen=[];items=items.filter(x=>{const dup=seen.find(y=>same(x,y));if(dup){dup.isbns=[...new Set([...dup.isbns,...x.isbns])];return false;}seen.push(x);return true;}).slice(0,12);
       webCache[q]=items;
     }
+    return{items,note:webCache[q+'|note']||''};
+  }
+  async function webSearch(q){
+    const my=++webSeq,box=document.getElementById('log-web');if(!box)return;
+    const{items}=await webLookup(q);
     if(my!==webSeq)return;
     webItems=items;
     const owner=OWNER==='all'?'butthead':OWNER;
@@ -6969,6 +7260,33 @@ const LOG=(()=>{
   // Next up queue: add / move / remove (docs/INBOX.md queue_set); position
   // is a float between neighbours, null on add = append server-side.
   function queueSet(b,action,position){const p={book:bookRef(b),action};if(position!=null)p.position=position;return submit('queue_set',p,b);}
+  // ＋ Next up from a search (Log › Books, Home; 2026-12-06): the end of the
+  // book's reader's list, as the TBR cards' ＋ Next up does.
+  function queueEnd(b){const L=queueListFor(b.owner||'butthead');return queueSet(b,'add',L.length?L[L.length-1].pos+1:1);}
+  async function queueAdd(i){
+    const b=(document.getElementById('log-results')._hits||[])[i];if(!b)return;
+    if(await queueEnd(b)){toast('On '+(OWNER_LABEL[b.owner||'butthead']||'')+'’s Next up: “'+b.title+'”');clearSearch();}
+  }
+  // Track from the Home search: straight into the register (add_book with
+  // direct, docs/INBOX.md; John, 2026-12-06), and onto Next up with queue.
+  // Media and genre there are borrowed from the series, not typed, so one
+  // the vocabulary lacks is left blank rather than refusing the add.
+  async function trackNew(p){
+    const q=Object.assign({},p,{direct:true});
+    for(const f of VOCAB_FIELDS)if(q[f]&&!vocabFor(f).some(v=>v.toLowerCase()===String(q[f]).toLowerCase()))q[f]='';
+    const bad=vetVocab(q);if(bad){toast(bad,true);return false;}
+    return submit('add_book',q,{owner:q.owner});
+  }
+  // ✎ on a Home search result: the book's own row in Log › Books, editor open
+  function openEdit(b){
+    switchTab('logbook','log');
+    const q=document.getElementById('log-q');if(!q)return;
+    q.value=b.title;search();
+    const i=(document.getElementById('log-results')._hits||[]).indexOf(b);
+    if(i<0)return toast('Not found in Log › Books under the current reader',true);
+    expand(i,'edit');
+    const el=document.getElementById('log-exp-'+i);if(el)el.parentNode.scrollIntoView({behavior:'smooth',block:'start'});
+  }
   // Latest pending queue_set per book (title|series), oldest first so a
   // later move overrides an earlier add.
   // read_update events in flight: nk(title)|year -> media, for the This Year table
@@ -7171,7 +7489,7 @@ const LOG=(()=>{
   }
   async function sheetTickGo(btn,i,f){
     const b=(document.getElementById('log-sheet')._rows||[])[i];if(!b)return;
-    const wrap=btn.parentNode,date=wrap.querySelector('input[type=date]').value,shop=(wrap.querySelector('input[list]')||{}).value||'';
+    const wrap=btn.parentNode,date=wrap.querySelector('input[type=date]').value,shop=(wrap.querySelector('input[list],input[data-list]')||{}).value||'';
     const ok=f==='read'?await finishBook(b,date):await acquireBook(b,date,shop);
     if(ok){toast(f==='read'?`Logged: finished “${b.title}”`:`Logged: got “${b.title}”`);renderSheet();}
   }
@@ -8864,7 +9182,93 @@ const LOG=(()=>{
     seqFromText,proposalForIsbn,scanNewEdition,scanIsbn,stopScan,saveBookEdit,doCopyLetGo,vocabFor,pendingVocab,followAuthor,doNewOrder,doNewBoxOrder,setOrderStyle,doOrderUpdate,toggleRow,saveOrderEdit,doBoxUpdate,saveBoxEdit,saveSetup,forgetSetup,refreshBadge,bcAdd,saveGbKey,forgetGbKey,
     findInRegister,storeFromOrderNo,logFlyerOrders,trackSeriesFromIsbn,submitTrackSeries,finishBook,setNeed,pendingBooks,today,queueSet,pendingQueue,acquireBook,setPubDate,startReading,stopReading,pendingReading,renderPeople,doAuthorMerge,doAuthorRename,doAuthorAlias,addCreditRow,saveCredits,pendingLinks,linkGoodreads,
     prefillAdd,doScanUpcoming,planSet,pendingPlan,themeSet,ideaSet,pendingOf,webAdd,clearSearch,setReadMedia,pendingReadMedia,pendingReadSets,pendingAcqSets,registerBook,bookSetsFor,editCell,trackQueued,awardTrackSeries,renderSheet,sheetFilter,sheetEdit,sheetTick,sheetTickGo,sheetNeed,
-    sheetNewBook,orderStore,orderStatus,orderLineAdd,orderLineDel,doLineSet,doLinesShipAll,openOrder,ordToggle,ordHistToggle,ordSlot,ordSetFilter,ordNewToggle,ordCancel,ordLineCancel,ordBoxCancel,ordShipLine,doLineEdit,homeArriving,storeOptions};
+    sheetNewBook,orderStore,orderStatus,orderLineAdd,orderLineDel,doLineSet,doLinesShipAll,openOrder,ordToggle,ordHistToggle,ordSlot,ordSetFilter,ordNewToggle,ordCancel,ordLineCancel,ordBoxCancel,ordShipLine,doLineEdit,homeArriving,storeOptions,
+    webLookup,queueEnd,queueAdd,trackNew,openEdit};
+})();
+
+// ── Suggestion lists on phones (John, 2026-12-06: "when trying to add a
+// single book to Shereen's tbr the dropdown got in the way of the
+// keyboard"). A <datalist> popup is drawn by Android, not the page, so the
+// page cannot keep it clear of the keyboard. On a touch screen every
+// input[list] gives its datalist up (the id moves to data-list) and the
+// page draws its own short list under the box instead. If the box sits too
+// low, the page first scrolls it up near the top of the screen, so the
+// list fits above the keyboard. With a mouse the browser's own lists stay.
+// John: "let's try it, if we don't like it we can roll back".
+const SUGG=(()=>{
+  const on=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
+  let box=null,inp=null,pad=null,closeT=null,picking=false;
+  function convert(el){if(el.tagName==='INPUT'&&el.hasAttribute('list')){el.dataset.list=el.getAttribute('list');el.removeAttribute('list');}}
+  function sweep(n){if(!n||n.nodeType!==1)return;convert(n);n.querySelectorAll('input[list]').forEach(convert);}
+  // the bottom of the sticky header and section tabs, so a lifted box stays in sight
+  function topEdge(){let t=0;document.querySelectorAll('header,.tab-nav').forEach(e=>{const r=e.getBoundingClientRect();if(r.height&&r.top<120)t=Math.max(t,r.bottom);});return t;}
+  // Where the keyboard begins, as far as the page can tell: the visual
+  // viewport's bottom when the browser reports the keyboard, and never
+  // lower than 55% of the screen (an older Android WebView leaves the
+  // page full height underneath the keyboard and says nothing).
+  function usableBottom(){const v=window.visualViewport;return(v?v.offsetTop:0)+Math.min(v?v.height:innerHeight,innerHeight*0.55);}
+  function lift(){
+    if(!inp)return;
+    const r=inp.getBoundingClientRect(),top=topEdge()+8;
+    if(usableBottom()-r.bottom>=200&&r.top>=top)return;   // room enough where it is
+    // a box near the bottom of the page needs page below it to scroll up
+    if(!pad){pad=document.createElement('div');pad.setAttribute('aria-hidden','true');pad.style.height='100vh';document.body.appendChild(pad);}
+    window.scrollBy(0,r.top-top);
+  }
+  function place(){
+    if(!box||!inp)return;
+    if(!inp.isConnected||!inp.offsetParent){close();return;}
+    const r=inp.getBoundingClientRect(),below=usableBottom()-r.bottom-6,above=r.top-topEdge()-6;
+    const w=Math.min(Math.max(r.width,220),innerWidth-16);
+    box.style.width=w+'px';box.style.left=Math.max(8,Math.min(r.left,innerWidth-8-w))+'px';
+    if(below>=140||below>=above){box.style.top=(r.bottom+4)+'px';box.style.bottom='';box.style.maxHeight=Math.max(110,Math.min(below,innerHeight*0.4))+'px';}
+    else{box.style.top='';box.style.bottom=(innerHeight-r.top+4)+'px';box.style.maxHeight=Math.max(110,Math.min(above,innerHeight*0.4))+'px';}
+  }
+  function options(){const dl=inp&&document.getElementById(inp.dataset.list);return dl?[...dl.options].map(o=>o.value||o.textContent||'').filter(Boolean):[];}
+  function render(){
+    if(!inp||!box)return;
+    const q=(inp.value||'').trim().toLowerCase(),all=options();
+    let list=all;
+    if(q){const a=[],b=[],c=[];for(const v of all){const l=v.toLowerCase();if(l.startsWith(q))a.push(v);else if(l.includes(' '+q))b.push(v);else if(l.includes(q))c.push(v);}list=a.concat(b,c);}
+    if(!list.length||(list.length===1&&list[0].toLowerCase()===q)){box.style.display='none';return;}
+    const shown=list.slice(0,60);box._vals=shown;
+    box.innerHTML=shown.map((v,i)=>`<button type="button" data-i="${i}">${esc(v)}</button>`).join('')
+      +(list.length>shown.length?`<div class="sugg-more">${list.length-shown.length} more — keep typing</div>`:'');
+    box.style.display='block';box.scrollTop=0;place();
+  }
+  function pick(v){
+    if(!inp||v==null)return;
+    picking=true;inp.value=v;
+    inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));
+    picking=false;if(box)box.style.display='none';
+  }
+  function open(el){
+    clearTimeout(closeT);inp=el;
+    if(!box){
+      box=document.createElement('div');box.id='sugg';document.body.appendChild(box);
+      box.addEventListener('mousedown',e=>e.preventDefault());   // a tap on the list keeps the box focused
+      box.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(b)pick((box._vals||[])[+b.dataset.i]);});
+    }
+    render();
+    setTimeout(()=>{if(inp===el){lift();place();}},60);
+    setTimeout(()=>{if(inp===el){lift();place();}},450);   // again once the keyboard is up
+  }
+  // the spacer goes once it is out of sight, so removing it never jumps the page
+  function unpad(){if(pad&&!inp&&scrollY+innerHeight<=pad.offsetTop){pad.remove();pad=null;}}
+  function close(){if(box)box.style.display='none';inp=null;unpad();}
+  if(on){
+    sweep(document.body);
+    new MutationObserver(ms=>{for(const m of ms){if(m.type==='attributes')convert(m.target);else m.addedNodes.forEach(sweep);}})
+      .observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['list']});
+    document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.matches&&t.matches('input[data-list]'))open(t);});
+    document.addEventListener('focusout',e=>{if(e.target===inp){clearTimeout(closeT);closeT=setTimeout(close,200);}});
+    document.addEventListener('input',e=>{if(!picking&&e.target===inp)render();});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&inp&&box)box.style.display='none';});
+    const re=()=>{if(inp&&box&&box.style.display!=='none')place();else if(pad)unpad();};
+    window.addEventListener('scroll',re,true);window.addEventListener('resize',re);
+    if(window.visualViewport){visualViewport.addEventListener('resize',re);visualViewport.addEventListener('scroll',re);}
+  }
+  return{on};
 })();
 
 async function init(){

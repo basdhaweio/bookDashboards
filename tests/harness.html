@@ -1605,6 +1605,71 @@ async function main(){
     }finally{W.fetch=realFetch;if(LOGi)LOGi.forgetSetup();localStorage.removeItem('library-log-cfg');localStorage.removeItem('library-log-sent');W.eval('renderPlan()');}
   });
 
+  await check('Home search: ＋ Next up on a register book, ＋ Track + Next up straight into the register',async()=>{
+    // John, 2026-12-06: "there's no way to search for a book from the home
+    // page and add it to tbr, tracking, etc." — and, for a book the register
+    // lacks, "adding it immediately is fine as long as I can edit the
+    // details easily later" (add_book direct + queue, docs/INBOX.md).
+    const name='Home search: ＋ Next up on a register book, ＋ Track + Next up straight into the register';
+    const W=w(),D=doc(),G=W.eval('G'),tick=ms=>new Promise(r=>setTimeout(r,ms));
+    const sentBodies=[],realFetch=W.fetch,got={};let LOGi=null;
+    try{
+      W.fetch=async(url,opts={})=>{const u=String(url);if(!u.includes('api.github.com'))return realFetch(url,opts);
+        if((opts.method||'GET')==='PUT'){try{sentBodies.push(JSON.parse(decodeURIComponent(escape(atob(JSON.parse(opts.body).content)))));}catch(e){sentBodies.push({err:String(e)});}
+          return new W.Response('{"content":{}}',{status:201,headers:{'Content-Type':'application/json'}});}
+        return new W.Response(u.includes('/contents/inbox')?'[]':'{}',{status:200,headers:{'Content-Type':'application/json'}});};
+      const fakeBtn={closest:()=>({querySelector:sel=>({value:sel.includes('repo')?'harness/stub':'harness-stand-in'})})};
+      LOGi=W.eval('LOG');await LOGi.saveSetup(fakeBtn);await tick(300);
+      W.setOwner('butthead');W.switchSection('home');await tick(400);
+      // a Com book nobody has started or queued, found by its title
+      const queued=W.queuedBooks(),reading=new Set(W.tbrReadingNow(W.hfNk,['butthead']).map(r=>r.reg));
+      const b=(G.allIndBooks||[]).find(x=>(x.owner||'butthead')==='butthead'&&!x.read&&!queued.has(x)&&!reading.has(x)&&x.title.length>8&&!/[^\x20-\x7e]/.test(x.title));
+      const q=D.getElementById('home-q');q.value=b.title;q.dispatchEvent(new W.Event('input',{bubbles:true}));await tick(450);
+      const hits=W.eval('hfReg'),ix=hits.indexOf(b);
+      got.found=ix>=0;
+      const row=D.querySelectorAll('#home-res .hf-item')[ix];
+      got.nextBtn=!!(row&&[...row.querySelectorAll('button')].some(x=>(x.getAttribute('onclick')||'')===`homeFindQueue(${ix})`));
+      const L=W.queueListFor('butthead'),end=L.length?L[L.length-1].pos+1:1;
+      await W.homeFindQueue(ix);await tick(200);
+      const qs=sentBodies.find(e=>e.type==='queue_set');
+      got.queue=!!qs&&qs.payload.action==='add'&&qs.payload.book.title===b.title&&qs.payload.position===end;
+      got.badge=/on Next up · pending/.test(D.getElementById('home-res').textContent);
+      // a listing the register lacks: "(Series, #2)" splits, Track sends it direct and queued
+      W.eval(`hfQ='qq harness listing';hfWeb={q:'qq harness listing',items:[{title:'Qq Harness Listing (Qq Harness Saga, #2)',subtitle:'',author:'Qq Author',year:'2031',publisher:'',isbns:['9780000000026'],cover:'',src:['Open Library']}],note:'',busy:false};hfOpen=''`);
+      W.homeFindRender();
+      const out=W.eval('hfOut')[0]||{};
+      got.shape=out.title==='Qq Harness Listing'&&out.series==='Qq Harness Saga'&&out.seq==='2';
+      W.homeFindTrack(0,true);await tick(100);
+      got.label=/and Next up/.test(D.getElementById('hf-go').textContent);
+      await W.homeFindTrackGo(0);await tick(200);
+      const add=sentBodies.find(e=>e.type==='add_book');const p=add?add.payload:{};
+      got.add=!!add&&p.direct===true&&p.queue===true&&p.title==='Qq Harness Listing'&&p.series==='Qq Harness Saga'&&p.seq==='2'&&p.owner==='butthead'&&!p.owned&&!p.read&&p.isbn==='9780000000026'&&p.pub_date==='2031';
+      got.addedBadge=/added · pending/.test(D.getElementById('home-res').textContent);
+      // a numbered volume of a series Com has takes the series' own naming, media and genre
+      const bySeries={};for(const x of G.allIndBooks||[])if((x.owner||'butthead')==='butthead'&&x.series!=='Standalones')(bySeries[x.series]=bySeries[x.series]||[]).push(x);
+      const ser=Object.keys(bySeries).find(s=>W.hfVolPattern(bySeries[s])&&bySeries[s].some(x=>x.media));
+      if(ser){
+        const books=bySeries[ser],pat=W.hfVolPattern(books),top=Math.max(...books.map(x=>parseFloat(x.seq)||0)),n=String(top+1);
+        const s=W.hfShape({title:ser+', Vol. '+n,author:''},'butthead'),pre=W.hfPrecedent(ser,'butthead');
+        got.vol=s.title===pat.replace('{n}',n)&&s.series===ser&&s.seq===n&&!!pre.media;
+        got.volDetail=`${ser}: “${s.title}” (${pre.media})`;
+      }else got.vol='no series names its volumes';
+      // Log › Books rows carry ＋ Next up too — and the book just queued says so instead
+      await go('logbook','log');
+      const logRow=async x=>{D.getElementById('log-q').value=x.title;LOGi.search();await tick(150);
+        const i=(D.getElementById('log-results')._hits||[]).indexOf(x);return i<0?null:{i,el:D.getElementById('log-exp-'+i).parentNode};};
+      const r1=await logRow(b);
+      got.logQueued=!!r1&&/on Next up · pending/.test(r1.el.textContent)&&!r1.el.querySelector('button[onclick^="LOG.queueAdd"]');
+      const q2=W.queuedBooks(),b2=(G.allIndBooks||[]).find(x=>x!==b&&(x.owner||'butthead')==='butthead'&&!x.read&&!q2.has(x)&&x.title.length>8&&!/[^\x20-\x7e]/.test(x.title));
+      const r2=b2&&await logRow(b2);
+      got.logBtn=!!r2&&[...r2.el.querySelectorAll('button')].some(x=>(x.getAttribute('onclick')||'')===`LOG.queueAdd(${r2.i})`);
+      // with a mouse, the browser keeps its own suggestion lists
+      got.desktopLists=W.eval('SUGG.on')===false&&D.querySelectorAll('input[data-list]').length===0;
+    }finally{W.fetch=realFetch;if(LOGi)LOGi.forgetSetup();localStorage.removeItem('library-log-cfg');localStorage.removeItem('library-log-sent');W.homeFindClear();W.setOwner('butthead');}
+    const ok=got.found&&got.nextBtn&&got.queue&&got.badge&&got.shape&&got.label&&got.add&&got.addedBadge&&(got.vol===true||got.vol==='no series names its volumes')&&got.logQueued&&got.logBtn&&got.desktopLists;
+    res(name,ok,Object.entries(got).map(([k,v])=>`${k} ${v===true?'ok':v}`).join('; '));
+  });
+
   res('no runtime errors in the app',errors.length===0,errors.slice(0,3).join(' | '));
   draw();
 }

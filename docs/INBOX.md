@@ -176,6 +176,18 @@ proposal was applied; since the collecting migration it decides whether a book
 reaches the Collecting section, so it is now resolved (and created if new)
 just like `series`.
 
+Optional `direct` and `queue` (booleans, 2026-12-06): the Home search's
+**＋ Track** sends `direct: true`. John: "adding it immediately is fine
+as long as I can edit the details easily later". jerry still creates the
+book through an add proposal, but approves it at once, the way an order
+line's book is approved. The inbox runner's apply_fixes creates the book
+in the same cycle, and ✎ edits it afterwards. If the reader's register
+already has a book with that title (letters and digits only, case
+ignored, the test apply_fixes uses to skip duplicates), the proposal is
+left open on Proposed for John instead. `queue: true`
+(**＋ Track + Next up**) puts the new book at the end of its reader's
+Next up once it exists. A book added as read is never queued.
+
 Optional `isbn` (10 or 13 digits, hyphens tolerated): set by the Log view's
 ISBN lookup/barcode scan — the edition actually in hand. On approval it is
 written to `book_meta` (source `inbox`, confidence high), which makes the
