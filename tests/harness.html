@@ -1670,11 +1670,13 @@ async function main(){
     res(name,ok,Object.entries(got).map(([k,v])=>`${k} ${v===true?'ok':v}`).join('; '));
   });
 
-  await check('Keep going: the next volume of a series read lately shows on Home and leads the TBR',async()=>{
+  await check('Keep going: the next volume of a series read lately is Up next on Home and leads In progress',async()=>{
     // John, 2026-12-06: a new manga series "not automatically showing up on
-    // next read" — option 1: Up next on Home, Keep going at the top of the
-    // TBR; a finish in flight counts at once; stale series and holes stay out.
-    const name='Keep going: the next volume of a series read lately shows on Home and leads the TBR';
+    // next read" — option 1: Up next on Home; on the TBR no row of its own
+    // ("it really should be included in In Progress"), recent series lead
+    // In progress and stay there while a volume is in hand; a finish in
+    // flight counts at once; stale series and holes stay out of Up next.
+    const name='Keep going: the next volume of a series read lately is Up next on Home and leads In progress';
     const W=w(),D=doc(),G=W.eval('G'),tick=ms=>new Promise(r=>setTimeout(r,ms));
     const sentBodies=[],realFetch=W.fetch,got={},keepAll=G.allIndBooks,keepInd=G.indBooks;let LOGi=null;
     const iso=n=>{const d=new Date(W.eval('LOG').today()+'T12:00:00');d.setDate(d.getDate()-n);return d.toISOString().slice(0,10);};
@@ -1700,8 +1702,12 @@ async function main(){
       const L0=W.keepGoing(['butthead']);got.newestFirst=L0.every((x,i)=>i===0||L0[i-1].last>=x.last);
       W.switchSection('home');W.renderHome();await tick(300);
       got.home=/Qq Keep Saga Vol 2/.test((D.getElementById('home-keep')||{}).textContent||'');
+      // the TBR: no row of its own — In progress, where recent series lead, newest first
       await go('tbr','reading');W.renderTBR();await tick(300);
-      got.tbr=/Qq Keep Saga/.test(D.getElementById('tbr-keep').textContent)&&!/Qq Keep Saga/.test(D.getElementById('tbr-prog').textContent)&&D.getElementById('tbr-keep-wrap').style.display!=='none';
+      const P=W.eval('G._tbrProg'),lim=W.eval('G._tbrActLim'),qi=P.findIndex(v=>v.name==='Qq Keep Saga');
+      const rec=v=>(v.act||'')>=lim,firstOld=P.findIndex(v=>!rec(v));
+      got.tbr=qi>=0&&P[qi].next===v2&&rec(P[qi])&&(firstOld<0||qi<firstOld)&&P.every((v,i)=>i===0||!rec(v)||(rec(P[i-1])&&(P[i-1].act||'')>=(v.act||'')))
+        &&/Qq Keep Saga/.test(D.getElementById('tbr-prog').textContent)&&!D.getElementById('tbr-keep');
       // ▶ Reading on Home: started today, and the series moves to Reading now
       W.switchSection('home');W.renderHome();await tick(200);
       const hi=W.eval('G._homeKeep').findIndex(x=>x.next===v2);
@@ -1709,6 +1715,10 @@ async function main(){
       const st=sentBodies.find(e=>e.type==='reading_set');
       got.start=!!st&&st.payload.action==='start'&&st.payload.book.title==='Qq Keep Saga Vol 2'&&st.payload.date===W.eval('LOG').today();
       got.whileReading=!kgTitles().some(t=>t.startsWith('Qq Keep Saga'));
+      // …and the TBR keeps the series under In progress: Vol 2 in hand, then Vol 3
+      await go('tbr','reading');W.renderTBR();await tick(300);
+      const card=[...D.querySelectorAll('#tbr-prog .tbr-card')].find(c=>c.dataset.ser==='Qq Keep Saga');
+      got.tbrWhileReading=!!card&&/reading Qq Keep Saga Vol 2 now/.test(card.textContent)&&/then\s*Qq Keep Saga Vol 3/.test(card.textContent);
       // finished (still on its way to jerry): the next one is up at once
       await LOGi.finishBook(v2,LOGi.today());await tick(200);
       got.afterFinish=kgTitles().includes('Qq Keep Saga Vol 3');

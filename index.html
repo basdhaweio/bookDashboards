@@ -122,6 +122,7 @@ a.bc-burst:hover{transform:rotate(12deg) scale(1.08);}
 .tbr-bar{display:inline-block;width:56px;height:5px;background:var(--bg3);border-radius:3px;overflow:hidden;flex:none;}
 .tbr-bar span{display:block;height:100%;background:var(--teal2);}
 .tbr-next{font-size:12px;line-height:1.5;}
+.tbr-cur{font-size:12px;line-height:1.5;color:var(--text2);}
 .ty-cell{cursor:pointer}.ty-cell:hover{background:var(--bg2)}
 .rg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:8px}
 .rg-tile{background:#fff;border:1px solid var(--border);border-radius:10px;padding:10px 12px;box-shadow:var(--shadow);cursor:pointer;min-width:0}
@@ -784,13 +785,11 @@ button.ord-chip{border:0;cursor:pointer;line-height:inherit}
       <div class="tbr-legend" id="tbr-legend"></div>
       <div id="tbr-reading-wrap"><div class="sl">Reading now — ▶ Reading on any card, or drag a Next up card here</div>
       <div class="tbr-grid" id="tbr-reading"></div></div>
-      <div id="tbr-keep-wrap" style="display:none"><div class="sl" style="margin-top:1.5rem">Keep going — the next volume of a series you read from in the last 30 days, on the shelf</div>
-      <div class="tbr-grid" id="tbr-keep"></div></div>
-      <div class="sl" style="margin-top:1.5rem">Next up — your own order · drag a card, or ▲ ▼</div>
+      <div class="sl">Next up — your own order · drag a card, or ▲ ▼</div>
       <div class="tbr-grid" id="tbr-queue"></div>
       <div class="sl" style="margin-top:1.5rem">Focus series — this year's list, still unfinished</div>
       <div class="tbr-grid" id="tbr-focus"></div>
-      <div class="sl" style="margin-top:1.5rem">In progress — most of the series read, not all</div>
+      <div class="sl" style="margin-top:1.5rem">In progress — started, not finished · read from lately first, then closest to done</div>
       <div class="tbr-grid tbr-flow" id="tbr-prog"></div>
       <div class="sl" style="margin-top:1.5rem">New book in series — out within six months, or just announced</div>
       <div class="tbr-grid" id="tbr-new"></div>
@@ -2502,20 +2501,39 @@ function renderTBR(){
   // Focus series: this year's list from the Reading History year tab (Com's).
   const focusNames=OWNER!=='goblin'?(((typeof allYD!=='undefined'&&allYD[cy])||{}).focus||[]):[];
   const focusRows=focusNames.map(n=>series.find(s=>s.owner==='butthead'&&nl(s.name)===nl(n))).filter(Boolean);
-  const focusSet=new Set(focusRows);
   // Most read, not all: closest to finished first. A series whose next
   // volume isn't out yet belongs under New book / Waiting for; one whose
   // next volume isn't on the shelf (or on order) belongs under Get these
   // next only — no double listing (John, 2026-09-22).
   const byPct=(a,b)=>b.pct-a.pct||(b.last||'').localeCompare(a.last||'')||a.name.localeCompare(b.name);
   const onShelfOrWay=s=>!s.next||s.next.owned||!!onOrder(s.next);
-  // Keep going (keepGoing, 2026-12-06): a series read from lately whose next
-  // volume is on the shelf leads the page, newest read first, and is not
-  // listed again under In progress. A focus series keeps its own row.
-  const kgNext=new Set(keepGoing(owners).map(x=>x.next));
-  const keep=inProg.filter(s=>s.next&&kgNext.has(s.next)&&!focusSet.has(s)&&!touched(s)&&!s.gap).sort((a,b)=>(b.last||'').localeCompare(a.last||'')||a.name.localeCompare(b.name));
-  const keepSet=new Set(keep);
-  const prog=inProg.filter(s=>!keepSet.has(s)&&!focusSet.has(s)&&!touched(s)&&!s.gap&&(!s.next||rel(s.next)==='out')&&onShelfOrWay(s)).sort(byPct);
+  // A series being read stays in its section (John, 2026-12-06, on
+  // Evangelion Shinji Raising: "it really should be included in In
+  // Progress, but it wasn't" — Vol 1 read and Vol 2 in hand, the series
+  // lived only under Reading now; finished, it sat 22nd of 23). Its card
+  // names the volume in hand and offers the one after it, so no book is
+  // listed twice; when that next one is on Next up, Next up has the series.
+  const startedOn=new Map(reading.filter(r=>r.reg).map(r=>[ok(r.reg),r.added||'']));
+  const inHand=s=>{const cur=s.books.find(b=>!b.read&&readingKeys.has(ok(b)));if(!cur)return null;
+    // the next volume past the one in hand (an unnumbered series: the next unread one)
+    const after=s.books.find(b=>!b.read&&!readingKeys.has(ok(b))&&(seqN(cur)===Infinity||seqN(b)>seqN(cur)))||null;
+    if(after&&qmap.has(ok(after)))return null;
+    const st=startedOn.get(ok(cur))||'';
+    return Object.assign(Object.create(s),{next:after,cur,lastOne:!s.books.some(b=>!b.read&&!readingKeys.has(ok(b))),act:st>(s.last||'')?st:(s.last||'')});};
+  const progView=s=>{if(!s.inProg||plannedAhead(s)||s.gap)return null;
+    const v=s.books.some(b=>!b.read&&readingKeys.has(ok(b)))?inHand(s):null;if(v)return v;
+    if(touched(s)||(s.next&&rel(s.next)!=='out')||!onShelfOrWay(s))return null;
+    return Object.assign(Object.create(s),{act:s.last||''});};
+  // Series read from (or started) in the last KEEP_DAYS lead, most recent
+  // first; the rest stay closest to finished first.
+  const actLim=(()=>{const d=new Date(todayIso+'T12:00:00');d.setDate(d.getDate()-KEEP_DAYS);return d.toISOString().slice(0,10);})();
+  const recent=v=>(v.act||'')>=actLim;
+  const byRecent=(a,b)=>(recent(b)-recent(a))||(recent(a)?(b.act||'').localeCompare(a.act||''):0)||byPct(a,b);
+  // Every series you're partway through is here — this year's focus ones
+  // too (jerry's automatic top 6, so the series being read most is nearly
+  // always one of them; it kept Evangelion out of In progress)
+  const prog=inProg.map(progView).filter(Boolean).sort(byRecent);
+  G._tbrProg=prog;G._tbrActLim=actLim;
   // Unreleased volumes in any series with a book read: dated inside six
   // months = New book in series (with Book Notification's not-yet-adopted
   // announcements); TBA, year-only or further out = Waiting for. Titles
@@ -2576,7 +2594,8 @@ function renderTBR(){
     <div class="tbr-info">
       <div class="tbr-ser"><button class="tbr-link" data-s="${esc(s.name)}" onclick="tbrBrowse(this.dataset.s)" title="browse the series">${esc(s.name)}</button></div>
       <div class="tbr-prog"><span class="tbr-bar"><span style="width:${Math.round(100*s.pct)}%"></span></span>${s.read}/${s.total}${s.author?' · '+esc(s.author):''}${s.last?' · '+esc(s.last):''}</div>
-      <div class="tbr-next">${nx?`<strong>${esc(nx.title)}</strong>${nx.seq?' <span class="ms">#'+esc(nx.seq)+'</span>':''} ${chip(nx)}`:'<span class="badge b-green">all read</span>'}</div>
+      ${s.cur?`<div class="tbr-cur">📖 reading <strong>${esc(s.cur.title)}</strong> now</div>`:''}
+      <div class="tbr-next">${nx?`${s.cur?'<span class="ms">then</span> ':''}<strong>${esc(nx.title)}</strong>${nx.seq?' <span class="ms">#'+esc(nx.seq)+'</span>':''} ${chip(nx)}`:s.cur?(s.lastOne?'<span class="badge b-gray">nothing after it yet</span>':''):'<span class="badge b-green">all read</span>'}</div>
       ${nx?acts(nx):''}
     </div></div>`;};
   // Universe grouping: a universe's series sit together under its name
@@ -2607,7 +2626,7 @@ function renderTBR(){
   // Finished series don't belong on a to-read page (tracking and This Year
   // cover them), so the focus list shows only what still has volumes left
   // and isn't already under Reading now.
-  const focusLeft=focusRows.filter(s=>s.unread>0&&!touched(s));
+  const focusLeft=focusRows.filter(s=>s.unread>0).map(s=>s.books.some(b=>!b.read&&readingKeys.has(ok(b)))?inHand(s):touched(s)?null:s).filter(Boolean);
   document.getElementById('tbr-m').innerHTML=
     mH(queue.length,'Next up','your list')+
     mH(inProg.length,'Series in progress','read some, not all')+
@@ -2654,10 +2673,8 @@ function renderTBR(){
   // reorder within Next up; dropped on Reading now or the start-reading bar,
   // the book is started today (2026-11-15)
   dndBind(document.getElementById('tbr-queue'),{items:'.tbr-card',handle:'.tbr-handle',onMove:(f,b)=>tbrMoveBefore(f,b),reading:startOf});
-  const kw=document.getElementById('tbr-keep-wrap');if(kw)kw.style.display=keep.length?'':'none';
-  const ke=document.getElementById('tbr-keep');if(ke)ke.innerHTML=keep.map(seriesCard).join('');
   document.getElementById('tbr-focus').innerHTML=focusLeft.map(seriesCard).join('')||'<div class="ms">'+(focusRows.length?'Every focus series is finished.':'No focus list for this year.')+'</div>';
-  document.getElementById('tbr-prog').innerHTML=grouped(prog)||'<div class="ms">Nothing in progress outside the focus list.</div>';
+  document.getElementById('tbr-prog').innerHTML=grouped(prog)||'<div class="ms">Nothing in progress.</div>';
   document.getElementById('tbr-new').innerHTML=newBook.map(x=>x.src==='register'?bookCard(x.b,x.s,`<span class="badge b-teal">📅 ${esc(x.date)}</span>${orderChip(x.b)}`):bnCard(x)).join('')
     ||'<div class="ms">Nothing due in the next six months in a series you\'ve read.</div>';
   document.getElementById('tbr-wait').innerHTML=waiting.map(x=>bookCard(x.b,x.s,`<span class="badge b-gray">${x.date?'📅 '+esc(x.date):'no date yet · TBA'}</span>${orderChip(x.b)}`)).join('')
@@ -2674,7 +2691,7 @@ function renderTBR(){
   document.getElementById('tbr-start').innerHTML=`<div class="log-frow" style="grid-column:1/-1"><label>Series</label><input id="tbr-start-q" list="tbr-dl-start" value="${esc(G._tbrStart||'')}" placeholder="${fresh.length} series on the shelf with nothing read yet" onchange="tbrPickStart()"><datalist id="tbr-dl-start">${fresh.map(s=>`<option>${esc(s.label)}</option>`).join('')}</datalist></div>`
     +(first?bookCard(first,pick,chip(first)):(G._tbrStart?'<div class="ms">No unstarted series by that name.</div>':''));
   // every other section's startable cards drag onto Reading now too (2026-11-15)
-  for(const id of ['tbr-keep','tbr-focus','tbr-prog','tbr-new','tbr-wait','tbr-get','tbr-start'])
+  for(const id of ['tbr-focus','tbr-prog','tbr-new','tbr-wait','tbr-get','tbr-start'])
     dndBind(document.getElementById(id),{items:'.tbr-card[data-bi]',handle:'.tbr-handle',reading:startOf});
 }
 // ── Reading › Plan (John, 2026-09-23): "some way of vaguely planning my TBR
@@ -4135,7 +4152,7 @@ function renderHome(){
   const act=reading.map((r,i)=>[r,i]).filter(([r])=>!dipping(r)).sort(([a],[b])=>(newest[b.owner]===b)-(newest[a.owner]===a)),dip=reading.map((r,i)=>[r,i]).filter(([r])=>dipping(r));
   // Up next: the next volume of a series read from lately (keepGoing)
   const kg=keepGoing(owners),kgShown=kg.slice(0,HOME_KEEP_MAX);G._homeKeep=kg;
-  const keepHtml=kg.length?`<div class="home-dip-hd" id="home-keep-hd">Up next · keep going</div><div id="home-keep">${kgShown.map((x,i)=>`<div class="home-row${tint(x.owner)}">${coverTile(x.next.title,x.owner,'',null,36,x.next.series)}<div class="home-row-i"><div class="home-row-t">${esc(x.next.title)}</div><div class="home-row-s">${esc(x.next.series)}${x.next.seq?' #'+esc(x.next.seq):''} · read #${esc(x.lastBook.seq||'?')} ${esc(homeDate(x.last))}${both?' · '+who(x.owner):''}</div></div><button class="log-act" onclick="homeKeepStart(${i})" title="start it today — it moves to Reading now">▶ Reading</button></div>`).join('')}</div>${kg.length>kgShown.length?`<div class="home-foot">${kg.length-kgShown.length} more under Keep going on the TBR</div>`:''}`:'';
+  const keepHtml=kg.length?`<div class="home-dip-hd" id="home-keep-hd">Up next</div><div id="home-keep">${kgShown.map((x,i)=>`<div class="home-row${tint(x.owner)}">${coverTile(x.next.title,x.owner,'',null,36,x.next.series)}<div class="home-row-i"><div class="home-row-t">${esc(x.next.title)}</div><div class="home-row-s">${esc(x.next.series)}${x.next.seq?' #'+esc(x.next.seq):''} · read #${esc(x.lastBook.seq||'?')} ${esc(homeDate(x.last))}${both?' · '+who(x.owner):''}</div></div><button class="log-act" onclick="homeKeepStart(${i})" title="start it today — it moves to Reading now">▶ Reading</button></div>`).join('')}</div>${kg.length>kgShown.length?`<div class="home-foot">${kg.length-kgShown.length} more under In progress on the TBR</div>`:''}`:'';
   const readingHtml=`<div class="home-sec" id="home-reading"><div class="home-hd"><div class="sl">Reading now</div>${more('TBR','reading','tbr')}</div>
     ${reading.length?`<div class="home-shelf">${act.map(([r,i])=>card(r,i)).join('')}</div>
     ${dip.length?`<div class="home-dip-hd">Dipping into · ${dip.length}</div><div class="home-dip">${dip.map(([r,i])=>`<button class="home-book${tint(r.owner)}" data-i="${i}" onclick="homeOpenBook(${i})" title="${esc(homeTitle(r))} — since ${esc(homeDate(r.added))}">${cov(r,46)}</button>`).join('')}</div>`:''}
