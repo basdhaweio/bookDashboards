@@ -103,6 +103,22 @@ label). The Themes met tile counts themes that reached their target.
   counts only when plainly used as a name — the whole line, followed by
   "series"/"books", or capitalised mid-line — so "space opera" stays a genre.
 
+## Reading a book ahead of its year
+
+John, 2026-12-06: "if I happen to start a book in my next year plan early
+it'll come off next year's plan". This flips the 2026-09-29 rule, which hid
+a series from the TBR while one of its books was pinned to a later year's
+slot.
+
+- **On the TBR**, a series with a book pinned to a later year now shows like
+  any other. In progress lists it, and the card carries "📅 2027 plan".
+- **On jerry**, a `reading_set` start or a `finished` event for a book
+  pinned to a slot in a later year than the event's date calls
+  `apply_inbox.unplan_later`:
+  - a slot that was only the book (no label of its own) is removed;
+  - a slot with its own words keeps them, with the book unpinned.
+- **This year's plan** is Next up, so it isn't affected.
+
 ## Tests
 
 jerry: `jobs/test_apply_inbox.py` — theme_set / idea_set add, keys, update,
