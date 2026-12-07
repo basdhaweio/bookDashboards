@@ -143,7 +143,35 @@ On 2026-12-07 this made 2026: 210 bought, 70 read and +396 new tracked
 (3,076 tracked, 2,490 owned, 1,237 read). The frozen copy had said 66, 35 and
 69.
 
-**Still hard-coded to 2026.** The Buy This Year tab, the reading year tabs
-(`YEARS`, `tyYear`) and publish's `YEARS` are fixed to 2026. They need moving
-together before 2027. Library Growth falls back to jerry's published row for
-any year the dashboard's feeds don't cover.
+## The new year rolls over by itself (2026-12-07)
+
+John: "yes work it out". The year had been written as 2026 in a dozen places.
+Each one now follows the calendar:
+- **Dashboard.** `CUR_YEAR` comes from the clock. `YEARS` runs from 2021 to
+  `CUR_YEAR`, and `BUY_FEED_YEAR` and `tyYear` follow it.
+- **Overview headings.** "2026 — books read by month", the media breakdown
+  and "focus series" are `.cur-yr` spans, filled in at load.
+- **Reading History averages.** The current year's row divides by the months
+  gone so far, with a one-month floor. It had been a fixed 4.5 (mid-May), so
+  in December 2026 the averages ran about 2.5× high.
+- **The "(ytd)" mark** follows the year.
+- **Reading Metrics.** `parseMetrics` reads the year columns by their header
+  ('Metric', '2027', '2026', …), not by position.
+- **jerry.** `publish.YEARS` runs from 2021 to this year.
+
+**Rehearsed 2026-12-07** with both clocks set to 2027-01-02:
+- jerry's publish made 41 tabs: the 2027 reading and buying tabs, a Metrics
+  header 2027…2021, 2026 closed from the nightly count and 2027 begun.
+  `check_bundle` passed.
+- The dashboard showed:
+  - Library Growth: "2027 (so far)", with tiles "Bought in 2027 · so far ·
+    2026: 210";
+  - Overview headings for 2027;
+  - This Year on 2027, saying "no targets recorded" until 2027 targets
+    exist;
+  - Reading History with 2026 averaged over 12 months.
+- With a bundle from before jerry's first 2027 publish, nothing shifted
+  either: Metrics lined up by header, and 2027 showed "—".
+
+**Still John's to do:** 2027 reading targets (`reading_targets`). The widget
+copes without them: no target line.

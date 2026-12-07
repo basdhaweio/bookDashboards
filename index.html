@@ -706,10 +706,10 @@ button.ord-chip{border:0;cursor:pointer;line-height:inherit}
       <div class="sl">Completion rates</div><div class="mg" id="ov-c"></div>
       <div class="sl">This year at a glance</div>
       <div class="ov-charts">
-        <div class="cb"><div class="cbt">2026 — books read by month</div><div style="height:180px"><canvas id="ov-month" role="img" aria-label="Monthly reading 2026"></canvas></div></div>
-        <div class="cb"><div class="cbt">2026 — media type breakdown</div><div style="height:180px"><canvas id="ov-pie" role="img" aria-label="Media type pie 2026"></canvas></div></div>
+        <div class="cb"><div class="cbt"><span class="cur-yr">2026</span> — books read by month</div><div style="height:180px"><canvas id="ov-month" role="img" aria-label="Monthly reading this year"></canvas></div></div>
+        <div class="cb"><div class="cbt"><span class="cur-yr">2026</span> — media type breakdown</div><div style="height:180px"><canvas id="ov-pie" role="img" aria-label="Media type pie this year"></canvas></div></div>
       </div>
-      <div class="sl">2026 focus series</div><div id="ov-focus"></div>
+      <div class="sl"><span class="cur-yr">2026</span> focus series</div><div id="ov-focus"></div>
       <div class="sl">Library by type</div>
       <div class="cb">
         <div class="leg"><div class="li"><div class="ld" style="background:#c9a84c"></div>Tracked</div><div class="li"><div class="ld" style="background:#4a9b8e"></div>Read</div><div class="li"><div class="ld" style="background:#7a6bab"></div>Owned</div></div>
@@ -1264,14 +1264,20 @@ const API_KEY='AIzaSyAhfCAYNMD4iyxdaQlM11BbppxwwqTWrxg';
 const BOOKS_ID='1IRQ0VENyj_H_MENOOPBB4W3F8pQo4UeMdoj__9dUm3k';
 const READING_ID='1KeUuBxJkXD0EqSBX-qsu2sadRaAhf2p8Q8OPjiX-ceE';
 const GROWTH_ID='1PBjnRAqbim6FJrYkv9iwf0R1CFsV7lFD0yGocFZWmYI';
+// The calendar year the dashboard is in, and every reading year from 2021 to
+// it, newest first (John, 2026-12-07: "yes work it out" — 2026 had been
+// written into a dozen places, and 2027 would have kept showing 2026). jerry
+// publishes the same years (publish.YEARS); until its first run of a new year
+// the new year's tabs are simply empty.
+const CUR_YEAR=new Date().getFullYear(),FIRST_YEAR=2021;
 // the year whose purchases Buy This Year reads (its tab), and so the year
 // Library Growth can count live; the published row stands in for any other
-const BUY_FEED_YEAR=2026;
+const BUY_FEED_YEAR=CUR_YEAR;
 const GOBLIN_BOX_ID='14I40HgBRGqFt58TT3Y2y8rt41o4KkyWS2PCfbeuISOA'; // Shereen's books · Book Boxes
 // DL data lives in the same sheet as FR
 const DL_TAB='DL';
 const DOB=new Date(1985,10,1),START=new Date(2000,8,1);
-const YEARS=[2026,2025,2024,2023,2022,2021];
+const YEARS=Array.from({length:CUR_YEAR-FIRST_YEAR+1},(_,i)=>CUR_YEAR-i);
 // Canonical media casing is 'eBook' everywhere (bookdb migration 012).
 // 'Short Stories' is its own media per John (2026-09-02) — collections are
 // called out separately, never folded into Print.
@@ -1405,9 +1411,13 @@ function metricsFor(){
   for(const y in by)for(const b of by[y]){const med=MEDIA.includes(b.media)?b.media:'Print';(m[med]=m[med]||{})[y]=(m[med][y]||0)+1;(m.Total=m.Total||{})[y]=(m.Total[y]||0)+1;}
   return m;
 }
+// Reading › Metrics: one row per media, a column per year. The columns are
+// read by their header ('Metric', '2026', '2025', …), not by position, so a
+// bundle published before or after New Year lines up either way.
 function parseMetrics(vals){
-  const m={};
-  for(const r of vals){const lbl=(r[0]||'').trim();if(!lbl)continue;m[lbl]={2026:n(r[1]),2025:n(r[2]),2024:n(r[3]),2023:n(r[4]),2022:n(r[5]),2021:n(r[6])};}
+  const m={},head=(vals||[]).find(r=>(r[0]||'').trim()==='Metric');
+  const cols=head?head.map((c,i)=>[parseInt(c),i]).filter(([y,i])=>i>0&&y>=2000):YEARS.map((y,i)=>[y,i+1]);
+  for(const r of vals){const lbl=(r[0]||'').trim();if(!lbl||r===head)continue;m[lbl]={};for(const[y,i]of cols)m[lbl][y]=n(r[i]);}
   return m;
 }
 
@@ -1997,7 +2007,7 @@ function renderRoomTiles(bm){
 function renderHistory(metrics){
   const allT=[...MEDIA,'Total'];
   document.getElementById('hist-leg').innerHTML=allT.map(t=>`<div class="li"><div class="ld" style="background:${MCOL[t]||'#888'}"></div>${t}</div>`).join('');
-  const yrsAsc=[2021,2022,2023,2024,2025,2026];
+  const yrsAsc=[...YEARS].reverse();
   // Stacked area: each dataset uses cumulative values so bands stack correctly
   // Order matters: we stack from bottom up
   dc('histLine');
@@ -2051,11 +2061,15 @@ function renderHistory(metrics){
     }
   });
   // Velocity table — years as rows, media as columns
-  const mo={2021:12,2022:12,2023:12,2024:12,2025:12,2026:4.5};
+  // months each year had: 12, and for this year the part gone so far (it was
+  // a fixed 4.5 — mid-May 2026 — so by December 2026's averages ran 2.5×
+  // high); never under one month, so early January isn't a spike
+  const yr0=new Date(CUR_YEAR,0,1),yr1=new Date(CUR_YEAR+1,0,1);
+  const mo=Object.fromEntries(yrsAsc.map(y=>[y,y<CUR_YEAR?12:Math.max(1,(Date.now()-yr0)/(yr1-yr0)*12)]));
   document.getElementById('velBody').innerHTML=yrsAsc.map(y=>{
     const cells=MEDIA.map(type=>{const v=metrics[type]?metrics[type][y]:0;return`<td class="nr">${v?(v/mo[y]).toFixed(2):'—'}</td>`;}).join('');
     const tot=metrics['Total']?metrics['Total'][y]:0;
-    return`<tr><td>${y}${y===2026?' (ytd)':''}</td>${cells}<td class="nr"><strong>${tot?(tot/mo[y]).toFixed(2):'—'}</strong></td></tr>`;
+    return`<tr><td>${y}${y===CUR_YEAR?' (ytd)':''}</td>${cells}<td class="nr"><strong>${tot?(tot/mo[y]).toFixed(2):'—'}</strong></td></tr>`;
   }).join('');
 
   // Genre stacked area — uses allYD book-level data
@@ -2129,7 +2143,7 @@ function renderHistory(metrics){
     }
   });
 }
-let tyYear=2026,allYD={};
+let tyYear=CUR_YEAR,allYD={};
 // Reading › Up Next (John, 2026-09-22): the series in progress and what
 // comes next in each, plus announced books in series already read. Built
 // from the register alone — there is no "currently reading" state, only
@@ -5294,7 +5308,7 @@ function renderTabInner(id){
   // so pass empty data for her — 'all'/Com show the full log.
   const H=OWNER!=='goblin';
   const EMPTY_YD={books:[],targets:{},focus:[]};
-  if(id==='overview')renderOverview(bm,ydFor(2026));
+  if(id==='overview')renderOverview(bm,ydFor(CUR_YEAR));
   else if(id==='home')renderHome();
   else if(id==='bytype')renderByType(bm);
   else if(id==='genre')renderGenre(bm);
@@ -9358,6 +9372,7 @@ const SUGG=(()=>{
 async function init(){
   try{
     await loadBundle();
+    document.querySelectorAll('.cur-yr').forEach(e=>{e.textContent=CUR_YEAR;});
     // The four legacy FR/DL/SR catalog tabs are no longer read: the
     // Collecting section derives from the register (buildCollecting below).
     // jerry keeps publishing them through the transition; Phase 3 stops that.
