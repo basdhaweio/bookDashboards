@@ -131,7 +131,11 @@ Add would have made a register row named after the edition, numbered
 against the volumes. Now jerry's `jobs/editions.py` raises a deluxe, omnibus
 or other collected edition of a comics line (the scan's comics rule; Book
 Notification for comics and manga series) as an **`edition_coming`
-notice**. The Proposed tab draws it as **📚 Edition coming**: the edition,
+notice**. A line you collect in editions (a deluxe or omnibus copy of one
+of its volumes is on the shelf) is also searched with that word, '"Spawn
+Origins" deluxe': the plain series search had buried Spawn Origins Deluxe
+Hardcover Volume 9 (May 18, 2027) under the line's backlist. That was the
+first notice raised this way (jerry `docs/UPCOMING.md`). The Proposed tab draws it as **📚 Edition coming**: the edition,
 its series, publisher and date, and what the listing itself says it
 collects. Three buttons, each sending an event the app already had:
 
