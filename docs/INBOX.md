@@ -209,6 +209,14 @@ exists — with owned/read and dated events applied per work, and the copy +
 contents recorded. `copy_id`/`copy_position` appear only on jerry-parked
 proposals from an omnibus Got-it or arrival; clients never send them.
 
+An omnibus add may carry `edition` (`{format, edition, publisher, notes}`,
+2026-12-07): the copy row takes its format and edition name ("Deluxe
+edition" · "Deluxe Edition", the vocabulary of the deluxes already on the
+shelf) instead of the media, and `isbn` becomes the copy's ISBN. The edition
+notice's **Got it** sends both, with `direct: true` and `via: "an edition
+notice"`, which only changes the wording of the proposal's notes ("Tracked
+from an edition notice …"; without `via` they say the Home search).
+
 ### `book_update`
 Edit register fields on an existing book — the Log view's ✎ action. Same
 `book` reference as `finished`/`acquired`; `set` carries only changed fields.
@@ -256,6 +264,13 @@ by the order's Books field) and marks each declared work owned with a dated
 acquisition — no itemize proposal needed; only titles that fail exact match
 park as proposals. Multi-book orders WITHOUT declared contents keep the old
 behavior: an itemize proposal, never a guess.
+The copy takes its format, edition name and ISBN from the order's line when
+the line names them (`edition`, `edition_format`, `isbn`, 2026-12-07): the
+edition notice's **Pre-order** sends its edition as the one line, with no
+series or number so it never links to a register volume, and the volumes
+John names as `contains`. One declared work is enough (Spawn Origins Deluxe
+9 holds only Vol 17); the order form's own two-work minimum is a typo guard
+for a hand-typed omnibus.
 
 ### `proposal_decide`
 Add/Drop from the Proposed tab. Sets `approved` on the `fix_proposals` row;
@@ -268,6 +283,11 @@ after events apply, so an Add lands in the register within the same cycle.
 must still match the row — a proposal that changed since the bundle was
 published is skipped for re-review rather than decided blind. Already-decided
 or archived proposals are no-ops.
+
+An `edition_coming` proposal (an edition notice, 2026-12-07; jerry
+`jobs/editions.py`, docs/OMNIBUS.md) is approved by the notice's Pre-order or
+Got it right after their own `order_new` / `add_book` event; apply_fixes then
+only closes it. A reject is its Drop, and sticks.
 
 An approve may carry an optional `set` — the Proposed tab's ✎ action — so
 the reviewer can adjust values in the same tap that accepts them:

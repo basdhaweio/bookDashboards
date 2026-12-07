@@ -587,6 +587,62 @@ async function main(){
     }finally{G.proposals=keep;L.renderProposed();}
     res(name,grOk&&plOk&&cardOk&&pasteOk,`Goodreads page: ${grOk?'ok':grGot+' / '+gr.author}; plain lines: ${plOk?'ok':plGot+' / '+pl.author}; card ${cardOk?'ok':'missing or wrong buttons'}; paste preview ${pasteOk?'ok':'wrong'}`);
   });
+  await check('Proposed: an edition notice is Pre-order / Got it / Drop, and assumes nothing about what it holds',async()=>{
+    // John, 2026-12-07: deluxes are treated like omnibuses — a notice whose
+    // buttons reuse the order and Add events, nothing assumed about what it
+    // holds ("deluxe 9 only covers origins 17 instead of the typical 2 volumes").
+    const name='Proposed: an edition notice is Pre-order / Got it / Drop, and assumes nothing about what it holds';
+    const W=w(),D=doc(),tick=ms=>new Promise(r=>setTimeout(r,ms));
+    const L=W.eval('LOG'),G=W.eval('G'),keep=G.proposals;
+    const sentBodies=[],realFetch=W.fetch;let LOGi=null;
+    W.fetch=async(url,opts={})=>{const u=String(url);if(!u.includes('api.github.com'))return realFetch(url,opts);
+      if((opts.method||'GET')==='PUT'){try{sentBodies.push(JSON.parse(decodeURIComponent(escape(atob(JSON.parse(opts.body).content)))));}catch(e){sentBodies.push({err:String(e)});}return new W.Response('{"content":{}}',{status:201,headers:{'Content-Type':'application/json'}});}
+      return new W.Response(u.includes('/contents/inbox')?'[]':'{}',{status:200,headers:{'Content-Type':'application/json'}});};
+    // a series with deluxes on the shelf, when the register has it: the chips must skip what a copy holds
+    const ser=(G.allIndBooks||[]).some(b=>b.series==='Spawn Origins'&&(b.owner||'butthead')==='butthead')?'Spawn Origins':'';
+    const k=t=>(t||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+    const held=new Set();(G.copies||[]).filter(c=>c.owner==='butthead').forEach(c=>c.contains.forEach(t=>held.add(k(t))));
+    const wantFree=(G.allIndBooks||[]).filter(b=>(b.owner||'butthead')==='butthead'&&ser&&b.series===ser&&!held.has(k(b.title)));
+    const mk=(id,title)=>({id,kind:'edition_coming',target:`${ser||'-'} / ${title}`,recommend:'review',note:'Upcoming scan test',
+      proposal:JSON.stringify({title,series:ser,author:'Todd McFarlane',owner:'butthead',pub_date:'2031-06-01',publisher:'Image Comics',
+        isbn:'9781534300009',collects:'Collects SPAWN #201-212.',media:'Comics',genre:'Superhero',label:'Deluxe Edition',format:'Deluxe edition'})});
+    let cardOk=false,emptyOk=false,chipsOk=false,blockOk=false,preOk=false,pendOk=false,gotOk=false,detail='';
+    try{
+      LOGi=L;await L.saveSetup({closest:()=>({querySelector:sel=>({value:sel.includes('repo')?'harness/stub':'harness-stand-in'})})});await tick(300);
+      G.proposals=(keep||[]).concat([mk(-88,'Zz Qq Deluxe Edition Volume 9'),mk(-89,'Zz Qq Deluxe Edition Volume 10')]);
+      L.renderProposed();
+      const card=D.querySelector('[data-edition="-88"]'),btns=card?[...card.querySelectorAll('.log-acts button')].map(b=>b.textContent.trim()):[];
+      cardOk=!!card&&/Edition coming: Zz Qq Deluxe Edition Volume 9/.test(card.textContent)&&/Collects SPAWN #201-212/.test(card.textContent)&&btns.join('|')==='Pre-order|Got it|Drop';
+      L.edOpen(-88,'pre');
+      const ta=D.getElementById('log-ed-holds--88');
+      emptyOk=!!ta&&ta.value==='';
+      const chips=[...D.querySelectorAll('#log-pexp--88 [data-t]')].map(b=>b.textContent.replace(/^＋\s*/,'').trim());
+      chipsOk=chips.every(t=>!held.has(k(t)))&&chips.length===Math.min(12,wantFree.length);
+      await L.doEdPreorder(-88);await tick(200);
+      blockOk=sentBodies.length===0;   // no volume named: nothing is sent
+      if(chips.length)D.querySelector('#log-pexp--88 [data-t]').click();else ta.value='Zz Qq Volume 17 #17';
+      const holds=D.getElementById('log-ed-holds--88').value.split('\n').filter(Boolean);
+      D.getElementById('log-ed-store--88').value='Tombolo';
+      await L.doEdPreorder(-88);await tick(300);
+      const o=sentBodies.find(e=>e.type==='order_new'),dec=sentBodies.find(e=>e.type==='proposal_decide'&&e.payload.id===-88);
+      const op=(o||{}).payload||{},ln=(op.lines||[])[0]||{};
+      preOk=!!o&&!!dec&&dec.payload.decision==='approve'&&dec.payload.kind==='edition_coming'&&holds.length===1
+        &&JSON.stringify(op.contains)===JSON.stringify(holds)&&(op.lines||[]).length===1&&ln.title==='Zz Qq Deluxe Edition Volume 9'
+        &&!ln.series&&!ln.seq&&ln.edition==='Deluxe Edition'&&ln.edition_format==='Deluxe edition'&&ln.eta==='2031-06-01'
+        &&op.store==='Tombolo'&&op.status==='ordered';
+      const card2=D.querySelector('[data-edition="-88"]');
+      pendOk=!!card2&&/Pre-order pending/.test(card2.textContent)&&!card2.querySelector('.log-acts button');
+      L.edOpen(-89,'got');
+      D.getElementById('log-ed-holds--89').value='Zz Qq Volume 17 #17\nZz Qq Volume 18 #18';
+      await L.doEdGot(-89);await tick(300);
+      const a=sentBodies.find(e=>e.type==='add_book'),ap=(a||{}).payload||{},dec2=sentBodies.find(e=>e.type==='proposal_decide'&&e.payload.id===-89);
+      gotOk=!!a&&!!dec2&&dec2.payload.decision==='approve'&&ap.omnibus===true&&ap.direct===true&&ap.owned===true
+        &&(ap.contains||[]).length===2&&ap.via==='an edition notice'&&ap.edition&&ap.edition.edition==='Deluxe Edition'
+        &&ap.edition.format==='Deluxe edition'&&ap.title==='Zz Qq Deluxe Edition Volume 10'&&ap.series===ser&&ap.acquired_on===L.today();
+      detail=`card ${cardOk}; Holds starts empty ${emptyOk}; ${chips.length} chip(s), ${chipsOk?'none held by a copy':'WRONG'}${chips.length?' ('+chips.slice(0,3).join(', ')+')':''}; empty Holds refused ${blockOk}; Pre-order ${preOk}; pending shown ${pendOk}; Got it ${gotOk}`;
+    }finally{G.proposals=keep;W.fetch=realFetch;if(LOGi)LOGi.forgetSetup();localStorage.removeItem('library-log-cfg');localStorage.removeItem('library-log-sent');L.renderProposed();}
+    res(name,cardOk&&emptyOk&&chipsOk&&blockOk&&preOk&&pendOk&&gotOk,detail);
+  });
   await check('Home: the whole house — reading now, this week’s arrivals, Book Notification news',async()=>{
     // John, 2026-10-24: a home page for the app — "a slider/shelf for what I'm
     // reading, orders that should be arriving soon/this week, new announcements",

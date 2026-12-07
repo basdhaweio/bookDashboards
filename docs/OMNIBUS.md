@@ -118,6 +118,53 @@ name — Illumicrate, Broken Binding exclusive), `let_go_on`, `replaced_by`.
   Illumicrate") next to the purple "in: <omnibus>" chips; the Copies bundle
   tab carries `Edition` as its last column.
 
+## Edition notices: a deluxe or omnibus announced (2026-12-07)
+
+John: "we should treat deluxes the same way we do for omnibuses", then "I
+like the notice but I don't want it to assume the contents of a deluxe
+edition (Spawn is a great example. Look at its wiki and you'll see that
+deluxe 9 only covers origins 17 instead of the typical 2 volumes), but the
+button layout sounds fine - I like reusing the functions already there".
+
+The upcoming scan used to propose a deluxe as a new book (an add), which an
+Add would have made a register row named after the edition, numbered
+against the volumes. Now jerry's `jobs/editions.py` raises a deluxe, omnibus
+or other collected edition of a comics line (the scan's comics rule; Book
+Notification for comics and manga series) as an **`edition_coming`
+notice**. The Proposed tab draws it as **📚 Edition coming**: the edition,
+its series, publisher and date, and what the listing itself says it
+collects. Three buttons, each sending an event the app already had:
+
+- **Pre-order** (Com's notices): ＋ New order's `order_new` at the shop
+  picked, the edition as its one line (its release as the line's due date,
+  no series or number, so it never links to a register volume) and the
+  volumes named under Holds as the order's declared contents. It sits in
+  Buying › Orders like any order; its arrival records one copy holding
+  those volumes, each owned (above).
+- **Got it**: the Add form's omnibus `add_book`, owned now (`direct`): one
+  copy holding the volumes named, each owned; a volume the register lacks
+  is created in the series.
+- **Drop**: a reject. It sticks: the scan never raises that edition again.
+
+Pre-order and Got it also approve the notice; apply_fixes then only closes
+it. The copy carries the edition's name, format and ISBN ("Deluxe Edition"
+/ "Deluxe edition", the vocabulary of the Spawn and Power Rangers deluxes
+already on the shelf).
+
+**Nothing is assumed about what it holds.** Holds starts empty and must
+name at least one volume (one is enough: a single-volume deluxe is an
+edition of that work). The chips under it are the series' volumes that no
+copy of the reader's holds yet, in order: Spawn Origins Vol 17 while Deluxe
+1–8 hold Vol 1–16. They only add a line when tapped. A typed volume the
+register lacks comes in with the copy.
+
+**Not raised at all:** Compact Comics editions and variant covers (John
+dropped every such card on 2026-12-07: Mighty Morphin Power Rangers Compact
+Comics 2 and 3, the Ultimate Spider-Man Omnibus 5 David Lafuente cover);
+an edition already on the shelf (a copy by title or ISBN), on an order,
+noticed already, or decided before as a notice or an add; and one the
+register has a row for.
+
 ## Dashboard surfacing (phase 1)
 
 Bundle gains synthetic tab `bookdb|Copies` (one row per copy, Contains =

@@ -8848,6 +8848,7 @@ const LOG=(()=>{
       const sg=(!decided&&cur&&!cur.series)?(propSug[p.id]=seriesSuggest(cur)):null;
       const po=propOwner(p),tint=po==='goblin'?' own-gob':po==='butthead'?' own-com':'';
       if(p.kind==='track_series_miss')return missCard(p,d,tint,po);
+      if(p.kind==='edition_coming')return edCard(p,d,tint,po);
       return`<div class="cb${tint}" style="margin-bottom:10px" data-owner="${esc(po)}">
         <div class="log-item-hd" style="align-items:flex-start">
           ${thumbHTML('','',pisbn,40)}
@@ -8895,6 +8896,129 @@ const LOG=(()=>{
       </div>
       <div class="log-exp" id="log-pexp-${p.id}"></div>
     </div>`;
+  }
+  // ── Edition notices (kind edition_coming, 2026-12-07) ──
+  // John: "we should treat deluxes the same way we do for omnibuses", then "I
+  // like the notice but I don't want it to assume the contents of a deluxe
+  // edition (Spawn is a great example … deluxe 9 only covers origins 17
+  // instead of the typical 2 volumes), but the button layout sounds fine - I
+  // like reusing the functions already there". jerry raises a deluxe or
+  // omnibus of a comics line as a notice (jobs/editions.py), never an add:
+  // an edition is a copy holding volumes, not a register row (OMNIBUS.md).
+  // The buttons send the events the app already has —
+  //   Pre-order: ＋ New order's order_new, the edition as its one line and the
+  //     volumes John names as the order's declared contents, so the arrival
+  //     records one copy holding them, each owned;
+  //   Got it: the Add form's omnibus add_book, owned now (direct);
+  //   Drop: a reject.
+  // Pre-order and Got it also approve the notice, which jerry only closes.
+  // Nothing is pre-ticked: the card shows what the listing says it collects,
+  // and the chips are the series' volumes no copy holds yet.
+  function edJ(p){try{return JSON.parse(p.proposal)||{};}catch(e){return{};}}
+  const edKey=t=>(t||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  // what this device has sent for the notice and jerry hasn't applied: 'pre', 'got' or ''
+  function edSent(p){
+    const k=edKey(edJ(p).title);if(!k)return'';
+    for(const ev of[...(pendCache||[]),...sent().filter(e=>!BUNDLE||e.at>BUNDLE.generated_at)]){
+      const q=ev.payload||{};
+      if(ev.type==='order_new'&&(q.lines||[]).some(l=>edKey(l.title)===k))return'pre';
+      if(ev.type==='add_book'&&q.omnibus&&edKey(q.title)===k)return'got';
+    }
+    return'';
+  }
+  function edCard(p,d,tint,po){
+    const j=edJ(p),how=edSent(p),own=po||'butthead';
+    const badge=how==='pre'?'Pre-order pending':how==='got'?'Got it pending':d==='reject'?'Drop pending':d==='approve'?'Closing':'';
+    const when=j.pub_date?(isoD(j.pub_date)?(j.pub_date>today()?'out ':'published ')+ordDate(j.pub_date,true):j.pub_date):'';
+    const meta=[po?'for '+(OWNER_LABEL[po]||po):'',j.label||'collected edition',j.series?'of '+j.series:'no series named',j.publisher,when].filter(Boolean).map(esc).join(' · ');
+    return`<div class="cb${tint}" style="margin-bottom:10px" data-owner="${esc(po)}" data-edition="${p.id}">
+      <div class="log-item-hd" style="align-items:flex-start">
+        ${thumbHTML('','',isbnNorm(j.isbn),40)}
+        <div class="log-item-info">
+          <div class="log-item-title">📚 Edition coming: ${esc(j.title||p.target)}${badge?` <span class="log-badge-pend">${badge}</span>`:''}</div>
+          <div class="log-item-meta">${meta}</div>
+          ${j.collects?`<div class="ms" style="margin-top:4px"><b>The listing says:</b> ${esc(j.collects)}</div>`:''}
+          ${p.note?`<div class="ms" style="margin-top:4px">${esc(p.note)}</div>`:''}
+        </div>
+        <div class="log-acts">${badge?'':`
+          ${own==='butthead'?`<button class="log-act primary" onclick="LOG.edOpen(${p.id},'pre')">Pre-order</button>`:''}
+          <button class="log-act${own==='butthead'?'':' primary'}" onclick="LOG.edOpen(${p.id},'got')">Got it</button>
+          <button class="log-act" onclick="LOG.doPropDecide(${p.id},'reject')">Drop</button>`}
+        </div>
+      </div>
+      <div class="log-exp" id="log-pexp-${p.id}"></div>
+    </div>`;
+  }
+  // The series' volumes no copy of this reader's holds yet, in order: chips
+  // that add a line to Holds. A suggestion list, never a guess.
+  function edFree(j,owner){
+    if(!j.series)return[];
+    const held=new Set();
+    (G.copies||[]).filter(c=>c.owner===owner).forEach(c=>c.contains.forEach(t=>held.add(edKey(t))));
+    return(G.allIndBooks||[]).filter(b=>(b.owner||'butthead')===owner&&b.series===j.series&&!held.has(edKey(b.title)))
+      .sort((a,b)=>(parseFloat(a.seq)||0)-(parseFloat(b.seq)||0)||a.title.localeCompare(b.title));
+  }
+  function edOpen(id,mode){
+    const p=(G.proposals||[]).find(x=>x.id===id);if(!p)return;
+    const el=document.getElementById('log-pexp-'+id);if(!el)return;
+    if(el.classList.contains('open')&&el.dataset.mode===mode){el.classList.remove('open');return;}
+    document.querySelectorAll('.log-exp.open').forEach(e=>e.classList.remove('open'));
+    const j=edJ(p),free=edFree(j,propOwner(p)||'butthead').slice(-12),eg=free[0];
+    el.dataset.mode=mode;
+    el.innerHTML=`<div class="log-frow" style="align-items:flex-start"><label style="padding-top:6px">Holds</label><textarea id="log-ed-holds-${id}" rows="3" style="flex:1;font:inherit" placeholder="the volumes inside, one per line (optional #seq)${eg?'&#10;e.g. '+esc(eg.title+(eg.seq?' #'+eg.seq:'')):''}"></textarea></div>
+      ${free.length?`<div class="log-frow"><label>Add</label><div style="display:flex;gap:6px;flex-wrap:wrap">${free.map(b=>`<button class="log-act" style="padding:4px 9px;font-size:10px" data-t="${esc(b.title+(b.seq?' #'+b.seq:''))}" onclick="LOG.edAddHold(${id},this.dataset.t)">＋ ${esc(b.title)}</button>`).join('')}</div></div>`:''}
+      <div class="ms" style="margin:2px 0 8px">Name the volumes it collects; nothing is assumed${j.series&&free.length?`. The chips are ${esc(j.series)} volumes no copy of yours holds yet`:''}. A volume the register doesn't have yet is added when it comes in.</div>
+      ${mode==='pre'?`<div class="log-frow"><label>Shop</label>${storeSelect('log-ed-store-'+id,'')}</div>
+      <div class="log-frow"><label>Ordered</label><input type="date" id="log-ed-date-${id}" value="${today()}"></div>
+      <div class="log-frow"><label>Paid?</label><select id="log-ed-paid-${id}"><option>Paid</option><option>Unpaid</option></select></div>
+      <button class="log-act primary" onclick="LOG.doEdPreorder(${id})">Log the pre-order</button>
+      <div class="ms" style="margin-top:6px">It joins Buying › Orders like any order${isoD(j.pub_date)?', due '+esc(ordDate(j.pub_date,true)):''}. When it arrives it becomes one copy holding these, each marked owned.</div>`
+      :`<div class="log-frow"><label>Got it on</label><input type="date" id="log-ed-date-${id}" value="${today()}"></div>
+      <div class="log-frow"><label>Shop</label>${storeSelect('log-ed-store-'+id,'')}</div>
+      <button class="log-act primary" onclick="LOG.doEdGot(${id})">Log it</button>
+      <div class="ms" style="margin-top:6px">One copy holding these, each marked owned, as ＋ Add a book › Omnibus records it.</div>`}`;
+    el.classList.add('open');
+  }
+  function edAddHold(id,t){
+    const ta=document.getElementById('log-ed-holds-'+id);if(!ta)return;
+    const lines=ta.value.split('\n').map(s=>s.trim()).filter(Boolean);
+    if(!lines.includes(t))lines.push(t);
+    ta.value=lines.join('\n');
+  }
+  function edForm(id){
+    const v=f=>((document.getElementById(`log-ed-${f}-${id}`)||{}).value||'').trim();
+    return{holds:v('holds').split('\n').map(s=>s.trim()).filter(Boolean),store:v('store'),date:v('date')||today(),paid:v('paid')||'Paid'};
+  }
+  const edNone='Name at least one volume it holds: what the listing says it collects';
+  async function doEdPreorder(id){
+    const p=(G.proposals||[]).find(x=>x.id===id);if(!p)return;
+    const j=edJ(p),f=edForm(id);
+    if(!f.holds.length)return toast(edNone,true);
+    if(!f.store)return toast('Pick the shop first',true);
+    // the edition is the order's one line: no series or number, so it never
+    // links to a register volume (resolve_line_book); its contents do the work
+    const lines=[{title:j.title,author:j.author||'',series:'',seq:'',qty:1,eta:isoD(j.pub_date)?j.pub_date:'',price:'',
+      edition:j.label||'',edition_format:j.format||'',isbn:j.isbn||''}];
+    const o={list:'bookmail',date:f.date,order:'',store:f.store,type:'One-Time',sub:'',paid:f.paid,lines,
+      books:linesText(lines),author:j.author||'',status:'ordered',contains:f.holds};
+    if(!await submit('order_new',o,null,'butthead'))return;
+    await submit('proposal_decide',{id:p.id,target:p.target,kind:p.kind,decision:'approve'},null,'butthead');
+    toast(`Pre-order logged: “${j.title}”, holding ${f.holds.length} volume${f.holds.length>1?'s':''}`);
+    renderProposed();
+  }
+  async function doEdGot(id){
+    const p=(G.proposals||[]).find(x=>x.id===id);if(!p)return;
+    const j=edJ(p),f=edForm(id),owner=propOwner(p)||'butthead';
+    if(!f.holds.length)return toast(edNone,true);
+    const a={title:j.title,series:j.series||'',seq:'',author:j.author||'',media:j.media||'',genre:j.genre||'',sub_genre:'',
+      universe:'',publisher:j.publisher||'',notes:'',owner,owned:true,read:false,acquired_on:f.date,read_on:'',
+      source_store:f.store,omnibus:true,contains:f.holds,direct:true,via:'an edition notice',
+      edition:{format:j.format||'',edition:j.label||'',publisher:j.publisher||'',notes:''}};
+    if(j.isbn)a.isbn=j.isbn;
+    if(!await submit('add_book',a,{owner}))return;
+    await submit('proposal_decide',{id:p.id,target:p.target,kind:p.kind,decision:'approve'},null,'butthead');
+    toast(`Logged: got “${j.title}”, holding ${f.holds.length} volume${f.holds.length>1?'s':''}`);
+    renderProposed();
   }
   function missOpen(id){
     const p=(G.proposals||[]).find(x=>x.id===id);if(!p)return;
@@ -9276,7 +9400,7 @@ const LOG=(()=>{
     refreshBadge();
   }
 
-  return{renderBook,renderOrders,renderPending,renderProposed,doPropDecide,propEdit,propFill,doPropDecideSet,doLineEdition,doLineName,splitEdition,missOpen,missPreview,doMissQueue,doMissSearch,parseSeriesPaste,doSyncRequest,importLibib,renderMeta,doMetaAdd,dupeCheck,showNeedsData,search,browse,brMode,expand,doFinished,doReading,doAcquired,toggleAdd,doAdd,addDates,toggleTrack,doTrackSeries,trackFromRow,isbnLookup,addFromIsbn,isbnPickSeries,isbnPropDecide,isbnSeriesHint,
+  return{renderBook,renderOrders,renderPending,renderProposed,doPropDecide,propEdit,propFill,doPropDecideSet,doLineEdition,doLineName,splitEdition,edOpen,edAddHold,doEdPreorder,doEdGot,missOpen,missPreview,doMissQueue,doMissSearch,parseSeriesPaste,doSyncRequest,importLibib,renderMeta,doMetaAdd,dupeCheck,showNeedsData,search,browse,brMode,expand,doFinished,doReading,doAcquired,toggleAdd,doAdd,addDates,toggleTrack,doTrackSeries,trackFromRow,isbnLookup,addFromIsbn,isbnPickSeries,isbnPropDecide,isbnSeriesHint,
     seqFromText,proposalForIsbn,scanNewEdition,scanIsbn,stopScan,saveBookEdit,doCopyLetGo,vocabFor,pendingVocab,followAuthor,doNewOrder,doNewBoxOrder,setOrderStyle,doOrderUpdate,toggleRow,saveOrderEdit,doBoxUpdate,saveBoxEdit,saveSetup,forgetSetup,refreshBadge,bcAdd,saveGbKey,forgetGbKey,
     findInRegister,storeFromOrderNo,logFlyerOrders,trackSeriesFromIsbn,submitTrackSeries,finishBook,setNeed,pendingBooks,today,queueSet,pendingQueue,acquireBook,setPubDate,startReading,stopReading,pendingReading,renderPeople,doAuthorMerge,doAuthorRename,doAuthorAlias,addCreditRow,saveCredits,pendingLinks,linkGoodreads,
     prefillAdd,doScanUpcoming,planSet,pendingPlan,themeSet,ideaSet,pendingOf,webAdd,clearSearch,setReadMedia,pendingReadMedia,pendingReadSets,pendingAcqSets,registerBook,bookSetsFor,editCell,trackQueued,awardTrackSeries,renderSheet,sheetFilter,sheetEdit,sheetTick,sheetTickGo,sheetNeed,
