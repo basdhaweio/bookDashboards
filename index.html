@@ -787,8 +787,6 @@ button.ord-chip{border:0;cursor:pointer;line-height:inherit}
       <div class="tbr-grid" id="tbr-reading"></div></div>
       <div class="sl">Next up — your own order · drag a card, or ▲ ▼</div>
       <div class="tbr-grid" id="tbr-queue"></div>
-      <div class="sl" style="margin-top:1.5rem">Focus series — this year's list, still unfinished</div>
-      <div class="tbr-grid" id="tbr-focus"></div>
       <div class="sl" style="margin-top:1.5rem">In progress — started, not finished · read from lately first, then closest to done</div>
       <div class="tbr-grid tbr-flow" id="tbr-prog"></div>
       <div class="sl" style="margin-top:1.5rem">New book in series — out within six months, or just announced</div>
@@ -2491,16 +2489,15 @@ function renderTBR(){
   // else (John, 2026-09-22 — no double listing).
   const beingRead=s=>!!(s.next&&(readingKeys.has(ok(s.next))||qmap.has(ok(s.next))));
   // Spoken for elsewhere, so not picked here: any unread book being read
-  // (a collection on the Goodreads shelf carries its works) or on Next up,
-  // or a book pinned to a plan slot for a LATER year — the mirror of the
-  // Plan pool leaving out this year's TBR (John, 2026-09-29).
-  const cyNow=new Date().getFullYear(),planned=new Set();
-  owners.forEach(o=>{for(const sl of planSlotsFor(o,null))if(sl.book&&sl.year>cyNow&&sl.series&&sl.series!=='Standalones')planned.add(o+'|'+nl(sl.series));});
-  const plannedAhead=s=>planned.has((s.owner||'butthead')+'|'+nl(s.name));
-  const touched=s=>beingRead(s)||plannedAhead(s)||s.books.some(b=>!b.read&&(readingKeys.has(ok(b))||qmap.has(ok(b))));
-  // Focus series: this year's list from the Reading History year tab (Com's).
-  const focusNames=OWNER!=='goblin'?(((typeof allYD!=='undefined'&&allYD[cy])||{}).focus||[]):[];
-  const focusRows=focusNames.map(n=>series.find(s=>s.owner==='butthead'&&nl(s.name)===nl(n))).filter(Boolean);
+  // (a collection on the Goodreads shelf carries its works) or on Next up.
+  // A book pinned to a LATER year's plan no longer hides its series (John,
+  // 2026-12-06, flipping the 2026-09-29 rule: "let's flip it so if I happen
+  // to start a book in my next year plan early it'll come off next year's
+  // plan" — jerry's unplan_later does that); its card wears the plan year.
+  const cyNow=new Date().getFullYear(),laterPlan=new Map();
+  owners.forEach(o=>{for(const sl of planSlotsFor(o,null))if(sl.book&&sl.year>cyNow){const k=o+'|'+nk(sl.book);if(!laterPlan.has(k)||sl.year<laterPlan.get(k))laterPlan.set(k,sl.year);}});
+  const planTag=b=>{const y=laterPlan.get(own(b)+'|'+nk(b.title));return y?` <span class="badge b-gray">📅 ${y} plan</span>`:'';};
+  const touched=s=>beingRead(s)||s.books.some(b=>!b.read&&(readingKeys.has(ok(b))||qmap.has(ok(b))));
   // Most read, not all: closest to finished first. A series whose next
   // volume isn't out yet belongs under New book / Waiting for; one whose
   // next volume isn't on the shelf (or on order) belongs under Get these
@@ -2520,7 +2517,7 @@ function renderTBR(){
     if(after&&qmap.has(ok(after)))return null;
     const st=startedOn.get(ok(cur))||'';
     return Object.assign(Object.create(s),{next:after,cur,lastOne:!s.books.some(b=>!b.read&&!readingKeys.has(ok(b))),act:st>(s.last||'')?st:(s.last||'')});};
-  const progView=s=>{if(!s.inProg||plannedAhead(s)||s.gap)return null;
+  const progView=s=>{if(!s.inProg||s.gap)return null;
     const v=s.books.some(b=>!b.read&&readingKeys.has(ok(b)))?inHand(s):null;if(v)return v;
     if(touched(s)||(s.next&&rel(s.next)!=='out')||!onShelfOrWay(s))return null;
     return Object.assign(Object.create(s),{act:s.last||''});};
@@ -2562,7 +2559,8 @@ function renderTBR(){
   // it and it's tracked then I need it" (John, 2026-09-22), so no flag.
   const toGet=inProg.filter(s=>s.next&&!touched(s)&&(s.gap||(!s.next.owned&&!onOrder(s.next)&&rel(s.next)==='out'))).sort(byPct);
   G._tbrBooks=[];const bidx=b=>{G._tbrBooks.push(b);return G._tbrBooks.length-1;};
-  const chip=nx=>{if(pendRead.has(pk(nx)))return'<span class="badge b-teal">read · pending</span>';
+  const chip=nx=>chipOf(nx)+planTag(nx);
+  const chipOf=nx=>{if(pendRead.has(pk(nx)))return'<span class="badge b-teal">read · pending</span>';
     if(nx._gap)return`<span class="badge b-coral">#${nx._gap} missing from the register</span>`;
     const o=onOrder(nx);
     if(o)return ordChip(o);
@@ -2623,14 +2621,12 @@ function renderTBR(){
   const bnCard=x=>`<div class="tbr-card${both?(x.s.owner==='goblin'?' own-gob':' own-com'):''}" data-ser="${esc(x.s.name)}" data-owner="${x.s.owner}"><div class="tbr-cov">${grTile(x.r)}</div><div class="tbr-info"><div class="tbr-ser">${esc(x.r.title)}</div><div class="tbr-prog">${esc(x.s.name)} · ${esc(x.r.author)} · ${x.s.read}/${x.s.total} · Book Notification, not in the register</div><div class="tbr-next"><span class="badge b-teal">📅 ${esc(x.date||'TBA')}</span></div><div class="tbr-acts"><a class="tbr-a" href="${tomboloUrl(x.r.title)}" target="_blank" rel="noopener">Tombolo ↗</a><button class="log-act" onclick="switchSection('bookclub','flyer')">flyer</button></div></div></div>`;
   const orderChip=b=>{const o=onOrder(b);return o?' '+ordChip(o):b.owned?' <span class="badge b-green">on the shelf</span>':'';};
   const sOf=b=>by[own(b)+'|'+seriesKey(b)]||null;
-  // Finished series don't belong on a to-read page (tracking and This Year
-  // cover them), so the focus list shows only what still has volumes left
-  // and isn't already under Reading now.
-  const focusLeft=focusRows.filter(s=>s.unread>0).map(s=>s.books.some(b=>!b.read&&readingKeys.has(ok(b)))?inHand(s):touched(s)?null:s).filter(Boolean);
+  // No Focus series row (John, 2026-12-06: "Remove the focus from tbr"):
+  // In progress holds every started series, the year's most-read ones lead
+  // it. Focus stays on This Year and the Overview.
   document.getElementById('tbr-m').innerHTML=
     mH(queue.length,'Next up','your list')+
     mH(inProg.length,'Series in progress','read some, not all')+
-    mH(focusLeft.length,'Focus series',cy+', unfinished')+
     mH(newBook.length,'New book in series','','t')+
     mH(waiting.length,'Waiting for','no date or further out')+
     mH(toGet.length,'To get','out, not on the shelf','c')+
@@ -2673,7 +2669,6 @@ function renderTBR(){
   // reorder within Next up; dropped on Reading now or the start-reading bar,
   // the book is started today (2026-11-15)
   dndBind(document.getElementById('tbr-queue'),{items:'.tbr-card',handle:'.tbr-handle',onMove:(f,b)=>tbrMoveBefore(f,b),reading:startOf});
-  document.getElementById('tbr-focus').innerHTML=focusLeft.map(seriesCard).join('')||'<div class="ms">'+(focusRows.length?'Every focus series is finished.':'No focus list for this year.')+'</div>';
   document.getElementById('tbr-prog').innerHTML=grouped(prog)||'<div class="ms">Nothing in progress.</div>';
   document.getElementById('tbr-new').innerHTML=newBook.map(x=>x.src==='register'?bookCard(x.b,x.s,`<span class="badge b-teal">📅 ${esc(x.date)}</span>${orderChip(x.b)}`):bnCard(x)).join('')
     ||'<div class="ms">Nothing due in the next six months in a series you\'ve read.</div>';
@@ -2691,7 +2686,7 @@ function renderTBR(){
   document.getElementById('tbr-start').innerHTML=`<div class="log-frow" style="grid-column:1/-1"><label>Series</label><input id="tbr-start-q" list="tbr-dl-start" value="${esc(G._tbrStart||'')}" placeholder="${fresh.length} series on the shelf with nothing read yet" onchange="tbrPickStart()"><datalist id="tbr-dl-start">${fresh.map(s=>`<option>${esc(s.label)}</option>`).join('')}</datalist></div>`
     +(first?bookCard(first,pick,chip(first)):(G._tbrStart?'<div class="ms">No unstarted series by that name.</div>':''));
   // every other section's startable cards drag onto Reading now too (2026-11-15)
-  for(const id of ['tbr-focus','tbr-prog','tbr-new','tbr-wait','tbr-get','tbr-start'])
+  for(const id of ['tbr-prog','tbr-new','tbr-wait','tbr-get','tbr-start'])
     dndBind(document.getElementById(id),{items:'.tbr-card[data-bi]',handle:'.tbr-handle',reading:startOf});
 }
 // ── Reading › Plan (John, 2026-09-23): "some way of vaguely planning my TBR
