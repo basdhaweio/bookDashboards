@@ -102,3 +102,48 @@ publish.
   they were kept with. Copies come only from rows that say so — 723 of
   John's books carry two snapshot acquisition rows for one copy, so the
   acquisitions table is never counted raw.
+
+## Library Growth's years (2026-12-07)
+
+John: "The buying metrics aren't counting 2026 accurately. It still says
+snapshot".
+
+**The cause.** Library Growth's 2026 row was a frozen copy of the old Book
+Buying sheet, taken when the sheet was imported earlier in 2026, and nothing
+had updated it since. It showed +66 bought and +35 read. The tiles read that
+row as "Bought last year".
+
+**Now:**
+- **2025 and earlier** come from the hand-kept ledger (`growth_metrics`),
+  unchanged.
+- **2026 on** jerry computes every year from the register:
+  `publish.growth_rows`, John's register, as the ledger was.
+  - **Totals** (tracked, read, owned) are the year's end: the first nightly
+    `library_snapshots` row of the next year. For the year in progress they
+    are live.
+  - **Bought** is the year's purchases as Buy This Year lists them:
+    acquisitions dated that year, source sheet or inbox.
+  - **Read** is the year's reads as This Year lists them.
+  - **New tracked** is the register's growth over the year.
+
+  A year closes itself on Jan 1. The `growth_metrics` 2026 row is no longer
+  read.
+- **The dashboard** counts the year in progress in the reader's view
+  (`renderLibGrowth`):
+  - the live totals;
+  - Bought from the Buy This Year feed (`BUY_FEED_YEAR`);
+  - Read from `ydFor(year)`;
+  - New tracked as the live total minus last year's. This one shows in
+    John's view only, because the ledger is his.
+
+  The row reads "2026 (so far)". The three tiles are "Bought / Read / New
+  tracked in 2026" with last year's figures beside them.
+
+On 2026-12-07 this made 2026: 210 bought, 70 read and +396 new tracked
+(3,076 tracked, 2,490 owned, 1,237 read). The frozen copy had said 66, 35 and
+69.
+
+**Still hard-coded to 2026.** The Buy This Year tab, the reading year tabs
+(`YEARS`, `tyYear`) and publish's `YEARS` are fixed to 2026. They need moving
+together before 2027. Library Growth falls back to jerry's published row for
+any year the dashboard's feeds don't cover.

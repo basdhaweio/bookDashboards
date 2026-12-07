@@ -236,6 +236,33 @@ async function main(){
     const got=m?+m[1].replace(/,/g,''):-1;
     res(name,got===rows.length+extra,`${got} shown vs ${rows.length} owned + ${extra} second copies`);
   });
+  await check('Library Growth: the year in progress is counted live, not the frozen snapshot',async()=>{
+    // John, 2026-12-07: "The buying metrics aren't counting 2026 accurately. It still says snapshot"
+    const name='Library Growth: the year in progress is counted live, not the frozen snapshot';
+    w().setOwner('butthead');await go('libgrowth','buying');
+    const W=w(),cy=new Date().getFullYear();
+    // each tile on its own: value, label, sub-line (textContent would run one
+    // tile's "2025: 313" into the next one's value)
+    const tiles=[...(doc().getElementById('lg-m')?.querySelectorAll('.m')||[])].map(m=>({
+      v:(m.querySelector('.mv')?.textContent||'').trim(),l:(m.querySelector('.ml')?.textContent||'').trim(),s:(m.querySelector('.ms')?.textContent||'').trim()}));
+    const txt=tiles.map(t=>t.s).join(' | ');
+    const tile=l=>{const t=tiles.find(x=>x.l===l);return !t?-1:t.v==='—'?null:+t.v.replace(/,/g,'');};
+    const feedYear=W.eval('G.growthYearOf');
+    const bought=W.eval('(G.growthYear||[]).filter(b=>!b.owner||b.owner==="butthead").length');
+    const read=W.eval(`(ydFor(${cy}).books||[]).length`);
+    const prev=W.eval(`(G.growthMetrics||[]).filter(r=>r.year<${cy}).slice(-1)[0]||{}`);
+    const tracked=W.eval('G.books.tracked');
+    const first=doc().querySelector('#lg-table tr');
+    const cells=first?[...first.querySelectorAll('td')].map(td=>td.textContent.trim()):[];
+    const page=doc().getElementById('tab-libgrowth')?.textContent||'';
+    const ok=feedYear===cy&&tile(`Bought in ${cy}`)===bought&&tile(`Read in ${cy}`)===read
+      &&tile(`New tracked in ${cy}`)===tracked-prev.planned
+      &&cells[0]===`${cy} (so far)`&&cells[6]==='+'+bought.toLocaleString()&&!/snapshot/i.test(page)
+      &&/so far · /.test(txt)&&bought>0&&read>0;
+    res(name,ok,`bought ${tile(`Bought in ${cy}`)} vs Buy This Year ${bought}; read ${tile(`Read in ${cy}`)} vs This Year ${read}; `
+      +`new tracked ${tile(`New tracked in ${cy}`)} vs ${tracked}−${prev.planned}; table row [${cells.slice(0,7).join(' | ')}]; `
+      +`"snapshot" on the page: ${/snapshot/i.test(page)}`);
+  });
 
   await check('TBR lists every series in progress',async()=>{
     await go('tbr','reading');

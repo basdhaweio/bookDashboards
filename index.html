@@ -962,7 +962,7 @@ button.ord-chip{border:0;cursor:pointer;line-height:inherit}
       <div class="sl">Library size over time</div>
       <div class="mg" id="lg-m"></div>
       <div class="cb">
-        <div class="cbt">Planned · Owned · Read — with current snapshot</div>
+        <div class="cbt">Planned · Owned · Read — this year so far</div>
         <div class="leg">
           <div class="li"><div class="ld" style="background:#7a6bab"></div>Planned</div>
           <div class="li"><div class="ld" style="background:#c9a84c"></div>Owned</div>
@@ -1264,6 +1264,9 @@ const API_KEY='AIzaSyAhfCAYNMD4iyxdaQlM11BbppxwwqTWrxg';
 const BOOKS_ID='1IRQ0VENyj_H_MENOOPBB4W3F8pQo4UeMdoj__9dUm3k';
 const READING_ID='1KeUuBxJkXD0EqSBX-qsu2sadRaAhf2p8Q8OPjiX-ceE';
 const GROWTH_ID='1PBjnRAqbim6FJrYkv9iwf0R1CFsV7lFD0yGocFZWmYI';
+// the year whose purchases Buy This Year reads (its tab), and so the year
+// Library Growth can count live; the published row stands in for any other
+const BUY_FEED_YEAR=2026;
 const GOBLIN_BOX_ID='14I40HgBRGqFt58TT3Y2y8rt41o4KkyWS2PCfbeuISOA'; // Shereen's books · Book Boxes
 // DL data lives in the same sheet as FR
 const DL_TAB='DL';
@@ -4881,8 +4884,6 @@ function renderLibGrowth(growthMetrics,bm){
   // Both the imported ledger and the live rollup now count the WHOLE library
   // (main + D&D), so no adjustment is needed — the current dot is exactly
   // Overview's totals.
-  const rows=growthMetrics;
-  const years=rows.map(r=>r.year);
   // Owned counts physical copies (John, 2026-10-08): a second print copy on
   // record (bundle Copies > 1) adds one; a digital copy of a print book adds
   // nothing. The history rows keep the figures they were kept with. Under
@@ -4891,17 +4892,34 @@ function renderLibGrowth(growthMetrics,bm){
   const extraCopies=(G.allIndBooks||[]).filter(b=>b.owned&&(OWNER==='all'||(b.owner||'butthead')===OWNER)).reduce((t,b)=>t+Math.max(0,(b.copies||1)-1),0)
     +(OWNER==='all'?(G.bothAll||{}).copies||0:0);
   const curPlanned=bm.tracked,curOwned=bm.owned+extraCopies,curRead=bm.read;
-  // Metrics summary
-  const latest=rows[rows.length-1]||{};
-  const prev=rows[rows.length-2]||{};
+  // The year in progress is counted live (John, 2026-12-07: "The buying
+  // metrics aren't counting 2026 accurately. It still says snapshot"). The
+  // ledger's 2026 row had been the sheet's own copy, frozen at the import
+  // (+66 bought); jerry now publishes every year from 2026 from the register
+  // (publish.growth_rows), and this year's row is the reader's own: the live
+  // totals, Bought = this year's purchases as Buy This Year lists them, Read =
+  // this year's reads as This Year counts them, New tracked = the register's
+  // growth since last year's total — the ledger is John's, so that one is
+  // shown in his view only ('—' in the others).
+  const past=(growthMetrics||[]).filter(r=>r.year<curYear);
+  const prev=past[past.length-1]||{};
+  const pub=(growthMetrics||[]).find(r=>r.year===curYear)||{};
+  const boughtNow=G.growthYearOf===curYear?(G.growthYear||[]).filter(b=>OWNER==='all'||!b.owner||b.owner===OWNER).length:(pub.yoyBought||0);
+  const readNow=YEARS.includes(curYear)?(ydFor(curYear).books||[]).length:(pub.yoyRead||0);
+  const newNow=OWNER==='butthead'&&prev.planned?curPlanned-prev.planned:null;
+  const live={year:curYear,planned:curPlanned,read:curRead,owned:curOwned,yoyPlanned:newNow,yoyRead:readNow,yoyBought:boughtNow};
+  const rows=[...past,live];
+  const years=rows.map(r=>r.year);
+  // Metrics summary: this year so far, last year beside it
+  const ly=prev.year||curYear-1;
   const lgCard=document.getElementById('lg-valuation');if(lgCard)lgCard.innerHTML=valuationCard();
   document.getElementById('lg-m').innerHTML=
     mH(fmt(curPlanned),'Currently tracked','live · matches Overview','p')+
     mH(fmt(curOwned),'Currently owned',extraCopies?`${fmt(bm.owned)} books + ${fmt(extraCopies)} second ${extraCopies===1?'copy':'copies'}`:'live from library')+valuationTile()+
     mH(fmt(curRead),'Currently read','live from library','t')+
-    mH(fmt(latest.yoyBought||0),'Bought last year',String(latest.year||''))+
-    mH(fmt(latest.yoyRead||0),'Read last year',String(latest.year||''))+
-    mH(fmt(latest.yoyPlanned||0),'New tracked last year',String(latest.year||''));
+    mH(fmt(boughtNow),`Bought in ${curYear}`,`so far · ${ly}: ${fmt(prev.yoyBought||0)}`)+
+    mH(fmt(readNow),`Read in ${curYear}`,`so far · ${ly}: ${fmt(prev.yoyRead||0)}`)+
+    mH(newNow==null?'—':fmt(newNow),`New tracked in ${curYear}`,`so far · ${ly}: ${fmt(prev.yoyPlanned||0)}`);
   // Line chart — historical + current dot
   const chartYears=[...years];
   const chartPlanned=[...rows.map(r=>r.planned)];
@@ -4955,7 +4973,7 @@ function renderLibGrowth(growthMetrics,bm){
   // Table — most recent first
   document.getElementById('lg-table').innerHTML=[...rows].reverse().map(r=>{
     const isCur=r.year===curYear;
-    return`<tr${isCur?' style="font-weight:600"':''}><td>${r.year}${isCur?' (snapshot)':''}</td><td class="nr">${fmt(r.planned)}</td><td class="nr">${fmt(r.read)}</td><td class="nr">${fmt(r.owned)}</td><td class="nr">${r.yoyPlanned?'+'+fmt(r.yoyPlanned):'—'}</td><td class="nr">${r.yoyRead?'+'+fmt(r.yoyRead):'—'}</td><td class="nr">${r.yoyBought?'+'+fmt(r.yoyBought):'—'}</td></tr>`;
+    return`<tr${isCur?' style="font-weight:600"':''}><td>${r.year}${isCur?' (so far)':''}</td><td class="nr">${fmt(r.planned)}</td><td class="nr">${fmt(r.read)}</td><td class="nr">${fmt(r.owned)}</td><td class="nr">${r.yoyPlanned?'+'+fmt(r.yoyPlanned):'—'}</td><td class="nr">${r.yoyRead?'+'+fmt(r.yoyRead):'—'}</td><td class="nr">${r.yoyBought?'+'+fmt(r.yoyBought):'—'}</td></tr>`;
   }).join('');
 }
 
@@ -9350,7 +9368,7 @@ async function init(){
       fr(BOOKS_ID,'Interested!A:J').catch(()=>[]),
       fr(BOOKS_ID,"'Book Mail Orders'!A:M").catch(()=>[]),
       fr(GROWTH_ID,'Metrics!A:G').catch(()=>[]),
-      fr(GROWTH_ID,'2026!A:G').catch(()=>[]),
+      fr(GROWTH_ID,`${BUY_FEED_YEAR}!A:G`).catch(()=>[]),
       fr(BOOKS_ID,"'Book Club'!A:G").catch(()=>[]),
       fr(GOBLIN_BOX_ID,"'Book Boxes'!A:M").catch(()=>[]),
       ...YEARS.map(y=>fr(READING_ID,`'${y}'!A:K`).catch(()=>[]))
@@ -9466,7 +9484,7 @@ async function init(){
     G.orderLines=(BUNDLE.tabs['bookdb|Order Lines']||[]).slice(1).map(r=>({id:+r[0],orderId:+r[1],date:(r[2]||'').trim(),orderNo:(r[3]||'').trim(),store:(r[4]||'').trim(),position:+r[5]||0,title:(r[6]||'').trim(),series:(r[7]||'').trim(),seq:(r[8]||'').trim(),bookId:+r[9]||0,qty:+r[10]||1,price:(r[11]||'').trim(),eta:(r[12]||'').trim(),status:(r[13]||'ordered').trim(),shippedOn:(r[14]||'').trim(),tracking:(r[15]||'').trim(),arrivedOn:(r[16]||'').trim(),notes:(r[17]||'').trim(),author:(r[18]||'').trim(),edition:(r[19]||'').trim(),editionFormat:(r[20]||'').trim(),isbn:(r[21]||'').trim()})).filter(l=>l.id);
     {const byOrder={};G.orderLines.forEach(l=>(byOrder[l.orderId]=byOrder[l.orderId]||[]).push(l));(G.orders||[]).forEach(o=>{o.lines=byOrder[o.id]||[];});}
     G.growthMetrics=parseGrowthMetrics(growthMetricsV);
-    G.growthYear=parseGrowthYear(growthYearV);
+    G.growthYear=parseGrowthYear(growthYearV);G.growthYearOf=BUY_FEED_YEAR;
     buildCollecting();
     G.bookClub=parseBookClub(bcV);
     YEARS.forEach((y,i)=>{allYD[y]=parseYear(yearV[i]);});
