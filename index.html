@@ -8967,7 +8967,7 @@ const LOG=(()=>{
     el.dataset.mode=mode;
     el.innerHTML=`<div class="log-frow" style="align-items:flex-start"><label style="padding-top:6px">Holds</label><textarea id="log-ed-holds-${id}" rows="3" style="flex:1;font:inherit" placeholder="the volumes inside, one per line (optional #seq)${eg?'&#10;e.g. '+esc(eg.title+(eg.seq?' #'+eg.seq:'')):''}"></textarea></div>
       ${free.length?`<div class="log-frow"><label>Add</label><div style="display:flex;gap:6px;flex-wrap:wrap">${free.map(b=>`<button class="log-act" style="padding:4px 9px;font-size:10px" data-t="${esc(b.title+(b.seq?' #'+b.seq:''))}" onclick="LOG.edAddHold(${id},this.dataset.t)">＋ ${esc(b.title)}</button>`).join('')}</div></div>`:''}
-      <div class="ms" style="margin:2px 0 8px">Name the volumes it collects; nothing is assumed${j.series&&free.length?`. The chips are ${esc(j.series)} volumes no copy of yours holds yet`:''}. A volume the register doesn't have yet is added when it comes in.</div>
+      <div class="ms" style="margin:2px 0 8px">Name the volumes it collects; nothing is assumed${j.series&&free.length?`. The chips are ${esc(j.series)} volumes no copy of yours holds yet`:''}. ${mode==='pre'?'A volume the register doesn’t have yet goes to Proposed when the order arrives.':'A volume the register doesn’t have yet is added to the series.'}</div>
       ${mode==='pre'?`<div class="log-frow"><label>Shop</label>${storeSelect('log-ed-store-'+id,'')}</div>
       <div class="log-frow"><label>Ordered</label><input type="date" id="log-ed-date-${id}" value="${today()}"></div>
       <div class="log-frow"><label>Paid?</label><select id="log-ed-paid-${id}"><option>Paid</option><option>Unpaid</option></select></div>
