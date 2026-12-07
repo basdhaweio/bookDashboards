@@ -34,7 +34,12 @@ second copy out when both copies were counted with pages.
 Library Growth counts **physical copies**: a work you both own is one book
 plus a second copy when both copies are physical (a digital copy of a
 print book adds nothing — John's Lirael audiobook beside Shereen's print
-is one book). `bothWorks().copies` carries that count.
+is one book). `bothWorks().copies` carries that count. Its **New tracked**
+for the year is Com's growth + Shereen's less the works you both have where
+either copy came into a register this year (`growthNew`). Its **Read** in
+the year counts a book you both read once (`bothReadsIn`). The rows before
+2026 are John's ledger, the only one kept (NOTES.md, "New tracked in every
+view").
 
 ## Views that keep each reader's copy
 

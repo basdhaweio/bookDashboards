@@ -133,8 +133,8 @@ row as "Bought last year".
   - the live totals;
   - Bought from the Buy This Year feed (`BUY_FEED_YEAR`);
   - Read from `ydFor(year)`;
-  - New tracked as the live total minus last year's. This one shows in
-    John's view only, because the ledger is his.
+  - New tracked as the live total minus the count the year started from
+    (below: every view since the same day).
 
   The row reads "2026 (so far)". The three tiles are "Bought / Read / New
   tracked in 2026" with last year's figures beside them.
@@ -142,6 +142,38 @@ row as "Bought last year".
 On 2026-12-07 this made 2026: 210 bought, 70 read and +396 new tracked
 (3,076 tracked, 2,490 owned, 1,237 read). The frozen copy had said 66, 35 and
 69.
+
+### New tracked in every view (2026-12-07)
+
+John: "the tracking year over year still says 2026 so far, and there's no
+data in the tracking increase which we should easily be able to pull". New
+tracked had shown only in Com's view; Both (the default) and Shereen's view
+said "—", and the bar chart had no 2026 Planned bar there.
+
+- **Shereen's rows.** She has no hand-kept ledger, so jerry publishes her
+  years from the register: `publish.reader_growth_rows`, tab
+  `bookdb|Growth Readers` (Year | Owner | Planned | Read | Owned | YoY
+  Planned | YoY Read | YoY Bought | Since). Her years start with her first
+  nightly count, 2026-08-02: 107 books, her sheet as imported. Her 2026 New
+  tracked counts from that day, and `Since` says so. From 2027 each year
+  counts from the year before, as John's do. Her view shows her own rows;
+  it had shown none.
+- **Both.** The count the house started 2026 with isn't known as one number,
+  so `growthNew()` adds the two readers' growth and takes off the works you
+  both have where either copy came into a register this year (`AddedOn`).
+  Each of those was new to the house once at most. That is the same as
+  Both's live total less Com's start + Shereen's start − the works in both
+  at the start. The tile says "Com 396 + Shereen 320 − 45 you both have".
+- **Both's Read in the year** had been Com's alone: on Library Growth, Both
+  fell through to the hidden reader pill. It now counts both readers' reads,
+  with a book you both read this year once (by title). Each reader's own
+  count stays as kept.
+- Tiles drop "2025: 0" when the reader has no year before. A row whose
+  increase counts from a first count says so on hover.
+
+On 2026-12-07 this made New tracked in 2026: Com +396, Shereen +320 (since
+Aug 2) and Both +671 = 396 + 320 − 45. 45 of the 60 works you both have came
+in this year through Shereen's Libib import.
 
 ## The new year rolls over by itself (2026-12-07)
 

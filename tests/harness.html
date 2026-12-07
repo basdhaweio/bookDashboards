@@ -263,6 +263,54 @@ async function main(){
       +`new tracked ${tile(`New tracked in ${cy}`)} vs ${tracked}−${prev.planned}; table row [${cells.slice(0,7).join(' | ')}]; `
       +`"snapshot" on the page: ${/snapshot/i.test(page)}`);
   });
+  await check('Library Growth: New tracked this year shows in every view — Both is Com + Shereen with a work you both have once',async()=>{
+    // John, 2026-12-07: "there's no data in the tracking increase which we should easily be able to pull"
+    // (Both and Shereen's view showed '—'; Both's Read in the year was Com's alone)
+    const name='Library Growth: New tracked this year shows in every view — Both is Com + Shereen with a work you both have once';
+    const W=w(),was=W.eval('OWNER'),cy=new Date().getFullYear(),y=String(cy);
+    const view=async o=>{W.setOwner(o);await go('libgrowth','buying');
+      const ts=[...(doc().getElementById('lg-m')?.querySelectorAll('.m')||[])].map(m=>({
+        v:(m.querySelector('.mv')?.textContent||'').trim(),l:(m.querySelector('.ml')?.textContent||'').trim(),s:(m.querySelector('.ms')?.textContent||'').trim()}));
+      const t=l=>ts.find(x=>x.l===l)||{v:'',s:''};
+      const f=doc().querySelector('#lg-table tr'),cells=f?[...f.querySelectorAll('td')].map(td=>td.textContent.trim()):[];
+      const ch=W.eval('charts.lgYoYChart'),bars=ch?ch.data.datasets[0].data:[],labels=ch?ch.data.labels:[];
+      return{neu:t(`New tracked in ${cy}`),bought:t(`Bought in ${cy}`),read:t(`Read in ${cy}`),cells,bar:labels[labels.length-1]===y?bars[bars.length-1]:null};};
+    const v=s=>s==='—'?null:+String(s).replace(/,/g,'');
+    try{
+      // each reader's starting count, from the bundle's own tabs
+      const raw=W.eval(`BUNDLE.tabs['bookdb|Growth Readers']`)||[];
+      const herRows=raw.slice(1).filter(r=>r[1]==='goblin').map(r=>({year:+r[0],planned:+r[2],yoy:r[5]===''?null:+r[5],since:r[8]}));
+      const herLast=herRows.filter(r=>r.year<cy).slice(-1)[0],herCur=herRows.find(r=>r.year===cy);
+      const herBase=herLast?herLast.planned:herCur&&herCur.since?herCur.planned-herCur.yoy:NaN;
+      const comBase=W.eval(`(G.growthMetrics||[]).filter(r=>r.year<${cy}).slice(-1)[0].planned`);
+      W.setOwner('butthead');const comNow=W.eval('G.books.tracked');
+      W.setOwner('goblin');const herNow=W.eval('G.books.tracked');
+      // the works in both registers where either copy came in this year (AddedOn)
+      const books=W.eval('G.allIndBooks')||[],key=W.eval('bothKey');
+      const his=new Map(),twins=new Map();
+      for(const b of books)if((b.owner||'butthead')==='butthead')his.set(key(b),b);
+      for(const b of books){if((b.owner||'butthead')==='butthead')continue;const j=his.get(key(b));if(!j)continue;twins.set(j,(twins.get(j)||[j]).concat([b]));}
+      const shared=[...twins.values()].filter(cp=>cp.some(b=>(b.addedOn||'').startsWith(y))).length;
+      const comNew=comNow-comBase,herNew=herNow-herBase,bothNew=comNew+herNew-shared;
+      // reads this year: Com's year tab, Shereen's Reads; a book you both read once
+      const nk=t=>(t||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+      const hisReads=W.eval(`(allYD[${cy}]||{books:[]}).books.map(b=>b.title)`);
+      const herReads=(W.eval(`BUNDLE.tabs['bookdb|Reads']`)||[]).slice(1).filter(r=>r[0]==='goblin'&&+r[1]===cy).map(r=>r[3]);
+      const hisSet=new Set(hisReads.map(nk)),bothRead=hisReads.length+herReads.filter(t=>!hisSet.has(nk(t))).length;
+      const C=await view('butthead'),S=await view('goblin'),B=await view('all');
+      const plus=n=>(n>0?'+':'−')+Math.abs(n).toLocaleString();
+      const okC=v(C.neu.v)===comNew&&C.cells[4]===plus(comNew)&&C.bar===comNew;
+      const okS=v(S.neu.v)===herNew&&S.cells[4]===plus(herNew)&&S.bar===herNew
+        &&(herLast||/^since the first count, /.test(S.neu.s))&&(herLast||!/\d{4}: /.test(S.bought.s+S.read.s));
+      const okB=v(B.neu.v)===bothNew&&B.cells[4]===plus(bothNew)&&B.bar===bothNew
+        &&B.neu.s.includes(`Com ${comNew.toLocaleString()} + Shereen ${herNew.toLocaleString()}`)&&v(B.read.v)===bothRead;
+      res(name,okC&&okS&&okB&&Number.isFinite(herBase)&&herNew>0&&shared>0,
+        `Com ${C.neu.v} (want ${comNow}−${comBase}=${comNew}), row ${C.cells[4]}, bar ${C.bar}; `
+        +`Shereen ${S.neu.v} (want ${herNow}−${herBase}=${herNew}) "${S.neu.s}", row ${S.cells[4]}, bar ${S.bar}, bought "${S.bought.s}"; `
+        +`Both ${B.neu.v} (want ${comNew}+${herNew}−${shared} both have=${bothNew}) "${B.neu.s}", row ${B.cells[4]}, bar ${B.bar}; `
+        +`Both read ${B.read.v} (want ${hisReads.length} + ${herReads.length} less ${hisReads.length+herReads.length-bothRead} both read = ${bothRead})`);
+    }finally{W.setOwner(was);}
+  });
 
   await check('TBR lists every series in progress',async()=>{
     await go('tbr','reading');

@@ -4882,6 +4882,54 @@ function parseGrowthMetrics(vals){
   }
   return rows.sort((a,b)=>a.year-b.year);
 }
+// bookdb|Growth Readers: Year|Owner|Planned|Read|Owned|YoY Planned|YoY Read|
+// YoY Bought|Since — the readers with no hand-kept ledger (Shereen), a row
+// per year from the one their register's nightly counts begin. Since names
+// the day New tracked counts from when it isn't the year before's end: the
+// first count (2026-08-02 for Shereen).
+function parseGrowthReaders(vals){
+  const by={};
+  for(const r of (vals||[]).slice(1)){
+    const year=parseInt(r[0]),o=(r[1]||'').trim();
+    if(!year||!o)continue;
+    (by[o]=by[o]||[]).push({year,planned:n(r[2]),read:n(r[3]),owned:n(r[4]),yoyPlanned:(r[5]||'')===''?null:n(r[5]),yoyRead:n(r[6]),yoyBought:n(r[7]),since:(r[8]||'').trim()});
+  }
+  for(const o in by)by[o].sort((a,b)=>a.year-b.year);
+  return by;
+}
+// New tracked this year: a reader's live count less the count the year
+// started from — the year before's end (John's ledger, then the register),
+// or in a reader's first register year the first nightly count (`since`).
+// Under Both it is Com's + Shereen's less the works you both have that came
+// into either register this year: each was new to the house once at most
+// (John, 2026-12-07: "there's no data in the tracking increase which we
+// should easily be able to pull" — Both and Shereen's view showed '—').
+// null when a reader's starting count is missing.
+function growthNew(year,live){
+  const rowsOf=o=>o==='butthead'?(G.growthMetrics||[]):((G.growthReaders||{})[o]||[]);
+  const one=(o,now)=>{
+    const rs=rowsOf(o),last=rs.filter(r=>r.year<year).pop(),cur=rs.find(r=>r.year===year);
+    const base=last&&last.planned?{n:last.planned,since:''}
+      :cur&&cur.since&&cur.yoyPlanned!=null?{n:cur.planned-cur.yoyPlanned,since:cur.since}:null;
+    if(!base)return null;
+    if(now==null)now=calcBooks((G.allBookRows||[]).filter(r=>(r.owner||'butthead')===o)).tracked;
+    return{n:now-base.n,since:base.since};
+  };
+  if(OWNER!=='all')return one(OWNER,live);
+  const c=one('butthead'),s=one('goblin');
+  if(!c||!s)return null;
+  const y=String(year),shared=((G.bothAll||{}).works||[]).filter(w=>w.copiesOf&&w.copiesOf.some(b=>(b.addedOn||'').startsWith(y))).length;
+  return{n:c.n+s.n-shared,com:c.n,her:s.n,shared,since:''};
+}
+// Read this year under Both: Com's year tab and Shereen's reads, a book you
+// both read this year counted once (by title); each reader's own count as kept
+function bothReadsIn(year){
+  const nk=t=>(t||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const his=(((typeof allYD!=='undefined'&&allYD[year])||YD_EMPTY).books||[]);
+  const hers=((G.readsBy||{}).goblin||{})[year]||[];
+  const had=new Set(his.map(b=>nk(b.title)));
+  return his.length+hers.filter(b=>!had.has(nk(b.title))).length;
+}
 
 function parseGrowthYear(vals){
   const books=[];
@@ -4913,27 +4961,34 @@ function renderLibGrowth(growthMetrics,bm){
   // (publish.growth_rows), and this year's row is the reader's own: the live
   // totals, Bought = this year's purchases as Buy This Year lists them, Read =
   // this year's reads as This Year counts them, New tracked = the register's
-  // growth since last year's total — the ledger is John's, so that one is
-  // shown in his view only ('—' in the others).
+  // growth since the count the year started from (growthNew: every view
+  // since 2026-12-07, Both as Com + Shereen with a work you both have once).
+  // The rows shown are the reader's own: Com's ledger and register years,
+  // Shereen's register years (bookdb|Growth Readers); Both shows Com's past,
+  // the only one kept before 2026, with this year's row for the house.
   const past=(growthMetrics||[]).filter(r=>r.year<curYear);
   const prev=past[past.length-1]||{};
   const pub=(growthMetrics||[]).find(r=>r.year===curYear)||{};
   const boughtNow=G.growthYearOf===curYear?(G.growthYear||[]).filter(b=>OWNER==='all'||!b.owner||b.owner===OWNER).length:(pub.yoyBought||0);
-  const readNow=YEARS.includes(curYear)?(ydFor(curYear).books||[]).length:(pub.yoyRead||0);
-  const newNow=OWNER==='butthead'&&prev.planned?curPlanned-prev.planned:null;
-  const live={year:curYear,planned:curPlanned,read:curRead,owned:curOwned,yoyPlanned:newNow,yoyRead:readNow,yoyBought:boughtNow};
+  const readNow=OWNER==='all'?bothReadsIn(curYear):YEARS.includes(curYear)?(ydFor(curYear).books||[]).length:(pub.yoyRead||0);
+  const grown=growthNew(curYear,OWNER==='all'?null:curPlanned);
+  const newNow=grown?grown.n:null;
+  const live={year:curYear,planned:curPlanned,read:curRead,owned:curOwned,yoyPlanned:newNow,yoyRead:readNow,yoyBought:boughtNow,since:grown?grown.since:''};
   const rows=[...past,live];
   const years=rows.map(r=>r.year);
-  // Metrics summary: this year so far, last year beside it
+  // Metrics summary: this year so far, last year beside it (when there is one)
   const ly=prev.year||curYear-1;
+  const vs=k=>prev.year?` · ${ly}: ${fmt(prev[k]||0)}`:'';
+  const newSub=grown&&grown.com!=null?`so far · Com ${fmt(grown.com)} + Shereen ${fmt(grown.her)}${grown.shared?` − ${fmt(grown.shared)} you both have`:''}`
+    :grown&&grown.since?`since the first count, ${homeDate(grown.since)}`:`so far${vs('yoyPlanned')}`;
   const lgCard=document.getElementById('lg-valuation');if(lgCard)lgCard.innerHTML=valuationCard();
   document.getElementById('lg-m').innerHTML=
     mH(fmt(curPlanned),'Currently tracked','live · matches Overview','p')+
     mH(fmt(curOwned),'Currently owned',extraCopies?`${fmt(bm.owned)} books + ${fmt(extraCopies)} second ${extraCopies===1?'copy':'copies'}`:'live from library')+valuationTile()+
     mH(fmt(curRead),'Currently read','live from library','t')+
-    mH(fmt(boughtNow),`Bought in ${curYear}`,`so far · ${ly}: ${fmt(prev.yoyBought||0)}`)+
-    mH(fmt(readNow),`Read in ${curYear}`,`so far · ${ly}: ${fmt(prev.yoyRead||0)}`)+
-    mH(newNow==null?'—':fmt(newNow),`New tracked in ${curYear}`,`so far · ${ly}: ${fmt(prev.yoyPlanned||0)}`);
+    mH(fmt(boughtNow),`Bought in ${curYear}`,`so far${vs('yoyBought')}`)+
+    mH(fmt(readNow),`Read in ${curYear}`,`so far${vs('yoyRead')}`)+
+    mH(newNow==null?'—':fmt(newNow),`New tracked in ${curYear}`,newSub);
   // Line chart — historical + current dot
   const chartYears=[...years];
   const chartPlanned=[...rows.map(r=>r.planned)];
@@ -4985,9 +5040,10 @@ function renderLibGrowth(growthMetrics,bm){
     options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#9a9688'},grid:{display:false}},y:{ticks:{color:'#9a9688'},grid:{color:'rgba(0,0,0,0.04)'}}}}
   });
   // Table — most recent first
+  const inc=v=>v?(v>0?'+':'−')+fmt(Math.abs(v)):'—';
   document.getElementById('lg-table').innerHTML=[...rows].reverse().map(r=>{
     const isCur=r.year===curYear;
-    return`<tr${isCur?' style="font-weight:600"':''}><td>${r.year}${isCur?' (so far)':''}</td><td class="nr">${fmt(r.planned)}</td><td class="nr">${fmt(r.read)}</td><td class="nr">${fmt(r.owned)}</td><td class="nr">${r.yoyPlanned?'+'+fmt(r.yoyPlanned):'—'}</td><td class="nr">${r.yoyRead?'+'+fmt(r.yoyRead):'—'}</td><td class="nr">${r.yoyBought?'+'+fmt(r.yoyBought):'—'}</td></tr>`;
+    return`<tr${isCur?' style="font-weight:600"':''}><td>${r.year}${isCur?' (so far)':''}</td><td class="nr">${fmt(r.planned)}</td><td class="nr">${fmt(r.read)}</td><td class="nr">${fmt(r.owned)}</td><td class="nr"${r.since?` title="since the first count, ${esc(homeDate(r.since))}"`:''}>${inc(r.yoyPlanned)}</td><td class="nr">${inc(r.yoyRead)}</td><td class="nr">${inc(r.yoyBought)}</td></tr>`;
   }).join('');
 }
 
@@ -5330,7 +5386,7 @@ function renderTabInner(id){
   else if(id==='bookmail')LOG.renderOrders();   // Buying › Orders: both ledgers, by the header's reader
   else if(id==='toacquire')renderToAcquire(G.workRows||G.bookRows,H?G.interested:{up:[],sd:[]});
   else if(id==='someday')renderSomeday(H?G.interested:{up:[],sd:[]});
-  else if(id==='libgrowth')renderLibGrowth(H?G.growthMetrics:[],G.books);
+  else if(id==='libgrowth')renderLibGrowth(H?G.growthMetrics:((G.growthReaders||{}).goblin||[]),G.books);
   else if(id==='buythisyear')renderBuyThisYear(H?G.growthYear:[]);
   else if(id==='flyer')renderBookClub();
   else if(id==='bnauthors')renderBnAuthors();
@@ -9623,6 +9679,7 @@ async function init(){
     G.orderLines=(BUNDLE.tabs['bookdb|Order Lines']||[]).slice(1).map(r=>({id:+r[0],orderId:+r[1],date:(r[2]||'').trim(),orderNo:(r[3]||'').trim(),store:(r[4]||'').trim(),position:+r[5]||0,title:(r[6]||'').trim(),series:(r[7]||'').trim(),seq:(r[8]||'').trim(),bookId:+r[9]||0,qty:+r[10]||1,price:(r[11]||'').trim(),eta:(r[12]||'').trim(),status:(r[13]||'ordered').trim(),shippedOn:(r[14]||'').trim(),tracking:(r[15]||'').trim(),arrivedOn:(r[16]||'').trim(),notes:(r[17]||'').trim(),author:(r[18]||'').trim(),edition:(r[19]||'').trim(),editionFormat:(r[20]||'').trim(),isbn:(r[21]||'').trim()})).filter(l=>l.id);
     {const byOrder={};G.orderLines.forEach(l=>(byOrder[l.orderId]=byOrder[l.orderId]||[]).push(l));(G.orders||[]).forEach(o=>{o.lines=byOrder[o.id]||[];});}
     G.growthMetrics=parseGrowthMetrics(growthMetricsV);
+    G.growthReaders=parseGrowthReaders(BUNDLE.tabs['bookdb|Growth Readers']);
     G.growthYear=parseGrowthYear(growthYearV);G.growthYearOf=BUY_FEED_YEAR;
     buildCollecting();
     G.bookClub=parseBookClub(bcV);
