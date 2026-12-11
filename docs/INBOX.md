@@ -188,6 +188,27 @@ left open on Proposed for John instead. `queue: true`
 (**＋ Track + Next up**) puts the new book at the end of its reader's
 Next up once it exists. A book added as read is never queued.
 
+A direct add is filled in like a suggestion (2026-12-11, John: "fix the
+home search adds"). Before apply_fixes creates it, the inbox runner runs
+`hydrate_proposals.py --direct`, which does three things:
+- **Takes over a matching suggestion.** If a suggestion of the same book is
+  open (same reader and title, author with the same surname), its blank
+  fields go onto the add. A bare year gives way to a full date in that
+  year. That suggestion is then dropped as already added.
+- **Fills the date and series.** A blank date comes from Open Library or
+  Google Books. A Wikidata series goes on only if it is already a series
+  in the register.
+- **Fills the genre, in this order.** The series' genre, if the register
+  has that series and its books agree on one. Then a specific Open Library
+  or Google Books subject. Then the author's usual genre (two thirds of
+  their books or more), but only when the book has no series or names one
+  already in the register. Last of all, Google Books' bare "Fiction".
+
+Before this, an add made from the Home search skipped the fill-in: the
+fill-in only read open suggestions, and the add was created in the same
+cycle. The Wednesday scan's suggestion of the same book stayed on
+Proposed.
+
 Optional `isbn` (10 or 13 digits, hyphens tolerated): set by the Log view's
 ISBN lookup/barcode scan — the edition actually in hand. On approval it is
 written to `book_meta` (source `inbox`, confidence high), which makes the
