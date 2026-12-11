@@ -345,7 +345,45 @@ acquisition from `acquired_on`).
 `decision: "edit"` (the ✎'s **Save without adding**) merges `set` into the
 payload and LEAVES THE PROPOSAL OPEN — same key rules, note-tagged
 `[EDITED …]`; a later plain approve applies the saved values. An `edit`
-with no `set` is a no-op.
+with no `set` is a no-op. Since 2026-12-11 the Proposed card also sends an
+`edit` when one value is tapped and saved in place (Series with its
+number, Out, Publisher, Genre or the author), carrying just that value:
+```json
+{"id": 8397, "kind": "add_book_from_inbox", "target": "- / Rising Thunder",
+ "decision": "edit", "set": {"genre": "Fantasy"}}
+```
+
+**The Proposed card (2026-12-11)**, John: "it's really hard to see the
+author, series, publish date, etc".
+
+What a suggestion card shows:
+- **The book.** The title, then "by" and the author on its own line.
+- **Labelled rows.** Series, Out, Publisher and Genre, each on its own row,
+  wrapping rather than cut off.
+- **Guesses, marked:**
+  - "number assumed": the scan's `assumed: next after` note, while the
+    number is still the scan's.
+  - "new series": the reader's register has no such series.
+  - "#N is …": the register already gives that number to another book.
+  - Where a filled-in genre came from: "from the series", "from the
+    author's other books" or "from Google Books", read from the note's
+    `[hydrated|precedent|filled …]` tags while the genre is still the
+    payload's.
+- **Blanks** ask to be set.
+- **One source line**, such as "Weekly scan · Dec 9" or "Book Notification
+  · Sep 15". "details" shows the full note, with its bracketed tags as a
+  short history.
+- **The cover**, top right, only when there is an ISBN. Titles line up
+  either way.
+
+On top of the list:
+- **Filters:** Coming soon (later than today, or TBA), Out now, Next in a
+  series (a series the reader's register has) and New to you.
+- **Sort:** release date (coming soonest first, then out newest first, then
+  undated), newest suggestion, or author. The sort is kept on the device.
+
+Edition notices and Track-series misses keep their own cards. A miss sorts
+first.
 Consumers predating this field silently apply the add unedited — update
 jerry before relying on ✎; a plain approve (no `set`) is byte-compatible
 with the old shape.

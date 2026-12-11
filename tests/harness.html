@@ -691,6 +691,69 @@ async function main(){
     }finally{G.proposals=keep;W.fetch=realFetch;if(LOGi)LOGi.forgetSetup();localStorage.removeItem('library-log-cfg');localStorage.removeItem('library-log-sent');L.renderProposed();}
     res(name,cardOk&&emptyOk&&chipsOk&&blockOk&&preOk&&pendOk&&gotOk,detail);
   });
+  await check('Proposed: a suggestion shows author, series, release date, publisher and genre; guesses marked; filters, sort and one-value edits',async()=>{
+    // John, 2026-12-11: "it's really hard to see the author, series, publish
+    // date, etc" — then "do all six" (labelled rows, marked guesses, edit one
+    // value, a one-line source, the cover out of the way, filters and sort).
+    const name='Proposed: a suggestion shows author, series, release date, publisher and genre; guesses marked; filters, sort and one-value edits';
+    const W=w(),D=doc(),tick=ms=>new Promise(r=>setTimeout(r,ms));
+    const L=W.eval('LOG'),G=W.eval('G'),keep=G.proposals,wasOwner=W.eval('OWNER');
+    const sentBodies=[],realFetch=W.fetch;let LOGi=null;
+    W.fetch=async(url,opts={})=>{const u=String(url);if(!u.includes('api.github.com'))return realFetch(url,opts);
+      if((opts.method||'GET')==='PUT'){try{sentBodies.push(JSON.parse(decodeURIComponent(escape(atob(JSON.parse(opts.body).content)))));}catch(e){sentBodies.push({err:String(e)});}return new W.Response('{"content":{}}',{status:201,headers:{'Content-Type':'application/json'}});}
+      return new W.Response(u.includes('/contents/inbox')?'[]':'{}',{status:200,headers:{'Content-Type':'application/json'}});};
+    // a numbered series of Com's whose books agree on a genre, from the register itself
+    const by={};(G.allIndBooks||[]).filter(b=>(b.owner||'butthead')==='butthead'&&b.series&&b.series!=='Standalones'&&/^\d+$/.test(String(b.seq||''))).forEach(b=>(by[b.series]=by[b.series]||[]).push(b));
+    const S=Object.keys(by).find(s=>by[s].length>=3&&new Set(by[s].map(b=>b.type)).size===1&&by[s][0].type);
+    if(!S)throw new Error('no numbered series with one genre to stage');
+    const books=by[S],top=Math.max(...books.map(b=>+b.seq)),genre=books[0].type,taken=books.find(b=>+b.seq===top);
+    const mk=(id,p,note)=>({id,kind:'add_book_from_inbox',target:`${p.series||'-'} / ${p.title}`,recommend:'review',note,
+      proposal:JSON.stringify(Object.assign({owner:'butthead',owned:false,read:false,media:'',seq:'',series:'',genre:'',publisher:'',pub_date:''},p))});
+    const A=mk(-91,{title:'Zz Qq Next One',author:'Zz Writer',series:S,seq:String(top+1),genre,publisher:'Zz Press',pub_date:'2031-03-02'},
+      `Upcoming scan 2026-12-09: Google Books lists it; looks like ${S} #${top+1} (assumed: next after the register's #${top} — check). [hydrated 2026-12-09: genre ${genre} like the rest of ${S}]`);
+    const B=mk(-92,{title:'Zz Qq Clash',author:'Zz Writer',series:S,seq:String(top),pub_date:'2020-05-01'},'Catch-up scan 2026-12-06 (test): looks like a volume.');
+    const C=mk(-93,{title:'Zz Qq Fresh Start',author:'Zz Other',series:'Zz Brand New Saga',seq:'1',pub_date:'TBA',notes:'Book Notification digest 2026-09-15'},
+      "Book Notification weekly · author you've read (upcoming): new from Zz Other.");
+    const Dd=mk(-94,{title:'Zz Qq Loose Leaf',author:'Aa Undated'},'Upcoming scan 2026-12-09: Google Books lists it; series not named by the listing.');
+    const card=id=>D.querySelector(`#log-proposed-list [data-prop="${id}"]`);
+    const dd=(id,f)=>((card(id)||{querySelector:()=>null}).querySelector(`dd[data-f="${f}"]`)||{}).textContent||'';
+    const order=ids=>{const all=[...D.querySelectorAll('#log-proposed-list [data-prop]')].map(c=>+c.dataset.prop);return ids.map(i=>all.indexOf(i));};
+    const inc=a=>a.every((v,i)=>v>=0&&(i===0||v>a[i-1]));
+    let rows=false,flags=false,clean=false,filt=false,sorts=false,edits=false,detail='',byDate=[],byNew=[],byAuthor=[];
+    try{
+      LOGi=L;await L.saveSetup({closest:()=>({querySelector:sel=>({value:sel.includes('repo')?'harness/stub':'harness-stand-in'})})});await tick(300);
+      W.setOwner('butthead');await tick(300);
+      G.proposals=(keep||[]).concat([A,B,C,Dd]);
+      L.propSetSort('date');L.propSetFilter('all');
+      const a=card(-91),srcA=((a||{}).querySelector?.('.pc-src')||{}).textContent||'';
+      rows=!!a&&/by Zz Writer/.test(a.textContent)&&dd(-91,'series').includes(`${S} #${top+1}`)&&dd(-91,'pub_date').includes('Mar 2, 2031')
+        &&/in \d+ months/.test(dd(-91,'pub_date'))&&dd(-91,'publisher').includes('Zz Press')&&dd(-91,'genre').includes(genre)&&/Weekly scan · Dec 9/.test(srcA);
+      flags=/number assumed/.test(dd(-91,'series'))&&/from the series/.test(dd(-91,'genre'))
+        &&dd(-92,'series').includes(`#${top} is ${taken.title}`)
+        &&/new series/.test(dd(-93,'series'))&&/set the genre/.test(dd(-93,'genre'))&&/TBA/.test(dd(-93,'pub_date'))&&/announced, no date/.test(dd(-93,'pub_date'))
+        &&/Book Notification · Sep 15/.test(card(-93).querySelector('.pc-src').textContent)
+        &&/none/.test(dd(-94,'series'))&&/set the date/.test(dd(-94,'pub_date'));
+      clean=!/add_book_from_inbox/.test(D.getElementById('log-proposed-list').textContent)&&!!card(-91).querySelector('.pc-note[hidden]');
+      const shows=f=>{L.propSetFilter(f);return[-91,-92,-93,-94].filter(i=>!!card(i));};
+      const fs={series:shows('series'),fresh:shows('fresh'),soon:shows('soon'),out:shows('out')};L.propSetFilter('all');
+      filt=fs.series.join()==='-91,-92'&&fs.fresh.join()==='-93,-94'&&fs.soon.join()==='-91,-93'&&fs.out.join()==='-92';
+      byDate=order([-91,-93,-92,-94]);L.propSetSort('new');byNew=order([-91,-92,-93,-94]);
+      L.propSetSort('author');byAuthor=order([-93,-94]);L.propSetSort('date');   // by surname: Zz Other before Aa Undated
+      sorts=inc(byDate)&&inc(byNew)&&inc(byAuthor);
+      // one value: the genre, then the series' number alone
+      const other=(L.vocabFor('genre')||[]).find(g=>g!==genre);
+      L.propField(-91,'genre');const gi=D.getElementById('pc-in-genre--91');if(gi)gi.value=other;
+      await L.doPropField(-91,'genre');await tick(300);
+      L.propField(-92,'series');const si=D.getElementById('pc-in-seq--92');if(si)si.value='99';
+      await L.doPropField(-92,'series');await tick(300);
+      const e1=sentBodies.find(e=>e.type==='proposal_decide'&&e.payload.id===-91),e2=sentBodies.find(e=>e.type==='proposal_decide'&&e.payload.id===-92);
+      edits=!!gi&&!!e1&&e1.payload.decision==='edit'&&JSON.stringify(e1.payload.set)===JSON.stringify({genre:other})
+        &&!!si&&!!e2&&e2.payload.decision==='edit'&&JSON.stringify(e2.payload.set)===JSON.stringify({seq:'99'})
+        &&dd(-91,'genre').includes(other)&&!/from the series/.test(dd(-91,'genre'));
+      detail=`series ${S} (#${top} = ${taken.title}); rows ${rows}; guesses marked ${flags}; no kind label, note folded ${clean}; filters ${filt} ${JSON.stringify(fs)}; sort ${sorts} (date ${byDate}, newest ${byNew}, author ${byAuthor}); one-value edits ${edits}${e1?'':' (no genre event)'}${e2?'':' (no seq event)'}`;
+    }finally{G.proposals=keep;W.fetch=realFetch;if(LOGi)LOGi.forgetSetup();localStorage.removeItem('library-log-cfg');localStorage.removeItem('library-log-sent');localStorage.removeItem('library-prop-sort');L.propSetSort('date');L.propSetFilter('all');W.setOwner(wasOwner);L.renderProposed();}
+    res(name,rows&&flags&&clean&&filt&&sorts&&edits,detail);
+  });
   await check('Home: the whole house — reading now, this week’s arrivals, Book Notification news',async()=>{
     // John, 2026-10-24: a home page for the app — "a slider/shelf for what I'm
     // reading, orders that should be arriving soon/this week, new announcements",

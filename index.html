@@ -416,6 +416,39 @@ input[type=range]{flex:1;accent-color:var(--gold2);}
 .log-pend-desc{font-size:13px;color:var(--text);}
 .log-pend-meta{font-family:var(--font-m);font-size:10px;color:var(--text3);margin-top:2px;}
 .log-badge-pend{display:inline-block;font-family:var(--font-m);font-size:9px;padding:2px 6px;border-radius:3px;background:var(--gold-bg);color:var(--gold);border:1px solid var(--gold2);margin-left:6px;}
+/* Proposed cards (2026-12-11): labelled rows, marked guesses, one-value edits */
+.cb.pc{padding:14px 16px;margin-bottom:10px;}
+.pc-top{display:flex;gap:12px;align-items:flex-start;}
+.pc-head{flex:1;min-width:0;}
+.pc-title{font-size:14px;font-weight:500;color:var(--text);line-height:1.35;overflow-wrap:anywhere;}
+.pc-by{font-size:12px;color:var(--text2);margin-top:2px;}
+.pc-cov{flex-shrink:0;}
+.pc-cov .log-thumb{align-self:flex-start;}
+.pc-f{display:grid;grid-template-columns:78px minmax(0,1fr);gap:5px 10px;margin:10px 0 0;font-size:12px;align-items:baseline;}
+.pc-f dt{font-family:var(--font-m);font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);}
+.pc-f dd{margin:0;color:var(--text);min-width:0;overflow-wrap:anywhere;line-height:1.5;}
+.pc-val{background:none;border:0;border-bottom:1px dashed var(--border2);padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;}
+.pc-val:hover{border-bottom-color:var(--teal2);color:var(--teal);}
+.pc-val.blank,.pc-blank{color:var(--text3);font-style:italic;}
+.pc-flag{display:inline-block;font-family:var(--font-m);font-size:9px;font-style:normal;padding:1px 6px;border-radius:3px;margin-left:6px;vertical-align:1px;background:var(--bg3);color:var(--text2);border:1px solid var(--border);white-space:nowrap;}
+.pc-flag.warn{background:var(--gold-bg);color:var(--gold);border-color:var(--gold2);}
+.pc-sug{cursor:pointer;border-style:dashed;}
+.pc-sug:hover{border-color:var(--teal2);color:var(--teal);}
+.pc-why{color:var(--text3);font-size:11px;}
+.pc-src{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:10px;font-family:var(--font-m);font-size:10px;color:var(--text3);}
+.pc-more{background:none;border:0;padding:2px 0;font:inherit;color:var(--teal);cursor:pointer;white-space:nowrap;}
+.pc-note{margin-top:6px;font-size:11px;color:var(--text2);line-height:1.5;}
+.pc-hist{margin-top:6px;font-family:var(--font-m);font-size:10px;color:var(--text3);}
+.pc-acts{margin-top:10px;justify-content:flex-end;}
+.pc-ed{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+.pc-ed input{min-width:0;flex:1 1 150px;}
+.pc-ed .log-act{padding:6px 10px;}
+.pc-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 12px;}
+.pc-chip{font-family:var(--font-m);font-size:11px;padding:5px 10px;border-radius:14px;border:1px solid var(--border2);background:var(--bg2);color:var(--text2);cursor:pointer;}
+.pc-chip.on{background:var(--teal);border-color:var(--teal);color:#fff;}
+.pc-chip b{font-weight:500;margin-left:2px;}
+.pc-sort{margin-left:auto;font-family:var(--font-m);font-size:11px;padding:5px 8px;border-radius:14px;border:1px solid var(--border2);background:var(--bg2);color:var(--text2);}
+@media(max-width:780px){.pc-acts .log-act{flex:1;}.pc-sort{margin-left:0;}.pc-f{grid-template-columns:70px minmax(0,1fr);}}
 .log-badge-data{display:inline-block;font-family:var(--font-m);font-size:9px;padding:2px 6px;border-radius:3px;background:var(--coral-bg);color:var(--coral);border:1px solid var(--coral);margin-left:6px;}
 #log-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:var(--text);color:var(--bg);font-family:var(--font-m);font-size:12px;padding:11px 18px;border-radius:10px;box-shadow:var(--shadow2);transition:transform 0.25s;z-index:99;max-width:90vw;}
 #log-toast.show{transform:translateX(-50%) translateY(0);}
@@ -8880,6 +8913,213 @@ const LOG=(()=>{
     }catch(e){}
     return p.proposal.length>140?p.proposal.slice(0,140)+'…':p.proposal;
   }
+  // ── Proposed cards (John, 2026-12-11: "it's really hard to see the author,
+  // series, publish date, etc"; then "do all six") ──
+  // 1. An add suggestion is a card: the title, the author on its own line,
+  //    then labelled rows — Series, Out, Publisher, Genre — that wrap instead
+  //    of the one meta line a phone cut off after the author's first name.
+  // 2. Guesses are marked: a number the scan assumed, a series the register
+  //    doesn't have, a number the register already gives another book, and
+  //    where a filled-in genre came from. A blank asks to be set.
+  // 3. Tapping a value (or the author) edits just that value: a
+  //    proposal_decide 'edit', the ✎ form's Save without adding.
+  // 4. The note shrinks to one source line; "details" shows it whole, the
+  //    bracketed fill-in tags as a short history. The kind label is gone.
+  // 5. The cover sits top right when there is one, so titles line up down
+  //    the list with or without it (2026-09-23) and nothing is reserved.
+  // 6. Filters and a sort on top: Coming soon / Out now / Next in a series /
+  //    New to you; release date (soonest first), newest suggestion, author.
+  let propFilter='all';
+  let propSort=(()=>{try{return localStorage.getItem('library-prop-sort')||'date';}catch(e){return'date';}})();
+  const propOpen={};      // proposal id -> details shown
+  let propFieldOpen=null; // {id,f}: the one value being edited in place
+  const PROP_FILTERS=[['all','All'],['soon','Coming soon'],['out','Out now'],['series','Next in a series'],['fresh','New to you']];
+  function propJ(p){try{const j=JSON.parse(p.proposal);return j&&typeof j==='object'?j:{};}catch(e){return{};}}
+  // A release date's state — soon (later than today, or TBA), out, or none —
+  // and a key that sorts partial dates ('2027', '2027-03') sensibly.
+  function propWhen(d){
+    d=String(d||'').trim();
+    if(!d)return{state:'none',key:''};
+    if(/^tba$/i.test(d))return{state:'soon',key:'9999-12-31',tba:true};
+    const key=/^\d{4}$/.test(d)?d+'-07-01':/^\d{4}-\d{2}$/.test(d)?d+'-15':d.slice(0,10);
+    return{state:key>today()?'soon':'out',key};
+  }
+  function propDateText(d){
+    d=String(d||'').trim();
+    if(!d)return'';
+    if(/^tba$/i.test(d))return'TBA';
+    if(/^\d{4}$/.test(d))return d;
+    if(/^\d{4}-\d{2}$/.test(d))return MONTHS[+d.slice(5,7)-1].slice(0,3)+' '+d.slice(0,4);
+    return ordDate(d.slice(0,10),true);
+  }
+  function propRel(d){
+    const w=propWhen(d);
+    if(w.state==='out')return'out';
+    if(w.state!=='soon')return'';
+    if(w.tba)return'announced, no date';
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(String(d).trim()))return'coming';
+    const days=Math.round((new Date(String(d).trim()+'T12:00:00')-new Date(today()+'T12:00:00'))/864e5);
+    return days<=1?'tomorrow':days<14?`in ${days} days`:days<70?`in ${Math.round(days/7)} weeks`:`in ${Math.round(days/30.4)} months`;
+  }
+  // Where the suggestion came from, in a few words, from the note it carries.
+  function propSource(p,j){
+    const n=p.note||'';
+    const lbl=/^Upcoming scan/.test(n)?'Weekly scan':/^Catch-up scan/.test(n)?'Catch-up scan'
+      :/^Book Notification/.test(n)?'Book Notification':/^Series completion/.test(n)?'Series completion'
+      :/^D&D worlds watch/.test(n)?'D&D worlds watch':/^Tracked from the Home search/.test(n)?'Home search'
+      :/^Added by hand/.test(n)?'Added in the Log':/Goodreads/i.test(n)?'Goodreads':/Libib/i.test(n)?'Libib import'
+      :/track series/i.test(n)?'Track series'
+      :(n.replace(/\s*\[[^\]]*\]/g,'').trim().split(/[.:;(]/)[0].slice(0,40)||'Suggested');
+    const day=((j.notes||'').match(/Book Notification digest (\d{4}-\d{2}-\d{2})/)||[])[1]
+      ||(n.match(/^[^\[]{0,60}?(\d{4}-\d{2}-\d{2})/)||[])[1]||'';
+    return lbl+(day?' · '+homeDate(day):'');
+  }
+  function propNoteHTML(note){
+    const tags=(note||'').match(/\[[^\]]*\]/g)||[];
+    const body=(note||'').replace(/\s*\[[^\]]*\]/g,'').trim();
+    const said=t=>t.slice(1,-1)
+      .replace(/^(?:hydrated|filled) (\d{4}-\d{2}-\d{2}):\s*/,(m,d)=>'Filled in '+homeDate(d)+': ')
+      .replace(/^precedent (\d{4}-\d{2}-\d{2}):\s*/,(m,d)=>'From your library '+homeDate(d)+': ')
+      .replace(/^EDITED via dashboard (\d{4}-\d{2}-\d{2})/,(m,d)=>'Edited '+homeDate(d))
+      .replace(/^DROP (\d{4}-\d{2}-\d{2}):\s*/,(m,d)=>'Dropped '+homeDate(d)+': ')
+      .replace(/^ADD automatic: /,'Added at once: ');
+    return(body?`<div>${esc(body)}</div>`:'')+(tags.length?`<div class="pc-hist">${tags.map(t=>`<div>${esc(said(t))}</div>`).join('')}</div>`:'');
+  }
+  // The register's books of a series, for this reader.
+  function propRegSeries(owner,name){
+    const k=String(name||'').trim().toLowerCase();if(!k)return[];
+    return(G.allIndBooks||[]).filter(b=>(b.owner||'butthead')===owner&&String(b.series||'').toLowerCase()===k);
+  }
+  // Where a filled-in genre came from — only while it is still the payload's
+  // own (an edit on this device is the reviewer's, not a guess).
+  function propGenreWhy(p,j,cur){
+    if(!cur.genre||cur.genre!==(j.genre||''))return'';
+    let why='';
+    for(const t of((p.note||'').match(/\[(?:hydrated|precedent|filled)[^\]]*\]/g)||[])){
+      const i=t.indexOf('genre '+cur.genre+' ');
+      if(i>=0)why=t.slice(i+('genre '+cur.genre+' ').length).replace(/\]$/,'');
+    }
+    if(/^like the rest of /.test(why)){
+      const s=why.replace(/^like the rest of /,'').replace(/\s*\(was [^)]*\)$/,'').replace(/,.*$/,'').trim();
+      return cur.series&&s.toLowerCase()===cur.series.toLowerCase()?'from the series':'';
+    }
+    if(/^like .+'s other books/.test(why))return"from the author's other books";
+    return/^via GB/.test(why)?'from Google Books':/^via OL/.test(why)?'from Open Library':'';
+  }
+  // Which filters a card answers to.
+  function propCats(kind,owner,cur){
+    if(kind==='track_series_miss')return{};
+    const w=propWhen(cur.pub_date);
+    const known=kind==='add_book_from_inbox'&&!!cur.series&&propRegSeries(owner,cur.series).length>0;
+    return{soon:w.state==='soon',out:w.state==='out',series:known,fresh:kind==='add_book_from_inbox'&&!known};
+  }
+  function propCmp(a,b){
+    if(a.miss!==b.miss)return a.miss?-1:1;   // a search that found nothing asks first
+    if(propSort==='new')return b.p.id-a.p.id;
+    if(propSort==='author'){
+      const ln=x=>String(x.cur.author||'').trim().split(/\s+/).pop().toLowerCase();
+      return ln(a).localeCompare(ln(b))||String(a.cur.title).localeCompare(String(b.cur.title));
+    }
+    const rank={soon:0,out:1,none:2};
+    if(rank[a.w.state]!==rank[b.w.state])return rank[a.w.state]-rank[b.w.state];
+    if(a.w.state==='soon')return a.w.key.localeCompare(b.w.key)||a.p.id-b.p.id;
+    if(a.w.state==='out')return b.w.key.localeCompare(a.w.key)||b.p.id-a.p.id;
+    return b.p.id-a.p.id;
+  }
+  function propSetFilter(f){propFilter=f;renderProposed();}
+  function propSetSort(s){propSort=s;try{localStorage.setItem('library-prop-sort',s);}catch(e){}renderProposed();}
+  function propMore(id){
+    propOpen[id]=!propOpen[id];
+    const el=document.getElementById('pc-note-'+id);if(el)el.hidden=!propOpen[id];
+    const b=document.getElementById('pc-more-'+id);if(b)b.textContent=propOpen[id]?'hide details':'details';
+  }
+  function propField(id,f){
+    propFieldOpen=propFieldOpen&&propFieldOpen.id===id&&propFieldOpen.f===f?null:{id,f};
+    renderProposed();
+    const e=document.getElementById(`pc-in-${f}-${id}`);if(e)e.focus();
+  }
+  // The in-place editor for one value; series carries its number along.
+  function propEditorHTML(id,f,cur){
+    const act=`<button class="log-act primary" onclick="LOG.doPropField(${id},'${f}')">Save</button><button class="log-act" onclick="LOG.propField(${id},'${f}')">Cancel</button>`;
+    const inp=f==='series'?`<input id="pc-in-series-${id}" list="log-dl-series" value="${esc(cur.series||'')}" placeholder="blank = no series"><input id="pc-in-seq-${id}" value="${esc(cur.seq||'')}" placeholder="#" inputmode="decimal" style="flex:0 0 4.5em">`
+      :f==='genre'||f==='publisher'?vocabInput(`pc-in-${f}-${id}`,f,cur[f]||'')
+      :f==='author'?`<input id="pc-in-author-${id}" list="log-dl-people" value="${esc(cur.author||'')}">`
+      :`<input id="pc-in-pub_date-${id}" value="${esc(cur.pub_date||'')}" placeholder="2027-03-02, 2027-03, 2027 or TBA">`;
+    return`<div class="pc-ed" onkeydown="if(event.key==='Enter')LOG.doPropField(${id},'${f}');if(event.key==='Escape')LOG.propField(${id},'${f}')">${inp}${act}</div>${f==='series'||f==='author'?entityDatalists():''}`;
+  }
+  async function doPropField(id,f){
+    const p=(G.proposals||[]).find(x=>x.id===id);const cur=p&&propEditCur(p);if(!cur)return;
+    const set={};
+    for(const k of(f==='series'?['series','seq']:[f])){
+      const e=document.getElementById(`pc-in-${k}-${id}`);if(!e)continue;
+      const v=e.value.trim();
+      if(v!==String(cur[k]||'').trim())set[k]=v;
+    }
+    if(!Object.keys(set).length){propFieldOpen=null;renderProposed();return;}
+    if(set.pub_date){
+      if(/^tba$/i.test(set.pub_date))set.pub_date='TBA';
+      else if(!/^\d{4}(-\d{2}(-\d{2})?)?$/.test(set.pub_date))return toast('Release date: 2027-03-02, 2027-03, 2027 or TBA',true);
+    }
+    const bad=vetVocab(set);if(bad)return toast(bad,true);
+    const ok=await submit('proposal_decide',{id:p.id,target:p.target,kind:p.kind,decision:'edit',set},null,'butthead');
+    if(ok){propFieldOpen=null;toast('Saved onto “'+(cur.title||p.target)+'” — still open for Add or Drop');renderProposed();}
+  }
+  const propNk=t=>String(t||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  function propAddCard(p,d,tint,po){
+    const j=propJ(p),cur=propEditCur(p)||{},own=po||'butthead';
+    const decided=d==='approve'||d==='reject';
+    const isbn=isbnNorm(j.isbn);
+    const badge=d?` <span class="log-badge-pend">${d==='approve'?'Add':d==='reject'?'Drop':'Edit'} pending</span>`:'';
+    const ed=f=>!decided&&propFieldOpen&&propFieldOpen.id===p.id&&propFieldOpen.f===f;
+    const val=(f,html,blank)=>decided?`<span class="${blank?'pc-blank':''}">${html}</span>`
+      :`<button class="pc-val${blank?' blank':''}" onclick="LOG.propField(${p.id},'${f}')" title="change it">${html}</button>`;
+    // Series: the number, and what is unsure about it
+    let ser;
+    if(ed('series'))ser=propEditorHTML(p.id,'series',cur);
+    else if(cur.series){
+      const reg=propRegSeries(own,cur.series);
+      const taken=cur.seq?reg.find(b=>String(b.seq||'')===String(cur.seq)&&propNk(b.title)!==propNk(cur.title)):null;
+      const flags=[!reg.length?'<span class="pc-flag warn">new series</span>':'',
+        taken?`<span class="pc-flag warn" title="the register already has #${esc(cur.seq)}">#${esc(cur.seq)} is ${esc(taken.title)}</span>`
+          :cur.seq&&String(cur.seq)===String(j.seq||'')&&/assumed: next after/.test(p.note||'')?'<span class="pc-flag warn">number assumed</span>':''].join('');
+      ser=val('series',esc(cur.series)+(cur.seq?' #'+esc(cur.seq):''))+flags;
+    }else{
+      const sg=!decided?(propSug[p.id]=seriesSuggest(cur)):null;
+      ser=val('series','none',true)+(sg&&(sg.series.length||sg.seq)?` <span class="pc-sugs">${sg.series.map((s,i)=>`<button class="pc-flag pc-sug" onclick="LOG.propFill(${p.id},'series',${i})" title="${esc(s.why)}">${esc(s.name)}?</button>`).join('')}${sg.seq&&!sg.series.length?`<button class="pc-flag pc-sug" onclick="LOG.propFill(${p.id},'seq')">#${esc(sg.seq)}?</button>`:''}</span>`:'');
+    }
+    const when=cur.pub_date?propDateText(cur.pub_date):'',rel=propRel(cur.pub_date);
+    const out=ed('pub_date')?propEditorHTML(p.id,'pub_date',cur)
+      :val('pub_date',when?esc(when):'set the date',!when)+(rel&&rel!=='out'?` <span class="pc-flag">${esc(rel)}</span>`:rel==='out'?' <span class="pc-flag">out</span>':'');
+    const pubr=ed('publisher')?propEditorHTML(p.id,'publisher',cur):val('publisher',cur.publisher?esc(cur.publisher):'—',!cur.publisher);
+    const why=propGenreWhy(p,j,cur);
+    const gen=ed('genre')?propEditorHTML(p.id,'genre',cur)
+      :val('genre',cur.genre?esc(cur.genre):'set the genre',!cur.genre)+(why?` <span class="pc-why">· ${esc(why)}</span>`:'');
+    const by=ed('author')?propEditorHTML(p.id,'author',cur)
+      :cur.author?`by ${val('author',esc(cur.author))}`:val('author','no author — set it',true);
+    return`<div class="cb pc${tint}" data-owner="${esc(po)}" data-prop="${p.id}">
+      <div class="pc-top">
+        <div class="pc-head">
+          <div class="pc-title">${esc(cur.title||j.title||p.target)}${badge}</div>
+          <div class="pc-by">${by}</div>
+        </div>
+        ${isbn?`<div class="pc-cov">${thumbHTML('','',isbn,44)}</div>`:''}
+      </div>
+      <dl class="pc-f">
+        <dt>Series</dt><dd data-f="series">${ser}</dd>
+        <dt>Out</dt><dd data-f="pub_date">${out}</dd>
+        <dt>Publisher</dt><dd data-f="publisher">${pubr}</dd>
+        <dt>Genre</dt><dd data-f="genre">${gen}</dd>
+      </dl>
+      <div class="pc-src"><span>${esc(propSource(p,j))}${OWNER==='all'&&po?' · for '+esc(OWNER_LABEL[po]||po):''}${j.owned===true?' · you have it':''}</span>${p.note?`<button class="pc-more" id="pc-more-${p.id}" onclick="LOG.propMore(${p.id})">${propOpen[p.id]?'hide details':'details'}</button>`:''}</div>
+      ${p.note?`<div class="pc-note" id="pc-note-${p.id}"${propOpen[p.id]?'':' hidden'}>${propNoteHTML(p.note)}</div>`:''}
+      <div class="log-acts pc-acts">${decided?'':`
+        <button class="log-act primary" onclick="LOG.doPropDecide(${p.id},'approve')">Add</button>
+        <button class="log-act" onclick="LOG.propEdit(${p.id})" title="every field at once, then add or save">✎</button>
+        <button class="log-act" onclick="LOG.doPropDecide(${p.id},'reject')">Drop</button>`}
+      </div>
+      <div class="log-exp" id="log-pexp-${p.id}"></div>
+    </div>`;
+  }
   function renderProposed(){
     document.getElementById('log-setup-proposed').innerHTML=hintCard();
     const ss=document.getElementById('log-scan-status');
@@ -8896,32 +9136,38 @@ const LOG=(()=>{
     // Shereen lavender — as the combined TBR is (John, 2026-09-27).
     const owners=new Set(open.map(propOwner).filter(Boolean));
     const legend=OWNER==='all'&&owners.size?`<div class="tbr-legend" id="prop-legend"><span><i style="background:var(--teal-bg);border-color:#9dcdc4"></i>${esc(OWNER_LABEL.butthead||'Com')}</span><span><i style="background:var(--purple-bg);border-color:#b8afd6"></i>${esc(OWNER_LABEL.goblin||'Shereen')}</span><span class="ms">each card is shaded for the reader it is proposed for</span></div>`:'';
-    el.innerHTML=legend+open.map(p=>{
+    const rows=open.map(p=>{
+      const po=propOwner(p),j=propJ(p);
+      const cur=p.kind==='add_book_from_inbox'?(propEditCur(p)||{}):{pub_date:j.pub_date||'',title:j.title||j.series||p.target,author:j.author||''};
+      return{p,po,j,cur,miss:p.kind==='track_series_miss',w:propWhen(cur.pub_date),cats:propCats(p.kind,po||'butthead',cur)};
+    });
+    const count=f=>f==='all'?rows.length:rows.filter(x=>x.cats[f]).length;
+    if(propFilter!=='all'&&!count(propFilter))propFilter='all';
+    const shown=rows.filter(x=>propFilter==='all'||x.cats[propFilter]).sort(propCmp);
+    const bar=rows.length?`<div class="pc-bar" id="prop-bar">${PROP_FILTERS.map(([k,l])=>{const n=count(k);return n||k==='all'?`<button class="pc-chip${propFilter===k?' on':''}" data-f="${k}" onclick="LOG.propSetFilter('${k}')">${l} <b>${n}</b></button>`:'';}).join('')}
+      <select class="pc-sort" id="prop-sort" onchange="LOG.propSetSort(this.value)" title="order of the cards">${[['date','Release date'],['new','Newest suggestion'],['author','Author']].map(([k,l])=>`<option value="${k}"${propSort===k?' selected':''}>${l}</option>`).join('')}</select></div>`:'';
+    el.innerHTML=bar+legend+shown.map(({p,po})=>{
       const d=dec.get(p.id);
-      const decided=d==='approve'||d==='reject'; // a pending EDIT keeps the row actionable
-      let pisbn='';try{pisbn=isbnNorm((JSON.parse(p.proposal)||{}).isbn);}catch(e){}
-      const cur=propEditCur(p);
-      const sg=(!decided&&cur&&!cur.series)?(propSug[p.id]=seriesSuggest(cur)):null;
-      const po=propOwner(p),tint=po==='goblin'?' own-gob':po==='butthead'?' own-com':'';
+      const tint=po==='goblin'?' own-gob':po==='butthead'?' own-com':'';
       if(p.kind==='track_series_miss')return missCard(p,d,tint,po);
       if(p.kind==='edition_coming')return edCard(p,d,tint,po);
+      if(p.kind==='add_book_from_inbox'&&propEditCur(p))return propAddCard(p,d,tint,po);
+      const decided=d==='approve'||d==='reject';
+      // any other kind keeps the plain card, its kind named
       return`<div class="cb${tint}" style="margin-bottom:10px" data-owner="${esc(po)}">
         <div class="log-item-hd" style="align-items:flex-start">
-          ${thumbHTML('','',pisbn,40)}
           <div class="log-item-info">
-            <div class="log-item-title">${esc((cur||{}).title||p.target)}${d?` <span class="log-badge-pend">${d==='approve'?'Add':d==='reject'?'Drop':'Edit'} pending</span>`:''}</div>
-            <div class="log-item-meta">${po?'for '+esc(OWNER_LABEL[po]||po)+' · ':''}${esc(p.kind)}${p.recommend&&p.recommend!=='review'?' · recommends '+esc(p.recommend):''}${propSummary(p)?' · '+esc(propSummary(p)):''}${cur&&!cur.series?' · <span style="color:var(--coral)">no series</span>':''}</div>
+            <div class="log-item-title">${esc(p.target)}${d?` <span class="log-badge-pend">${d==='approve'?'Add':d==='reject'?'Drop':'Edit'} pending</span>`:''}</div>
+            <div class="log-item-meta" style="white-space:normal">${po?'for '+esc(OWNER_LABEL[po]||po)+' · ':''}${esc(p.kind)}${p.recommend&&p.recommend!=='review'?' · recommends '+esc(p.recommend):''}${propSummary(p)?' · '+esc(propSummary(p)):''}</div>
             ${p.note?`<div class="ms" style="margin-top:4px">${esc(p.note)}</div>`:''}
-            ${sg?`<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="ms">series?</span>${sg.series.map((s,i)=>`<button class="log-act" style="padding:4px 9px;font-size:10px" onclick="LOG.propFill(${p.id},'series',${i})">${esc(s.name)}</button>`).join('')}${sg.seq?`<button class="log-act" style="padding:4px 9px;font-size:10px" onclick="LOG.propFill(${p.id},'seq')">#${esc(sg.seq)}</button>`:''}<button class="log-act" style="padding:4px 9px;font-size:10px;border-style:dashed" onclick="LOG.propFill(${p.id},'other')" title="none of these — type the series (new names are created)">other…</button></div>`:''}
           </div>
           <div class="log-acts">${decided?'':`
             <button class="log-act primary" onclick="LOG.doPropDecide(${p.id},'approve')">Add</button>
-            ${propEditCur(p)?`<button class="log-act" onclick="LOG.propEdit(${p.id})" title="adjust values, then add or save">✎</button>`:''}
             <button class="log-act" onclick="LOG.doPropDecide(${p.id},'reject')">Drop</button>`}
           </div>
         </div>
         <div class="log-exp" id="log-pexp-${p.id}"></div>
-      </div>`;}).join('')||'<div class="ms">Nothing proposed — the register has no open suggestions.</div>';
+      </div>`;}).join('')||(rows.length?'<div class="ms">Nothing here under this filter.</div>':'<div class="ms">Nothing proposed — the register has no open suggestions.</div>');
     const tab=document.getElementById('log-proposed-tab');
     if(tab)tab.textContent='Proposed'+(open.length?` (${open.length})`:'');
     refreshBadge();
@@ -9198,7 +9444,17 @@ const LOG=(()=>{
   function propFill(id,kind,i){
     const p=(G.proposals||[]).find(x=>x.id===id);const cur=p&&propEditCur(p);if(!cur)return;
     const sg=propSug[id]||seriesSuggest(cur);
-    if(propExpanded!==id)propEdit(id);
+    if(propExpanded!==id){
+      // a suggestion chip on the card fills the Series row's own editor
+      // (2026-12-11); Save sends just the series and its number
+      propFieldOpen={id,f:'series'};renderProposed();
+      const e=document.getElementById(`pc-in-series-${id}`),q=document.getElementById(`pc-in-seq-${id}`);
+      if(kind==='series'&&e&&sg.series[i])e.value=sg.series[i].name;
+      if(kind==='other'&&e){e.value='';e.placeholder='type the series — new names are created';}
+      if(q&&!q.value&&sg.seq&&kind!=='other')q.value=sg.seq;
+      if(e)e.focus();
+      return;
+    }
     if(kind==='series'){
       const e=document.getElementById(`log-pke-series-${id}`);if(e&&sg.series[i])e.value=sg.series[i].name;
       const q=document.getElementById(`log-pke-seq-${id}`);if(q&&!q.value&&sg.seq)q.value=sg.seq;
@@ -9456,7 +9712,7 @@ const LOG=(()=>{
     refreshBadge();
   }
 
-  return{renderBook,renderOrders,renderPending,renderProposed,doPropDecide,propEdit,propFill,doPropDecideSet,doLineEdition,doLineName,splitEdition,edOpen,edAddHold,doEdPreorder,doEdGot,missOpen,missPreview,doMissQueue,doMissSearch,parseSeriesPaste,doSyncRequest,importLibib,renderMeta,doMetaAdd,dupeCheck,showNeedsData,search,browse,brMode,expand,doFinished,doReading,doAcquired,toggleAdd,doAdd,addDates,toggleTrack,doTrackSeries,trackFromRow,isbnLookup,addFromIsbn,isbnPickSeries,isbnPropDecide,isbnSeriesHint,
+  return{renderBook,renderOrders,renderPending,renderProposed,doPropDecide,propEdit,propFill,doPropDecideSet,propSetFilter,propSetSort,propMore,propField,doPropField,doLineEdition,doLineName,splitEdition,edOpen,edAddHold,doEdPreorder,doEdGot,missOpen,missPreview,doMissQueue,doMissSearch,parseSeriesPaste,doSyncRequest,importLibib,renderMeta,doMetaAdd,dupeCheck,showNeedsData,search,browse,brMode,expand,doFinished,doReading,doAcquired,toggleAdd,doAdd,addDates,toggleTrack,doTrackSeries,trackFromRow,isbnLookup,addFromIsbn,isbnPickSeries,isbnPropDecide,isbnSeriesHint,
     seqFromText,proposalForIsbn,scanNewEdition,scanIsbn,stopScan,saveBookEdit,doCopyLetGo,vocabFor,pendingVocab,followAuthor,doNewOrder,doNewBoxOrder,setOrderStyle,doOrderUpdate,toggleRow,saveOrderEdit,doBoxUpdate,saveBoxEdit,saveSetup,forgetSetup,refreshBadge,bcAdd,saveGbKey,forgetGbKey,
     findInRegister,storeFromOrderNo,logFlyerOrders,trackSeriesFromIsbn,submitTrackSeries,finishBook,setNeed,pendingBooks,today,queueSet,pendingQueue,acquireBook,setPubDate,startReading,stopReading,pendingReading,renderPeople,doAuthorMerge,doAuthorRename,doAuthorAlias,addCreditRow,saveCredits,pendingLinks,linkGoodreads,
     prefillAdd,doScanUpcoming,planSet,pendingPlan,themeSet,ideaSet,pendingOf,webAdd,clearSearch,setReadMedia,pendingReadMedia,pendingReadSets,pendingAcqSets,registerBook,bookSetsFor,editCell,trackQueued,awardTrackSeries,renderSheet,sheetFilter,sheetEdit,sheetTick,sheetTickGo,sheetNeed,
