@@ -6632,7 +6632,11 @@ function bcBurst(it){
 // Notification (no API) only knows whom he follows. Candidates = authors
 // with a series book acquired in the last twelve months (Com's shelf) not
 // yet marked followed (vocab kind bn_author, pending ticks included). Idle
-// = followed authors with nothing bought in three years and no NEED flag.
+// = followed authors with nothing bought in three years and no NEED flag —
+// judged by the purchase YEAR when no day is on record, and never for an
+// author whose purchases carry no date at all (2026-12-11: once the marks
+// matched Book Notification's 225 follows, 41 authors bought in 2023-24 with
+// year-only dates had been listed as idle).
 function renderBnAuthors(){
   const mEl=document.getElementById('bn-m'),lEl=document.getElementById('bn-list');if(!mEl||!lEl)return;
   if(OWNER==='goblin'){mEl.innerHTML='';lEl.innerHTML='<div class="ms">Book Notification follows Com\'s authors — pick Com or Both in the header.</div>';return;}
@@ -6648,21 +6652,25 @@ function renderBnAuthors(){
     // per person — Book Notification follows individuals, so Brona counts
     // for Terry Brooks and for Delilah S. Dawson
     for(const a of peopleOf(b.author)){
-      const r=byA[a]=byA[a]||{author:a,recent:0,series:new Set(),last:'',need:0,total:0};
+      const r=byA[a]=byA[a]||{author:a,recent:0,series:new Set(),last:'',lastY:0,need:0,total:0};
       r.total++;if(b.need)r.need++;
       if(b.acquiredOn&&b.acquiredOn>r.last)r.last=b.acquiredOn;
+      const y=thAcqYear(b);if(y>r.lastY)r.lastY=y;
       if(b.owned&&b.acquiredOn&&b.acquiredOn>=iso(yr)){r.recent++;if(b.series&&b.series!=='Standalones')r.series.add(b.series);}
     }
   }
   const rows=Object.values(byA);
   const isF=r=>followed.has(r.author.toLowerCase());
   const cands=rows.filter(r=>r.recent>0&&(r.series.size>0||r.recent>1)&&(!isF(r)||pending.has(r.author.toLowerCase()))).sort((a,b)=>b.recent-a.recent||a.author.localeCompare(b.author));
-  const idle=rows.filter(r=>isF(r)&&!r.need&&(!r.last||r.last<iso(three))).sort((a,b)=>a.author.localeCompare(b.author));
+  // the last purchase we know of: a dated one, else the year of a year-only one
+  const lastKnown=r=>r.last&&+r.last.slice(0,4)>=r.lastY?r.last:r.lastY?String(r.lastY):'';
+  const idle=rows.filter(r=>{if(!isF(r)||r.need)return false;const k=lastKnown(r);
+    return k.length===4?+k<three.getFullYear():!!k&&k<iso(three);}).sort((a,b)=>a.author.localeCompare(b.author));
   const missing=[...followed].filter(f=>!rows.some(r=>r.author.toLowerCase()===f));
   mEl.innerHTML=mH(cands.filter(r=>!pending.has(r.author.toLowerCase())).length,'Authors to follow','bought this year, not marked followed','c')+mH(followed.size,'Marked followed','vocab kind bn_author')+mH(idle.length,'Idle follows','nothing bought in three years');
   const cand=r=>{const p=pending.has(r.author.toLowerCase());return`<div class="log-item"><div class="log-item-hd"><div class="log-item-info"><div class="log-item-title">${esc(r.author)}${p?' <span class="log-badge-pend">pending</span>':''}</div><div class="log-item-meta">${r.recent} bought this year · ${[...r.series].slice(0,4).map(esc).join(' · ')||'standalones'}${r.need?' · <span style="color:var(--coral)">'+r.need+' NEED</span>':''}</div></div><div class="log-acts">${p?'':`<button class="log-act primary" data-a="${esc(r.author)}" onclick="LOG.followAuthor(this.dataset.a)">✓ Followed on BN</button>`}</div></div></div>`;};
   lEl.innerHTML=`<div class="sl" style="margin-top:1rem">Follow these on Book Notification</div>${cands.map(cand).join('')||'<div class="ms">Everyone you bought series books from this year is marked followed.</div>'}
-    <div class="sl" style="margin-top:2rem">Idle follows — candidates to unfollow</div>${idle.map(r=>`<div class="log-item"><div class="log-item-hd"><div class="log-item-info"><div class="log-item-title">${esc(r.author)}</div><div class="log-item-meta">last acquisition ${esc(r.last||'unknown')} · ${r.total} in the register</div></div></div></div>`).join('')||'<div class="ms">No idle follows.</div>'}
+    <div class="sl" style="margin-top:2rem">Idle follows — candidates to unfollow</div>${idle.map(r=>`<div class="log-item"><div class="log-item-hd"><div class="log-item-info"><div class="log-item-title">${esc(r.author)}</div><div class="log-item-meta">last acquisition ${esc(lastKnown(r))} · ${r.total} in the register</div></div></div></div>`).join('')||'<div class="ms">No idle follows.</div>'}
     ${missing.length?`<div class="sl" style="margin-top:2rem">Followed, but no books in the register</div><div class="ms">${missing.map(esc).join(' · ')}</div>`:''}`;
 }
 // Tombolo Books runs on Bookmanager: /browse/filter/t/<title> is a title

@@ -754,6 +754,24 @@ async function main(){
     }finally{G.proposals=keep;W.fetch=realFetch;if(LOGi)LOGi.forgetSetup();localStorage.removeItem('library-log-cfg');localStorage.removeItem('library-log-sent');localStorage.removeItem('library-prop-sort');L.propSetSort('date');L.propSetFilter('all');W.setOwner(wasOwner);L.renderProposed();}
     res(name,rows&&flags&&clean&&filt&&sorts&&edits,detail);
   });
+  await check('Book Club › Authors to follow: an idle follow is three years without a purchase, judged by the year when no day is known',async()=>{
+    // 2026-12-11: once the followed marks matched Book Notification's 225
+    // follows, 41 authors bought in 2023-24 (year-only dates) were listed as idle.
+    const name='Book Club › Authors to follow: an idle follow is three years without a purchase, judged by the year when no day is known';
+    const W=w(),D=doc(),was=W.eval('OWNER');
+    try{
+      W.setOwner('butthead');await go('bnauthors','bookclub');
+      const secs=[...D.querySelectorAll('#bn-list .sl')];
+      const idleHead=secs.find(s=>/Idle follows/.test(s.textContent));
+      const items=[];let el=idleHead?idleHead.nextElementSibling:null;
+      while(el&&!el.classList.contains('sl')){if(el.classList.contains('log-item'))items.push(el);el=el.nextElementSibling;}
+      const three=new Date();three.setFullYear(three.getFullYear()-3);const cut=three.toISOString().slice(0,10);
+      const lasts=items.map(i=>((i.querySelector('.log-item-meta')||{}).textContent.match(/last acquisition (\S+)/)||[])[1]||'');
+      const bad=lasts.filter(k=>!k||k==='unknown'||(k.length===4?+k>=three.getFullYear():k>=cut));
+      const tile=(D.getElementById('bn-m').textContent.match(/(\d+)\s*Idle follows/)||[])[1];
+      res(name,!!idleHead&&bad.length===0&&+tile===items.length,`${items.length} idle follow(s), tile says ${tile}; ${bad.length} wrongly idle${bad.length?' ('+bad.slice(0,5).join(', ')+')':''}`);
+    }finally{W.setOwner(was);}
+  });
   await check('Home: the whole house — reading now, this week’s arrivals, Book Notification news',async()=>{
     // John, 2026-10-24: a home page for the app — "a slider/shelf for what I'm
     // reading, orders that should be arriving soon/this week, new announcements",
