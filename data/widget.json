@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-14T03:44:28+00:00",
+ "generated_at": "2026-12-14T03:48:27+00:00",
  "owner": "butthead",
  "site": "https://basdhaweio.github.io/bookDashboards/",
  "reading_now": [
@@ -122,6 +122,12 @@
    "owned": true
   },
   {
+   "title": "There Are No Giant Crabs in This Novel",
+   "series": "John and Dave",
+   "seq": "5",
+   "owned": true
+  },
+  {
    "title": "Persepolis Rising",
    "series": "Expanse",
    "seq": "7",
@@ -137,12 +143,6 @@
    "title": "Spawn Origins Vol 5",
    "series": "Spawn Origins",
    "seq": "5",
-   "owned": true
-  },
-  {
-   "title": "Glinda of Oz",
-   "series": "Books of Oz",
-   "seq": "14",
    "owned": true
   }
  ],
