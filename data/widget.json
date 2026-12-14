@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-14T03:48:27+00:00",
+ "generated_at": "2026-12-14T03:50:40+00:00",
  "owner": "butthead",
  "site": "https://basdhaweio.github.io/bookDashboards/",
  "reading_now": [
@@ -110,15 +110,15 @@
  ],
  "next_up": [
   {
-   "title": "Iron Gold",
-   "series": "Red Rising",
-   "seq": "4",
+   "title": "Asumi-chan is Interested in Lesbian Brothels! Vol. 7",
+   "series": "Asumi-chan is Interested in Lesbian Brothels",
+   "seq": "7",
    "owned": true
   },
   {
-   "title": "Engines of Reason",
-   "series": "Elder Race",
-   "seq": "2",
+   "title": "Iron Gold",
+   "series": "Red Rising",
+   "seq": "4",
    "owned": true
   },
   {
@@ -128,21 +128,21 @@
    "owned": true
   },
   {
-   "title": "Persepolis Rising",
-   "series": "Expanse",
-   "seq": "7",
+   "title": "Dune Messiah Book 1: A Graphic Novel Adaptation",
+   "series": "Graphic Novels",
+   "seq": "4",
    "owned": true
   },
   {
-   "title": "Royal Assassin",
-   "series": "The Farseer Trilogy",
+   "title": "Way of the House Husband Vol 16",
+   "series": "Way of the House Husband",
+   "seq": "16",
+   "owned": true
+  },
+  {
+   "title": "Engines of Reason",
+   "series": "Elder Race",
    "seq": "2",
-   "owned": true
-  },
-  {
-   "title": "Spawn Origins Vol 5",
-   "series": "Spawn Origins",
-   "seq": "5",
    "owned": true
   }
  ],
