@@ -452,6 +452,11 @@ input[type=range]{flex:1;accent-color:var(--gold2);}
 .log-badge-data{display:inline-block;font-family:var(--font-m);font-size:9px;padding:2px 6px;border-radius:3px;background:var(--coral-bg);color:var(--coral);border:1px solid var(--coral);margin-left:6px;}
 #log-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:var(--text);color:var(--bg);font-family:var(--font-m);font-size:12px;padding:11px 18px;border-radius:10px;box-shadow:var(--shadow2);transition:transform 0.25s;z-index:99;max-width:90vw;}
 #log-toast.show{transform:translateX(-50%) translateY(0);}
+/* Newer data published while the page was away (freshAct, 2026-12-13): a refresh the reader picks, not one that loses their place */
+#fresh-chip{position:fixed;right:14px;bottom:24px;z-index:98;display:none;align-items:center;gap:6px;background:var(--bg2);color:var(--text);border:1px solid var(--border2);border-radius:999px;padding:5px 6px 5px 14px;font-family:var(--font-m);font-size:11px;box-shadow:var(--shadow2);}
+#fresh-chip.show{display:flex;}
+#fresh-chip button{font:inherit;padding:4px 10px;border-radius:999px;border:0;background:var(--text);color:var(--bg);cursor:pointer;}
+#fresh-chip button.x{background:transparent;color:var(--text2);padding:4px 6px;}
 .log-setup{background:var(--gold-bg);border:1px solid var(--gold2);border-radius:10px;padding:1rem 1.2rem;margin-bottom:1.2rem;}
 .log-setup .ms{margin-bottom:8px;}
 @media(max-width:780px){
@@ -1383,20 +1388,65 @@ async function loadBundle(){
 // The phone app (and a pinned tab) keeps one page open for days, so the
 // bundle it loaded goes stale while jerry publishes behind it — "this year
 // at a glance is missing the things I finished this weekend" (John,
-// 2026-10-04). On coming back to the foreground, if the published bundle is
-// newer than the one loaded, reload in place (the hash keeps the tab).
-let bundleCheckAt=0,bundleTag='';
+// 2026-10-04). On coming back to the foreground the published bundle is
+// checked (headers only, at most every 2 minutes).
+// 2026-12-13, John: "if I go to the page again after some time, even only a
+// few minutes it'll refresh and reset my location". jerry publishes a minute
+// or two after every change, so the old reload-on-return fired nearly every
+// time and lost the scroll, the Plan year and anything typed. Now a short
+// absence only offers the Refresh chip; after half an hour away
+// (HOME_FRESH_MS) with nothing typed it reloads by itself. Either way the
+// reload comes back to the same place (reloadKeepingPlace / restorePlace).
+let bundleCheckAt=0,bundleTag='',awayAt=0;
+function markAway(){if(!awayAt)awayAt=Date.now();}
 async function bundleFreshCheck(){
-  if(document.visibilityState!=='visible'||!BUNDLE||!bundleTag||Date.now()-bundleCheckAt<120000)return;
+  if(document.visibilityState!=='visible')return;
+  const away=awayAt?Date.now()-awayAt:0;awayAt=0;
+  if(!BUNDLE||!bundleTag||Date.now()-bundleCheckAt<120000)return;
   bundleCheckAt=Date.now();
   try{
     const r=await fetch('data/bookdb.json?v='+Date.now(),{method:'HEAD',cache:'no-store'});   // headers only: the ETag changes with every publish
     if(!r.ok)return;
-    const tag=r.headers.get('etag')||r.headers.get('last-modified')||'';
-    if(tag&&tag!==bundleTag){toast('Newer data published — refreshing');setTimeout(()=>location.reload(),600);}
+    freshAct(r.headers.get('etag')||r.headers.get('last-modified')||'',away);
   }catch(e){}
 }
-document.addEventListener('visibilitychange',bundleFreshCheck);
+// A newer bundle: reload by itself only after a long absence with nothing
+// typed; otherwise show the chip and let the reader choose when.
+function freshAct(tag,away){
+  if(!tag||tag===bundleTag)return'same';
+  if(away>=HOME_FRESH_MS&&!unsavedWork()){toast('Newer data published — refreshing');setTimeout(reloadKeepingPlace,600);return'reload';}
+  const c=document.getElementById('fresh-chip');if(c)c.classList.add('show');
+  return'chip';
+}
+// Typed but not sent: a visible field whose value differs from what the page drew.
+function unsavedWork(){
+  for(const el of document.querySelectorAll('input,textarea,select')){
+    if(el.offsetParent===null||el.disabled)continue;
+    const t=(el.type||'').toLowerCase();
+    if(['hidden','button','submit','file','range','color'].includes(t))continue;
+    if(t==='checkbox'||t==='radio'){if(el.checked!==el.defaultChecked)return el;continue;}
+    if(el.tagName==='SELECT'){if(el.multiple)continue;const d=[...el.options].findIndex(o=>o.defaultSelected);if(el.selectedIndex!==(d<0?0:d))return el;continue;}
+    if(el.value!==el.defaultValue)return el;
+  }
+  return null;
+}
+// Back to the same spot after a reload: the tab is in the hash already; the
+// scroll and the Plan year ride along in sessionStorage for a minute.
+const SS_PLACE='library-place';
+function reloadKeepingPlace(){
+  try{sessionStorage.setItem(SS_PLACE,JSON.stringify({hash:location.hash,y:Math.round(window.scrollY),planYear,at:Date.now()}));}catch(e){}
+  location.reload();
+}
+function restorePlace(){
+  let s=null;try{s=JSON.parse(sessionStorage.getItem(SS_PLACE)||'null');sessionStorage.removeItem(SS_PLACE);}catch(e){}
+  if(!s||Date.now()-s.at>60000||s.hash!==location.hash)return false;
+  if(s.planYear&&curTab==='plan'&&s.planYear!==planYear){planYear=s.planYear;renderPlan();}
+  let n=0;const go=()=>{window.scrollTo(0,s.y);if(Math.abs(window.scrollY-s.y)>4&&++n<25)setTimeout(go,120);};   // covers and charts can still be growing the page
+  requestAnimationFrame(go);
+  return true;
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')markAway();else bundleFreshCheck();});
+window.addEventListener('blur',markAway);
 window.addEventListener('focus',bundleFreshCheck);
 async function fr(sid,range){
   const tab=range.split('!')[0].replace(/^'/,'').replace(/'$/,'');
@@ -10010,6 +10060,7 @@ async function init(){
     document.getElementById('dash').style.display='block';
     document.getElementById('updateTime').textContent='bookdb · '+new Date(BUNDLE.generated_at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
     restoreFromHash(); // restore position from URL hash, or default to overview
+    restorePlace();    // after a refresh: the same scroll and Plan year (2026-12-13)
     LOG.refreshBadge(); // pending-entry count in the Log nav
   }catch(e){
     document.getElementById('loading').style.display='none';
@@ -10021,5 +10072,6 @@ async function init(){
 init();
 </script>
 <div id="log-toast"></div>
+<div id="fresh-chip" role="status"><span>Newer data published</span><button onclick="reloadKeepingPlace()">Refresh</button><button class="x" onclick="this.parentNode.classList.remove('show')" title="not now">✕</button></div>
 </body>
 </html>

@@ -212,3 +212,26 @@ Each one now follows the calendar:
 
 **Still John's to do:** 2027 reading targets (`reading_targets`). The widget
 copes without them: no target line.
+
+## Coming back to the page keeps your place (2026-12-13)
+
+John: "if I go to the page again after some time, even only a few minutes
+it'll refresh and reset my location". On coming back to the foreground, the
+page checks the published bundle (headers only, at most every 2 minutes);
+the 2026-10-04 rule then reloaded whenever it was newer. jerry publishes a
+minute or two after every change, so that was nearly every time. The tab
+survived the reload (it is in the hash), but the scroll position, the Plan
+year and anything typed did not.
+
+Now (`freshAct` in index.html):
+- **Away under half an hour** (`HOME_FRESH_MS`): no reload. A chip, bottom
+  right, says "Newer data published · Refresh"; ✕ dismisses it.
+- **Away half an hour or more:** it reloads by itself, unless a field holds
+  something typed and not yet sent (`unsavedWork`). Then the chip shows
+  instead.
+- **Any reload it makes** (`reloadKeepingPlace`) saves the scroll position
+  and the Plan year in sessionStorage for a minute. `restorePlace`, at the
+  end of `init`, puts both back.
+
+Harness: "Coming back to the page: a short absence offers Refresh, a long
+one reloads, and a reload keeps the place".

@@ -1853,6 +1853,30 @@ async function main(){
       res(name,ok&&later,`reminders: ${cards.join(', ')||'none'} (on-its-way note ${way}); theme planned: ${planned.join(', ')||'none'}; next year shows none: ${later}`);
     }finally{G.plan=bak.plan;G.themes=bak.themes;W.eval('renderPlan()');}
   });
+  await check('Coming back to the page: a short absence offers Refresh, a long one reloads, and a reload keeps the place',async()=>{
+    // John, 2026-12-13: "if I go to the page again after some time, even only
+    // a few minutes it'll refresh and reset my location"
+    const name='Coming back to the page: a short absence offers Refresh, a long one reloads, and a reload keeps the place';
+    const W=w(),D=doc(),cy=new Date().getFullYear(),real=W.reloadKeepingPlace,tag0=W.eval('bundleTag');let reloads=0,inp=null;
+    try{
+      W.reloadKeepingPlace=()=>{reloads++;};
+      W.eval("bundleTag='harness-old'");
+      const chip=D.getElementById('fresh-chip');chip.classList.remove('show');
+      const blocker=W.unsavedWork();
+      const same=W.freshAct('harness-old',60*60e3);
+      const short=W.freshAct('harness-new',5*60e3),chipShort=chip.classList.contains('show');chip.classList.remove('show');
+      const long=W.freshAct('harness-new',31*60e3);
+      inp=D.createElement('input');D.body.appendChild(inp);inp.value='half typed';
+      const typed=W.freshAct('harness-new',31*60e3);
+      await new Promise(r=>setTimeout(r,800));   // the long absence's reload fires after its toast
+      // the place: the Plan showing this year, a saved spot on next year's page comes back there
+      await go('plan','reading');W.eval('setReader("butthead");planYear='+cy+';renderPlan()');await new Promise(r=>setTimeout(r,200));
+      W.sessionStorage.setItem('library-place',JSON.stringify({hash:W.location.hash,y:0,planYear:cy+1,at:Date.now()}));
+      const restored=W.restorePlace(),py=W.eval('planYear'),left=W.sessionStorage.getItem('library-place');
+      const ok=same==='same'&&short==='chip'&&chipShort&&(blocker?long==='chip':long==='reload')&&typed==='chip'&&reloads===(blocker?0:1)&&restored&&py===cy+1&&left===null;
+      res(name,ok,`same tag: ${same}; 5 min away: ${short} (chip shown ${chipShort}); 31 min away: ${long}${blocker?` (a field already differs: ${blocker.id||blocker.name||blocker.tagName})`:''}; 31 min with a half-typed field: ${typed}; reloads ${reloads}; place restored ${restored}, Plan year ${py}`);
+    }finally{W.reloadKeepingPlace=real;if(inp)inp.remove();W.eval('bundleTag='+JSON.stringify(tag0||''));D.getElementById('fresh-chip').classList.remove('show');W.eval('planYear='+cy+';renderPlan()');}
+  });
   await check('Plan ideas: jot one, turn it into a theme, reopen it — all before jerry answers',async()=>{
     const name='Plan ideas: jot one, turn it into a theme, reopen it — all before jerry answers';
     const W=w(),D=doc(),tick=ms=>new Promise(r=>setTimeout(r,ms)),cy=new Date().getFullYear();
