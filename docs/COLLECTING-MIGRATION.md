@@ -134,6 +134,19 @@ SR's register counts are now 86 tracked / 49 owned / 43 read / 37 need, and
 every collecting row carries at least one flag. This does not soften the
 going-forward rule: need is still never *inferred* from ownership.
 
+**Superseded 2026-12-14.** John: "I think we should just fill in red, if
+it's tracked and I don't own it then I need it. the logic is pretty straight
+forward". He had expected the red dot on the new John and Dave book, tracked
+since September and out in November, but nobody had set its flag.
+- **The dashboard** now reads needed as **tracked and not owned**
+  (`parseIndividual`). It no longer reads the stored flag (the register tab's
+  `Need` column). That one change covers the dots, the counts, the
+  checklists' "Still needed", the Needed filters and the idle-follows rule.
+- **Removed:** the 🚩 Need toggle, the edit form's Need field, and the NEED
+  badges. The red dot carries the meaning on its own.
+- **On jerry,** `books.need` and `book_update`'s `need` key are still there,
+  but nothing sets or reads them any more.
+
 ### The Phase 2 contract
 
 **Register tab** — `…|Butthead Individual`, 17 columns. Indices 0–14 are

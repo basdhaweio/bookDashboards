@@ -141,7 +141,7 @@ async function main(){
     await waitFor(()=>/Total tracked/.test(ptxt('col-fr')));
     const fro=ind.slice(1).filter(r=>r[8]==='Forgotten Realms'&&(r[10]||'butthead').trim()==='butthead'); // Collecting follows the reader filter (Com here)
     const want={tracked:fro.length,read:fro.filter(r=>r[7]==='x').length,
-                owned:fro.filter(r=>r[6]==='x').length,need:fro.filter(r=>r[16]==='x').length};
+                owned:fro.filter(r=>r[6]==='x').length,need:fro.filter(r=>r[6]!=='x').length};   // needed = not owned (2026-12-14)
     const t=ptxt('col-fr');
     const shown={tracked:norm((t.match(/([\d,]+)\s*Total tracked/)||[])[1]),
                  read:norm((t.match(/([\d,]+)\s*Read/)||[])[1]),

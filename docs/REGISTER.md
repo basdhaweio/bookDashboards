@@ -15,10 +15,11 @@ three letters on. Results, in this order:
 
 - **Series** named by the query, or home to a matching title: one block per
   series (per reader when the header says Both), every volume in sequence
-  order with the read · owned · need · unpublished dots and the same
-  one-tap actions as the universe pages — ✓ Read, 📦 Got it, 🚩 Need,
-  📅 TBA — which send the usual inbox events and show as pending until
-  jerry syncs. Series that belong to no universe are the point.
+  order with the read · owned · needed · unpublished dots, and the same
+  one-tap actions as the universe pages — ✓ Read, 📦 Got it, 📅 TBA — which
+  send the usual inbox events and show as pending until jerry syncs. Needed
+  is simply not owned (2026-12-14), so there is no 🚩 Need toggle any more.
+  Series that belong to no universe are the point.
 - **Standalones** whose title or author matches.
 - **Authors** whose name matches (people, split from co-author strings),
   each with buttons for their series.

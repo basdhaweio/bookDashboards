@@ -791,7 +791,7 @@ button.ord-chip{border:0;cursor:pointer;line-height:inherit}
       <div class="sl">Register lookup — what the register holds for a title, author or series</div>
       <div class="cb" style="margin-bottom:1rem">
         <input id="rg-q" class="log-search" type="search" placeholder="Title, author or series — the register only…" autocomplete="off" oninput="rgSearch()">
-        <div class="ms" style="margin-top:6px">Every series is a tile; the words narrow them by series, author, title or alias. Tap a tile for the series as a universe-style page: every volume in order with its read · owned · need · unpublished dots and the same one-tap actions. Looking for a book that isn't here? <button class="log-ghost" onclick="rgOutside()">Search outside in Log › Books</button></div>
+        <div class="ms" style="margin-top:6px">Every series is a tile; the words narrow them by series, author, title or alias. Tap a tile for the series as a universe-style page: every volume in order with its read · owned · needed (not owned) · unpublished dots and the same one-tap actions. Looking for a book that isn't here? <button class="log-ghost" onclick="rgOutside()">Search outside in Log › Books</button></div>
       </div>
       <div id="rg-out"></div>
     </div>
@@ -1854,8 +1854,9 @@ function renderUniverseSection(uvList,gridId,chartId,wrapId,color){
 
 // Tracking › By Universe drill-down (John, 2026-09-22): tap a universe for
 // every book in it, series by series, with status dots and one-tap
-// registration — ✓ Read (finished), 📦 Got it (acquired), 🚩 Need and
-// 📅 TBA (book_update) — the same inbox events the Log tab sends.
+// registration — ✓ Read (finished), 📦 Got it (acquired) and 📅 TBA
+// (book_update) — the same inbox events the Log tab sends. Needed = not
+// owned (2026-12-14), so the 🚩 Need toggle went.
 let uvFilter='all';
 function uvOpen(name,filter){
   if(filter)uvFilter=filter;else if(name!==G._uvName)uvFilter='all';
@@ -1886,14 +1887,14 @@ function uvOpen(name,filter){
   const show=b=>uvFilter==='all'||(uvFilter==='unread'&&!b.read)||(uvFilter==='unowned'&&!b.owned)||(uvFilter==='need'&&b.need)||(uvFilter==='unpub'&&unpub(b));
   G._uvBooks=[];
   const row=b=>uvRowHtml(b,ctx,show(b));
-  const filt=[['all','All '+n.tracked],['unread','Unread '+n.unread],['unowned','Not owned '+n.unowned],['need','Needed '+n.need],['unpub','Unpublished '+n.unpub]];
+  const filt=[['all','All '+n.tracked],['unread','Unread '+n.unread],['unowned','Needed '+n.unowned],['unpub','Unpublished '+n.unpub]];   // needed = not owned (2026-12-14), one filter
   el.innerHTML=`<div class="cb" style="margin-bottom:1.5rem">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
       <div style="font-family:var(--font-d);font-size:1.05rem;font-weight:600">${esc(name)} <span class="ms">· ${t.tracked} tracked · ${t.read} read · ${t.owned} owned · ${t.need} needed · ${t.unpub} unpublished</span></div>
       <button class="log-act" onclick="uvClose()">✕ Close</button>
     </div>
     <div class="ytog" style="margin:8px 0 4px">${filt.map(([k,l])=>`<button class="${uvFilter===k?'active':''}" data-u="${esc(name)}" onclick="uvOpen(this.dataset.u,'${k}')">${l}</button>`).join('')}</div>
-    <div class="ms" style="margin-bottom:4px">Dots: read · owned · need · unpublished. Series in publication order (first year any source gives). Taps send the same events as the Log tab and show as pending until jerry syncs, a minute or two.</div>
+    <div class="ms" style="margin-bottom:4px">Dots: read · owned · needed (not owned) · unpublished. Series in publication order (first year any source gives). Taps send the same events as the Log tab and show as pending until jerry syncs, a minute or two.</div>
     ${sers.map(s=>{const list=by[s].slice().sort((a,b)=>seqN(a)-seqN(b)||a.title.localeCompare(b.title));if(!list.some(show))return'';
       const yr=span[s]?(span[s][0]+(span[s][1]!==span[s][0]?'–'+span[s][1]:'')):'undated';
       return`<div class="uv-ser" data-first="${span[s]?span[s][0]:''}">${esc(s)} <span class="ms">· ${yr} · ${list.filter(b=>b.read).length}/${list.length} read · ${list.filter(b=>b.owned).length} owned</span></div>${list.map(row).join('')}`;}).join('')||'<div class="ms">Nothing matches this filter.</div>'}
@@ -1914,10 +1915,10 @@ function uvRowHtml(b,ctx,visible){
   const k=ctx.pk(b),pr=ctx.pR.has(k),pa=ctx.pA.has(k),pu=ctx.pU.has(k),up=ctx.unpub(b);
   const dots=`<span class="uv-dots"><span class="uv-dot${b.read?' on-read':''}" title="read"></span><span class="uv-dot${b.owned?' on-own':''}" title="owned"></span><span class="uv-dot${b.need?' on-need':''}" title="need"></span><span class="uv-dot${up?' on-unpub':''}" title="unpublished"></span></span>`;
   const chips=[pr?'<span class="badge b-teal">read · pending</span>':'',pa?'<span class="badge b-gold">got it · pending</span>':'',pu?'<span class="badge b-gray">edit · pending</span>':'',
-    up?`<span class="badge b-gray">${/^tba$/i.test(b.pubDate)?'TBA':'📅 '+esc(b.pubDate)}</span>`:'',b.need?'<span class="badge b-coral">NEED</span>':''].filter(Boolean).join(' ');
+    up?`<span class="badge b-gray">${/^tba$/i.test(b.pubDate)?'TBA':'📅 '+esc(b.pubDate)}</span>`:''].filter(Boolean).join(' ');
+  // needed = not owned (2026-12-14): the red dot says it, so no NEED badge and no 🚩 toggle
   const btns=[!b.read&&!pr?`<button class="log-act" onclick="uvAct(${i},'read')">✓ Read</button>`:'',
     !b.owned&&!pa?`<button class="log-act gold" onclick="uvAct(${i},'got')">📦 Got it</button>`:'',
-    !b.owned&&!pu?`<button class="log-act" onclick="uvSet(${i},'need',${b.need?'false':'true'})">${b.need?'🚩 clear need':'🚩 Need'}</button>`:'',
     !b.owned&&!up&&!pu&&!(b.pubDate||'').trim()?`<button class="log-act" onclick="uvSet(${i},'tba')" title="not published yet, no date">📅 TBA</button>`:''].filter(Boolean).join('');
   return`<div class="uv-row"${visible===false?' style="display:none"':''}>${dots}<div class="uv-t">${esc(b.title)}${b.seq?` <span class="ms">#${esc(b.seq)}</span>`:''}${b.media&&b.media!=='Print'?` <span class="ms">· ${esc(b.media)}</span>`:''} ${chips}</div><div class="uv-acts">${btns}</div><div class="uv-inline" id="uv-in-${i}" style="display:none"></div></div>`;
 }
@@ -1976,7 +1977,7 @@ function renderRegister(){
     return`<div class="rg-tile${openKey===e.key?' open':''}" data-k="${esc(e.key)}" onclick="rgOpen(this.dataset.k)" title="open ${esc(e.name)}"><div class="rg-tile-t">${esc(e.name)}${OWNER==='all'?` <span class="badge ${e.owner==='goblin'?'b-purple':'b-teal'}" style="font-size:9px">${OWNER_LABEL[e.owner]||e.owner}</span>`:''}</div><div class="ms" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(au)}${e.uni?' · '+esc(e.uni):''}</div><div class="rg-bar"><span class="rg-read" style="width:${pctN(r,n)}%"></span><span class="rg-own" style="width:${pctN(Math.max(0,o-r),n)}%"></span></div><div class="ms">${r} read · ${o} owned · ${n} tracked</div></div>`;};
   const standTile=(standHits.length||!nq)?`<div class="rg-tile rg-tile-stand${openKey==='__stand'?' open':''}" onclick="rgOpen('__stand')" title="open the standalones"><div class="rg-tile-t">Standalones</div><div class="ms">${nq?standHits.length+' matching of ':''}${stand.length} books</div><div class="rg-bar"><span class="rg-read" style="width:${pctN(stand.filter(b=>b.read).length,stand.length)}%"></span><span class="rg-own" style="width:${pctN(Math.max(0,stand.filter(b=>b.owned).length-stand.filter(b=>b.read).length),stand.length)}%"></span></div><div class="ms">${stand.filter(b=>b.read).length} read · ${stand.filter(b=>b.owned).length} owned</div></div>`:'';
   const peopleHtml=people.size?`<div class="cb rg-people" style="margin-bottom:1rem"><div class="uv-ser">Authors <span class="ms">· ${people.size}</span></div>${[...people.values()].sort((a,b)=>a.name.localeCompare(b.name)).slice(0,20).map(e=>`<div class="uv-row"><div class="uv-t">${esc(e.name)} <span class="ms">· ${e.series.size} series · ${e.stand} standalone${e.stand===1?'':'s'}</span></div><div class="uv-acts">${[...e.series.entries()].slice(0,8).map(([k,n])=>`<button class="log-act" data-k="${esc(k)}" onclick="rgOpen(this.dataset.k)">${esc(k)} <span class="ms">${n}</span></button>`).join('')}</div></div>`).join('')}</div>`:'';
-  const summary=nq?`${list.length} series · ${standHits.length} standalone${standHits.length===1?'':'s'} · ${people.size} author${people.size===1?'':'s'} match “${esc(q)}” (${who}). Dots: read · owned · need · unpublished; taps send the same events as the Log tab.`
+  const summary=nq?`${list.length} series · ${standHits.length} standalone${standHits.length===1?'':'s'} · ${people.size} author${people.size===1?'':'s'} match “${esc(q)}” (${who}). Dots: read · owned · needed (not owned) · unpublished; taps send the same events as the Log tab.`
     :`${sers.size} series · ${stand.length} standalones (${who}) — tap a series for its page, or type to narrow the tiles.`;
   const none=!list.length&&!standHits.length&&!people.size?`<div class="cb"><div class="ms">Nothing in the register matches “${esc(q)}” for ${who}.</div><button class="log-ghost" style="margin-top:6px" onclick="rgOutside()">Search outside in Log › Books</button></div>`:'';
   out.innerHTML=`<div class="ms" style="margin-bottom:6px">${summary}</div>${peopleHtml}<div id="rg-detail">${detail}</div>${none}<div class="rg-grid">${standTile}${list.map(tile).join('')}</div>`;
@@ -2237,8 +2238,8 @@ let tyYear=CUR_YEAR,allYD={};
 // register, open orders (Book Mail and the flyer) and the release date.
 function tbrBrowse(name){openRegister(name);}   // the series view lives in Tracking › Register (2026-10-07)
 // Tap-throughs from the TBR rows (top-level so inline handlers see them):
-// ✓ Read opens a date row and logs a finished event; 🚩 Need flags the
-// register's need column (To Acquire picks it up). G._tbrBooks indexes the
+// ✓ Read opens a date row and logs a finished event. (The 🚩 Need toggle is
+// gone: needed = not owned since 2026-12-14.) G._tbrBooks indexes the
 // books behind the buttons — titles never ride inside onclick strings.
 function tbrRerender(){rendered.delete('tbr');renderTab('tbr');rendered.add('tbr');}
 // The In-progress boxes span whole columns (renderTBR sets --span from the
@@ -6255,7 +6256,11 @@ function parseIndividual(vals){
       readOn:(r[13]||'').trim(),
       acquiredOn:(r[14]||'').trim(),
       pubDate:(r[15]||'').trim(),
-      need:(r[16]||'').trim().toLowerCase()==='x',
+      // Needed = tracked and not owned (John, 2026-12-14: "if it's tracked and
+      // I don't own it then I need it. the logic is pretty straight forward").
+      // This replaces the hand-set NEED flag (r[16], still exported) and the
+      // August rule that kept it apart from "not owned" (docs/COLLECTING-MIGRATION.md).
+      need:(r[6]||'').trim().toLowerCase()!=='x',
       room:(r[17]||'').trim(),
       pages:n(r[18]),
       collection:(r[19]||'main').trim(),
@@ -7112,12 +7117,12 @@ const LOG=(()=>{
     brFillList();search();refreshBadge();
   }
   function rowHTML(b,key,pend){
-    const dots=`<div class="log-dots" title="${b.read?'read':''}${b.owned?' owned':''}">
+    const dots=`<div class="log-dots" title="${b.read?'read':''}${b.owned?' owned':''}${b.need?' needed':''}">
       ${b.read?'<div class="log-dot" style="background:var(--teal2)"></div>':''}
       ${b.owned?'<div class="log-dot" style="background:var(--gold2)"></div>':''}
-      ${!b.owned&&!b.read?'<div class="log-dot" style="background:var(--coral)"></div>':''}</div>`;
+      ${b.need?'<div class="log-dot" style="background:var(--coral)"></div>':''}</div>`;
     const pendMark=(['finished','acquired','book_update'].some(t=>pend.has(t+'|'+b.title+'|'+realSeries(b))))?'<span class="log-badge-pend">pending</span>':'';
-    const needMark=b.need?'<span class="badge b-coral" style="margin-left:6px">NEED</span>':'';
+    const needMark='';   // needed = not owned (2026-12-14): the coral dot says it
     const miss=needsData(b);
     const missMark=miss.length?`<span class="log-badge-data">needs ${miss.join(', ')}</span>`:'';
     return`<div class="log-item">
@@ -7447,7 +7452,7 @@ const LOG=(()=>{
   // work's media): the register's media stays Print/eBook/…; this says
   // which Print.
   const COPY_FORMATS=['Hardcover','Paperback','Trade Paperback','Mass Market','Special Edition','Signed / Limited','Box Set','eBook','Audio'];
-  const BOOK_EDIT=['title','series','seq','author','genre','sub_genre','media','universe','room','publisher','pub_date','need','read_on','acquired_on','notes'];
+  const BOOK_EDIT=['title','series','seq','author','genre','sub_genre','media','universe','room','publisher','pub_date','read_on','acquired_on','notes'];   // no Need: needed = not owned (2026-12-14)
   const BOOK_EDIT_LBL={title:'Title',series:'Series',seq:'Seq #',author:'Author',genre:'Genre',sub_genre:'Sub-genre',media:'Media',universe:'Universe',room:'Room',publisher:'Publisher',pub_date:'Published',need:'Need',read_on:'Date read',acquired_on:'Date acquired',notes:'Notes'};
   // Room is a fixed pick (the eight Rooms-tab names, register values not
   // display names) — this is how a book that moved house gets re-shelved.
@@ -7754,7 +7759,7 @@ const LOG=(()=>{
     const cell=(b,i,f,val,cls)=>{const ps=pend.get(pk(b))||{},pv=f in ps?ps[f]:undefined;const shown=pv!==undefined?String(pv):val;
       return`<td class="ed ${cls||''}" data-i="${i}" data-f="${f}" onclick="LOG.sheetEdit(this)">${esc(shown||'')}${pv!==undefined?'<span class="pend">pending</span>':''}</td>`;};
     const tick=(b,i,f)=>{const ps=pend.get(pk(b))||{},on=f in ps?!!ps[f]:(f==='read'?b.read:f==='owned'?b.owned:b.need),pending=f in ps;
-      const act=f==='need'?`LOG.sheetNeed(${i})`:on?'':`LOG.sheetTick(this,${i},'${f}')`;
+      const act=f==='need'?'':on?'':`LOG.sheetTick(this,${i},'${f}')`;   // Need shows, never toggles: needed = not owned (2026-12-14)
       return`<td class="tick${act?' ed':''}" data-i="${i}" data-f="${f}"${act?` onclick="${act}"`:''}><span class="${on?'tick-on':'tick-off'}">${on?'✓':'·'}</span>${pending?'<span class="pend">pending</span>':''}</td>`;};
     document.getElementById('log-sheet').innerHTML=rows.map((b,i)=>`<tr data-i="${i}">${cell(b,i,'title',b.title)}${cell(b,i,'series',realSeries(b))}${cell(b,i,'seq',b.seq||'','nr')}${cell(b,i,'author',b.author)}${cell(b,i,'media',b.media||'')}${cell(b,i,'genre',b.type||'')}${tick(b,i,'owned')}${tick(b,i,'read')}${cell(b,i,'read_on',b.readOn||'')}${cell(b,i,'acquired_on',b.acquiredOn||'')}${tick(b,i,'need')}${cell(b,i,'notes',b.notes||'')}</tr>`).join('')
       ||'<tr><td colspan="12" class="ms">Nothing matches.</td></tr>';

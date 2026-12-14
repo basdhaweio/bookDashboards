@@ -286,6 +286,10 @@ stay distinguishable from "not owned" — a book tracked but not being hunted
 for has `need: false`, and inferring one from the other would erase exactly
 the difference the collecting checklists depend on. Accepts JSON booleans and
 the sheets' own vocabulary (`x`, `yes`, `1`).
+*2026-12-14:* the dashboard no longer sends `need`, and no longer reads the
+stored flag. Needed is now tracked and not owned (John: "if it's tracked
+and I don't own it then I need it"); see docs/COLLECTING-MIGRATION.md.
+jerry still accepts the key.
 
 ### `order_new` / `order_update` — omnibus contents
 A Book Mail order may declare its contained works up front: `contains` on
