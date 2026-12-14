@@ -1831,6 +1831,28 @@ async function main(){
       res(name,ok,`series theme: ${t(ser)}; universe theme: ${t(uni)}; Next up tagged ${queuedTag}; planned ${pinned||'none'}; this year: ${t(now)}`);
     }finally{G.allIndBooks=bak.books;G.queue=bak.queue;G.plan=bak.plan;G.themes=bak.themes;W.eval('renderPlan()');}
   });
+  await check("Plan: this year's own slots left after the New Year handoff stay as reminders under Next up",async()=>{
+    // John, 2026-12-13: "yes build the new year handoff" — on January 1 jerry
+    // moves the year's pinned books onto Next up (migration 041, QueuedOn);
+    // a shape with no book stays on the year's page and still counts for themes.
+    const name="Plan: this year's own slots left after the New Year handoff stay as reminders under Next up";
+    const W=w(),G=W.eval('G'),D=doc(),cy=new Date().getFullYear(),bak={plan:G.plan,themes:G.themes};
+    try{
+      const sl=(id,pos,o)=>Object.assign({id,owner:'butthead',year:cy,pos,label:'',media:'Print',genre:'',length:'',book:'',series:'',done:false,notes:'',bookRead:false,key:'',queuedOn:''},o);
+      G.plan=[...(bak.plan||[]),sl(990301,91,{label:'Qq a long sci-fi',genre:'Scifi',length:'long'}),sl(990302,92,{book:'Qq Handed Over',genre:'Scifi',queuedOn:cy+'-01-01'}),
+        sl(990303,93,{label:'Qq ticked shape',genre:'Scifi',done:true}),sl(990304,94,{book:'Qq On Its Way',genre:'Fantasy'})];
+      G.themes=[{id:990311,owner:'butthead',year:cy,pos:1,label:'Qq sci-fi this year',rule:{genre:'Scifi'},target:5,tally:0,notes:'',key:''}];
+      await go('plan','reading');W.eval('setReader("butthead");planYear='+cy+';renderPlan()');await new Promise(r=>setTimeout(r,300));
+      const cards=[...D.querySelectorAll('#plan-rem .tbr-card')].map(c=>c.querySelector('.tbr-ser').textContent.trim());
+      const way=/moving onto Next up/.test(D.getElementById('plan-rem').textContent);
+      const planned=W.eval('G._themeEval')[0].planned.map(p=>p.label);
+      const ok=cards.join('|')==='Qq a long sci-fi|Qq On Its Way'&&way&&planned.includes('Qq a long sci-fi')&&!planned.includes('Qq Handed Over')&&!planned.includes('Qq ticked shape');
+      // next year's page keeps its own slots and shows no reminders
+      W.eval('planYear='+(cy+1)+';renderPlan()');await new Promise(r=>setTimeout(r,200));
+      const later=!D.querySelector('#plan-rem .tbr-card');
+      res(name,ok&&later,`reminders: ${cards.join(', ')||'none'} (on-its-way note ${way}); theme planned: ${planned.join(', ')||'none'}; next year shows none: ${later}`);
+    }finally{G.plan=bak.plan;G.themes=bak.themes;W.eval('renderPlan()');}
+  });
   await check('Plan ideas: jot one, turn it into a theme, reopen it — all before jerry answers',async()=>{
     const name='Plan ideas: jot one, turn it into a theme, reopen it — all before jerry answers';
     const W=w(),D=doc(),tick=ms=>new Promise(r=>setTimeout(r,ms)),cy=new Date().getFullYear();

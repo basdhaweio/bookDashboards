@@ -645,6 +645,14 @@ assigned it an id. The same `key` added twice is a no-op. `set` keys:
 or blank to unpin), position, done, notes`. A slot needs a label or a book;
 one made from a shelf card carries only the book and is named by it.
 
+**The New Year handoff** (migration 041, 2026-12-13): a slot of the year
+already under way that holds a book goes straight onto the end of Next up,
+because that year's plan is Next up (`apply_inbox.handoff_plan`). The result
+line says "'Title' onto Next up". A later year's slots wait for their
+January 1, when `plan_handoff.py` (cron 00:05) moves them all. The bundle's
+Plan tab carries `QueuedOn`, the day a slot was handed over; a handed-over
+slot is never queued again. docs/PLAN.md has the rest.
+
 ### `theme_set` — a year's reading themes (migration 040, 2026-11-23)
 A theme is a goal for one year — "6 nonfiction", "finish 3 series I've
 started", "Hugo winners I own". Its `rule` says what counts; the dashboard

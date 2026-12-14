@@ -123,6 +123,49 @@ in it, in reading order:
   counts only when plainly used as a name — the whole line, followed by
   "series"/"books", or capitalised mid-line — so "space opera" stays a genre.
 
+## The New Year handoff (2026-12-13)
+
+John: "yes build the new year handoff". This year's plan IS the Next up
+list, so on January 1 the new year's page turns into Next up. Until now,
+nothing moved that year's slots onto it, and every book slotted for the year
+dropped out of sight.
+
+**On jerry.** `plan_handoff.py` runs every night at 00:05 (cron,
+`plan_handoff.sh`, under the inbox runner's lock) and calls
+`apply_inbox.handoff_plan`. It finds the slots of the year now under way
+that hold a book, and adds those books to the end of the reader's Next up,
+in slot order.
+- A book already on Next up only marks its slot.
+- A read book or a ticked slot is left alone.
+- A shape with no book is never handed over.
+- `reading_plan.queued_on` (migration 041) records the day a slot was handed
+  over. Such a slot is never queued again, so taking its book off Next up
+  later sticks.
+- Most nights there is nothing to move. January 1 moves the whole year, and
+  if jerry misses a night, the next one catches up.
+- The job republishes only when something moved.
+- `plan_handoff.py --year 2027` rehearses January 1 against today's plan and
+  rolls back.
+
+A book pinned to a slot of the year already under way goes onto Next up at
+once (`plan_set`, INBOX.md).
+
+**On the dashboard.** On this year's page, the year's own slots that weren't
+handed over (`planLeftover`) show under Next up as **Still from your YYYY
+plan**.
+- These are mostly shapes, like "a long sci-fi". Put a book that fits on
+  Next up from the shelves, then ✓ the reminder, or ✕ it.
+- For a few minutes after midnight, a pinned book still on its way over
+  shows there too, marked "moving onto Next up".
+- This year's themes count those slots along with Next up.
+- The Plan tab's `QueuedOn` column tells a handed-over slot from one still
+  standing.
+
+**Rehearsed 2026-12-13** against the real plan: on 2027-01-01, ten slots
+would move onto Next up in order. They were Radiant Star, Murtagh, The Salmon
+of Doubt, Dark Age, Light Bringer, Persepolis Rising, Tiamat's Wrath,
+Leviathan Falls, Royal Assassin and Assassin's Quest.
+
 ## Reading a book ahead of its year
 
 John, 2026-12-06: "if I happen to start a book in my next year plan early

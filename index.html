@@ -842,6 +842,7 @@ button.ord-chip{border:0;cursor:pointer;line-height:inherit}
       <div class="tc"><div><div class="sl">By media <span class="ms">— read (solid) · planned (faint) · goal (red mark)</span></div><div class="cb" id="plan-media"></div></div><div><div class="sl">By genre</div><div class="cb" id="plan-genre"></div></div></div>
       <div class="sl">Slots <span class="ms">— drag ⋮⋮ to reorder</span></div>
       <div class="tbr-grid" id="plan-list"></div>
+      <div id="plan-rem"></div>
       <div class="sl">Pick from your shelves <span class="ms">— the next volume of every series and every unread standalone, leaving out what is already on Read next or pinned to a plan; for a later year, series under way this year (being read, on Read next, on the focus list, or in this year's plan) stay out unless you flip the chip; drag a card's ⋮⋮ onto a slot to pin it, or onto ＋ New slot; ＋ Slot does the same by tap</span></div>
       <div id="plan-pool-bar"></div>
       <div class="tbr-grid" id="plan-pool"></div>
@@ -2779,6 +2780,12 @@ function planQueuedKeys(owner){
 }
 function planPinnedKeys(owner){const out=new Set();for(const s of planSlotsFor(owner,null))if(s.book)out.add(planBookKey(s.book,s.series));return out;}
 function planSpokenFor(owner){const out=planQueuedKeys(owner);planPinnedKeys(owner).forEach(k=>out.add(k));return out;}
+// The New Year handoff (jerry, migration 041; John, 2026-12-13): from
+// January 1 a year's slots with a pinned book move onto Next up, which IS
+// that year's plan. What is left of the year's own slots is a shape with no
+// book (a reminder), a ticked or read one, or, for a few minutes after
+// midnight, a book still on its way over.
+function planLeftover(owner,year){const q=planQueuedKeys(owner);return planSlotsFor(owner,year).filter(s=>!s.queuedOn&&!(s.book&&q.has(planBookKey(s.book,s.series))));}
 function planSetToSlot(set){const o={};if('label'in set)o.label=set.label;if('media'in set)o.media=set.media;if('genre'in set)o.genre=set.genre;if('length'in set)o.length=set.length;if('notes'in set)o.notes=set.notes;if('done'in set)o.done=!!set.done;if('book'in set){o.book=(set.book&&set.book.title)||'';o.series=(set.book&&set.book.series)||'';}if('position'in set&&set.position!=null&&set.position!=='')o.pos=+set.position;return o;}
 // media / genre / length guessed from the words of a pasted line
 function planGuess(line){
@@ -2878,7 +2885,16 @@ function renderPlan(){
         <div id="plan-ed-${i}" style="display:none"></div>
       </div></div>`;}).join('')+`<div class="tbr-card plan-dropnew" id="plan-dropnew"><div class="tbr-info"><div class="tbr-ser">${asQueue?'＋ Add to Next up':'＋ New slot'}</div><div class="ms">${asQueue?'drop a shelf card here — it joins the end of the list':'drop a shelf card here, or use the form below'}</div></div></div>`;
   if(!slots.length)document.getElementById('plan-list').insertAdjacentHTML('afterbegin',asQueue?'<div class="ms">Nothing on Next up yet — drag from the shelves below.</div>':'<div class="ms">No slots yet — drag from the shelves below, add a few shapes, or paste your Keep list.</div>');
-  if(asQueue)document.getElementById('plan-list').insertAdjacentHTML('afterbegin','<div class="ms" style="margin-bottom:8px">This year\'s plan is your <strong>Next up</strong> list — the same one as Reading › TBR. Drag to reorder, ✕ to take a book off, drop from the shelves to add.</div>');
+  if(asQueue)document.getElementById('plan-list').insertAdjacentHTML('afterbegin','<div class="ms" style="margin-bottom:8px">This year\'s plan is your <strong>Next up</strong> list — the same one as Reading › TBR. Drag to reorder, ✕ to take a book off, drop from the shelves to add. On January 1 the books you slotted for the new year join the end of it.</div>');
+  // What the New Year handoff left of this year's own slots (planLeftover):
+  // shapes with no book stay as reminders until filled or ticked.
+  const remEl=document.getElementById('plan-rem');
+  G._planRem=asQueue?planLeftover(owner,cy).filter(s=>!isDone(s)).sort((a,b)=>a.pos-b.pos||a.id-b.id):[];
+  if(remEl)remEl.innerHTML=G._planRem.length?`<div class="sl">Still from your ${cy} plan <span class="ms">— a shape you set for the year; put a book that fits on Next up from the shelves below, then tick it</span></div><div class="tbr-grid">`+G._planRem.map((s,i)=>{const ref=s.id||s.key;
+    return`<div class="tbr-card${s.pending?' plan-pending':''}" data-rem="${i}"><div class="tbr-info"><div class="tbr-ser">${esc(s.label||s.book)}</div>
+      <div class="tbr-prog">${[s.media,s.genre,s.length].filter(Boolean).map(esc).join(' · ')||'<span class="ms">no shape</span>'}${s.pending?' <span class="badge b-gold" title="saved — jerry answers within a minute or two">pending</span>':''}</div>
+      <div class="tbr-next">${s.book?`<strong>${esc(s.book)}</strong> <span class="ms">moving onto Next up</span>`:'<span class="ms">no book yet</span>'}${s.notes?`<div class="ms">${esc(s.notes)}</div>`:''}</div>
+      <div class="tbr-acts">${ref?`<button class="log-act" onclick="planRemDone(${i})">✓ Done</button><button class="log-act" onclick="planRemRemove(${i})" title="drop it from the ${cy} plan">✕</button>`:'<span class="ms">saving…</span>'}</div></div></div>`;}).join('')+'</div>':'';
   dndBind(document.getElementById('plan-list'),{items:'.tbr-card[data-plan]',handle:'.tbr-handle',onMove:(f,b)=>asQueue?planQueueMoveBefore(f,b):planMoveBefore(f,b),
     // a slot with its book pinned drags onto the start-reading bar too (2026-11-15)
     reading:it=>{const s=(G._planSlots||[])[+it.dataset.i],o=soloOwner();
@@ -2905,6 +2921,8 @@ async function planBulk(){
   let n=0;for(const line of lines){if(await LOG.planSet(planYear,'add',null,Object.assign({label:line},planGuess(line))))n++;else break;}
   toast(`${n} slot${n===1?'':'s'} queued for ${planYear}`);renderPlan();
 }
+async function planRemDone(i){const s=(G._planRem||[])[i],ref=s&&(s.id||s.key);if(!ref)return;if(await LOG.planSet(s.year,'update',ref,{done:true}))renderPlan();}
+async function planRemRemove(i){const s=(G._planRem||[])[i],ref=s&&(s.id||s.key);if(!ref)return;if(!confirm(`Drop “${s.label||s.book}” from the ${s.year} plan?`))return;if(await LOG.planSet(s.year,'remove',ref,{}))renderPlan();}
 async function planToggleDone(i){const s=(G._planSlots||[])[i],ref=s&&(s.id||s.key);if(!ref)return;if(await LOG.planSet(planYear,'update',ref,{done:!s.done}))renderPlan();}
 async function planRemove(i){const s=(G._planSlots||[])[i],ref=s&&(s.id||s.key);if(!ref)return;if(!confirm(`Drop the slot “${s.label||s.book}”?`))return;if(await LOG.planSet(planYear,'remove',ref,{}))renderPlan();}
 function planEditRow(i){
@@ -3137,7 +3155,8 @@ function thSeriesState(ctx){
 function thEval(t,ctx,cy){
   const rule=t.rule||{},year=ctx.year,out={unit:'book',count:0,read:[],planned:[],sugg:[],shelf:0};
   if(!Object.keys(rule).length){out.unit='hand';out.count=t.tally||0;return out;}
-  const slots=year<cy?[]:year===cy?queueAsSlots(ctx.owner):planSlotsFor(ctx.owner,year);
+  // this year: Next up, plus the year's own slots still standing (planLeftover)
+  const slots=year<cy?[]:year===cy?queueAsSlots(ctx.owner).concat(planLeftover(ctx.owner,cy)):planSlotsFor(ctx.owner,year);
   const slotBook=s=>s._b||(s.book?ctx.mine.find(x=>x.title===s.book&&(s.series?x.series===s.series:true)):null);
   const open=slots.filter(s=>!(s.done||s.bookRead));
   if(rule.series_goal){
@@ -9949,7 +9968,8 @@ async function init(){
     G.scanRuns=(BUNDLE.tabs['bookdb|Scan Runs']||[]).slice(1).map(r=>({job:(r[0]||'').trim(),at:(r[1]||'').trim(),
       proposed:(r[2]||'')===''?null:+r[2],searches:(r[3]||'')===''?null:+r[3],hits:(r[4]||'')===''?null:+r[4],
       failed:(r[5]||'')===''?null:+r[5],blind:(r[6]||'').trim().toLowerCase()==='x',note:(r[7]||'').trim()})).filter(x=>x.at);
-    G.plan=(BUNDLE.tabs['bookdb|Plan']||[]).slice(1).map(r=>({id:+r[0],owner:(r[1]||'butthead').trim(),year:+r[2],pos:parseFloat(r[3])||0,label:(r[4]||'').trim(),media:(r[5]||'').trim(),genre:(r[6]||'').trim(),length:(r[7]||'').trim(),book:(r[8]||'').trim(),series:(r[9]||'').trim(),done:(r[10]||'').trim().toLowerCase()==='x',notes:(r[11]||'').trim(),bookRead:(r[12]||'').trim().toLowerCase()==='x',key:(r[13]||'').trim()})).filter(p=>p.id);
+    // QueuedOn (migration 041): the day the New Year handoff put the slot's book on Next up
+    G.plan=(BUNDLE.tabs['bookdb|Plan']||[]).slice(1).map(r=>({id:+r[0],owner:(r[1]||'butthead').trim(),year:+r[2],pos:parseFloat(r[3])||0,label:(r[4]||'').trim(),media:(r[5]||'').trim(),genre:(r[6]||'').trim(),length:(r[7]||'').trim(),book:(r[8]||'').trim(),series:(r[9]||'').trim(),done:(r[10]||'').trim().toLowerCase()==='x',notes:(r[11]||'').trim(),bookRead:(r[12]||'').trim().toLowerCase()==='x',key:(r[13]||'').trim(),queuedOn:(r[14]||'').trim()})).filter(p=>p.id);
     // Plan themes and ideas (migration 040). Themes: Id|Owner|Year|Position|
     // Label|Rule|Target|Tally|Notes|Key (Rule is JSON); Ideas: Id|Owner|
     // Position|Text|Notes|Used|UsedOn|Key|Added.

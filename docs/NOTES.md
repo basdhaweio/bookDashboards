@@ -190,6 +190,11 @@ Each one now follows the calendar:
 - **Reading Metrics.** `parseMetrics` reads the year columns by their header
   ('Metric', '2027', '2026', …), not by position.
 - **jerry.** `publish.YEARS` runs from 2021 to this year.
+- **The plan.** (2026-12-13, John: "yes build the new year handoff".) On
+  January 1 the new year's Plan page becomes Next up. `plan_handoff.py`
+  (cron 00:05) moves that year's slotted books onto the end of Next up.
+  Shapes with no book stay on the page as reminders. Details in
+  docs/PLAN.md, "The New Year handoff".
 
 **Rehearsed 2026-12-07** with both clocks set to 2027-01-02:
 - jerry's publish made 41 tabs: the 2027 reading and buying tabs, a Metrics
