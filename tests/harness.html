@@ -1796,6 +1796,41 @@ async function main(){
       res(name,ev.sugg.length>0&&!off.length&&shown===Math.min(3,ev.sugg.length),`${ev.sugg.length} fit, ${shown} shown, off-rule ${off.slice(0,3).join(', ')||'none'}`);
     }finally{G.themes=bak;W.eval('renderPlan()');}
   });
+  await check("Plan themes: next year's series and universe themes offer every unread book in order, Next up included",async()=>{
+    // John, 2026-12-13: "expanse says 0/3 planned but only shows 2" and the
+    // Realm of the Elderlings theme "not showing Royal Assassin or Assassin's
+    // Quest as the up next" — this year's Next up and a series started this
+    // year were hidden from next year's themes.
+    const name="Plan themes: next year's series and universe themes offer every unread book in order, Next up included";
+    const W=w(),G=W.eval('G'),cy=new Date().getFullYear();
+    const bak={books:G.allIndBooks,queue:G.queue,plan:G.plan,themes:G.themes};
+    try{
+      let nid=-9300;
+      const bk=(t,ser,seq,fp,x)=>Object.assign({id:--nid,title:t,author:'Qq Hobbish',owner:'butthead',owned:true,read:false,series:ser,seq:String(seq),universe:'Qq Realm',
+        firstPub:String(fp),pubDate:'',media:'Print',type:'Fantasy',formats:['Print'],pages:400,copies:1,readOn:'',acquiredOn:'',acquiredYear:''},x||{});
+      const fx=[bk('Qq First One','Qq First',1,1995,{read:true,readOn:cy+'-03-15'}),bk('Qq First Two','Qq First',2,2011),bk('Qq First Three','Qq First',3,1997),
+        bk('Qq Second One','Qq Second',1,1998),bk('Qq Second Two','Qq Second',2,2000),
+        bk('Qq Late One','Qq Late',1,2001),bk('Qq Late Two','Qq Late',2,2016),bk('Qq Late Three','Qq Late',3,2017),
+        bk('Qq Lone Tale','Standalones',0,2005,{seq:''})];
+      G.allIndBooks=[...(bak.books||[]),...fx];
+      G.queue=[...(bak.queue||[]),{title:'Qq First Two',series:'Qq First',owner:'butthead',pos:999,added:''}];
+      G.plan=[...(bak.plan||[]),{id:990201,owner:'butthead',year:cy+1,pos:99,label:'',media:'Print',genre:'Fantasy',length:'',book:'Qq Second Two',series:'Qq Second',done:false,notes:'',bookRead:false,key:''}];
+      const th=(id,year,rule)=>({id,owner:'butthead',year,pos:id,label:'Qq theme '+id,rule,target:0,tally:0,notes:'',key:''});
+      G.themes=[th(990211,cy+1,{series:'Qq First'}),th(990212,cy+1,{universe:'Qq Realm'})];
+      await go('plan','reading');W.eval('setReader("butthead");planYear='+(cy+1)+';renderPlan()');await new Promise(r=>setTimeout(r,300));
+      const ev=W.eval('G._themeEval'),t=l=>l.map(b=>b.title||b.label).join(', ');
+      const ser=ev[0].sugg,uni=ev[1].sugg;
+      const wantUni='Qq First Two, Qq First Three, Qq Second One, Qq Lone Tale, Qq Late One, Qq Late Two, Qq Late Three';
+      const queuedTag=/on Next up now/.test(ser[0]&&ser[0].why||'')&&/on Next up now/.test(uni[0]&&uni[0].sub||'');
+      const pinned=ev[1].planned.map(p=>p.label).join(', ');
+      // this year's own series theme still leaves out what is already on Next up
+      G.themes=[th(990213,cy,{series:'Qq First'})];
+      W.eval('planYear='+cy+';renderPlan()');await new Promise(r=>setTimeout(r,300));
+      const now=W.eval('G._themeEval')[0].sugg;
+      const ok=t(ser)==='Qq First Two, Qq First Three'&&t(uni)===wantUni&&queuedTag&&pinned==='Qq Second Two'&&t(now)==='Qq First Three';
+      res(name,ok,`series theme: ${t(ser)}; universe theme: ${t(uni)}; Next up tagged ${queuedTag}; planned ${pinned||'none'}; this year: ${t(now)}`);
+    }finally{G.allIndBooks=bak.books;G.queue=bak.queue;G.plan=bak.plan;G.themes=bak.themes;W.eval('renderPlan()');}
+  });
   await check('Plan ideas: jot one, turn it into a theme, reopen it — all before jerry answers',async()=>{
     const name='Plan ideas: jot one, turn it into a theme, reopen it — all before jerry answers';
     const W=w(),D=doc(),tick=ms=>new Promise(r=>setTimeout(r,ms)),cy=new Date().getFullYear();

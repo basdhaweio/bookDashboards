@@ -2769,13 +2769,16 @@ function planSlotsFor(owner,year){
 // (John, 2026-09-25). Keys are title|series, normalised; a queue row with
 // no series also claims the bare title.
 function planBookKey(title,series){const nk=t=>(t||'').toLowerCase().replace(/[^a-z0-9]/g,'');return nk(title)+'|'+(!series||series==='Standalones'?'':nk(series));}
-function planSpokenFor(owner){
+// The two halves, kept apart for next year's themes (thEval), which offer
+// this year's Next up books instead of hiding them.
+function planQueuedKeys(owner){
   const out=new Set();
   (G.queue||[]).filter(q=>(q.owner||'butthead')===owner).forEach(q=>out.add(planBookKey(q.title,q.series)));
   for(const[k,v]of LOG.pendingQueue()){if((v.owner||'butthead')!==owner)continue;const i=k.lastIndexOf('|'),kk=planBookKey(k.slice(0,i),k.slice(i+1));if(v.action==='remove')out.delete(kk);else out.add(kk);}
-  for(const s of planSlotsFor(owner,null))if(s.book)out.add(planBookKey(s.book,s.series));
   return out;
 }
+function planPinnedKeys(owner){const out=new Set();for(const s of planSlotsFor(owner,null))if(s.book)out.add(planBookKey(s.book,s.series));return out;}
+function planSpokenFor(owner){const out=planQueuedKeys(owner);planPinnedKeys(owner).forEach(k=>out.add(k));return out;}
 function planSetToSlot(set){const o={};if('label'in set)o.label=set.label;if('media'in set)o.media=set.media;if('genre'in set)o.genre=set.genre;if('length'in set)o.length=set.length;if('notes'in set)o.notes=set.notes;if('done'in set)o.done=!!set.done;if('book'in set){o.book=(set.book&&set.book.title)||'';o.series=(set.book&&set.book.series)||'';}if('position'in set&&set.position!=null&&set.position!=='')o.pos=+set.position;return o;}
 // media / genre / length guessed from the words of a pasted line
 function planGuess(line){
@@ -3160,13 +3163,45 @@ function thEval(t,ctx,cy){
   out.planned=open.filter(s=>{const b=slotBook(s);return b?thFitsBook(rule,b,ctx,false):thFitsShape(rule,s);}).map(s=>({label:s.book||s.label,sub:s.queue?'Next up':s.book?'pinned to a slot':'a slot’s shape'}));
   // The shelf pool's books (the next volume of each series, the first of an
   // unstarted one, unread standalones — never what is already on Next up or
-  // pinned); a theme naming one series offers that series in order.
+  // pinned); a theme naming one series offers that series in order, and one
+  // naming a universe offers the universe in reading order (thUniverseOrder).
+  // For a LATER year, those two hide only books pinned to a plan slot: this
+  // year's Next up and what is being read now carry into next year, so they
+  // stay on offer, marked (John, 2026-12-13: "expanse says 0/3 planned but
+  // only shows 2", "it's not showing Royal Assassin or Assassin's Quest as
+  // the up next" — Persepolis Rising and Royal Assassin were on Next up, and
+  // the Farseer Trilogy, started this year, was kept out as under way).
   let fit;
-  if(rule.series){const taken=planSpokenFor(ctx.owner);
-    fit=ctx.mine.filter(b=>!b.read&&thNl(b.series)===thNl(rule.series)&&!taken.has(planBookKey(b.title,b.series))&&thFitsBook(rule,b,ctx,false)).sort((a,b)=>thSeq(a)-thSeq(b)).map(b=>Object.assign({},b,{why:'next in the series'}));}
+  if(rule.series||rule.universe){
+    const later=year>cy,taken=later?planPinnedKeys(ctx.owner):planSpokenFor(ctx.owner);
+    const queued=later?planQueuedKeys(ctx.owner):new Set(),reading=later?thReadingKeys(ctx.owner):new Set();
+    const has=(set,b)=>set.has(planBookKey(b.title,b.series))||set.has(planBookKey(b.title,''));
+    const own=ctx.mine.filter(b=>thFitsBook(rule,b,ctx,false));
+    const order=rule.series?own.slice().sort((a,b)=>thSeq(a)-thSeq(b)||a.title.localeCompare(b.title)):thUniverseOrder(own);
+    fit=order.filter(b=>!b.read&&!has(taken,b)).map(b=>{const tag=has(reading,b)?' · reading now':has(queued,b)?' · on Next up now':'';
+      return Object.assign({},b,rule.series?{why:'next in the series'+tag}:{sub:(b.series&&b.series!=='Standalones'?b.series:'standalone')+tag});});}
   else fit=(ctx.pool||(ctx.pool=planPool(ctx.owner))).filter(b=>thFitsBook(rule,b,ctx,false))
     .sort((a,b)=>(b.owned-a.owned)||POOL_ORDER.indexOf(a.why)-POOL_ORDER.indexOf(b.why)||a.title.localeCompare(b.title));
   out.sugg=fit;out.shelf=fit.filter(b=>b.owned).length;
+  return out;
+}
+// A universe in reading order (2026-12-13, Realm of the Elderlings): its
+// series by when they came out, each one by number. A series dates by the
+// middle first-publication year of its books, so one bad date (Fool's
+// Assassin listed as 2001, Royal Assassin as 2011) can't move it. A
+// standalone sits at its own year; no year at all sorts last.
+function thUniverseOrder(books){
+  const grp=new Map();
+  for(const b of books){const k=b.series&&b.series!=='Standalones'?'s|'+thNl(b.series):'b|'+thNk(b.title)+'|'+(b.id||'');if(!grp.has(k))grp.set(k,[]);grp.get(k).push(b);}
+  const era=l=>{const ys=l.map(thPubYear).filter(Boolean).sort((a,b)=>a-b);return ys.length?ys[Math.floor((ys.length-1)/2)]:Infinity;};
+  const name=l=>(l[0].series&&l[0].series!=='Standalones'?l[0].series:l[0].title)||'';
+  return[...grp.values()].map(l=>({l:l.slice().sort((a,b)=>thSeq(a)-thSeq(b)||a.title.localeCompare(b.title)),e:era(l)}))
+    .sort((a,b)=>a.e-b.e||name(a.l).localeCompare(name(b.l))).flatMap(g=>g.l);
+}
+// Books being read now (the TBR's Reading now), as plan keys.
+function thReadingKeys(owner){
+  const out=new Set();
+  try{tbrReadingNow(thNk,[owner]).forEach(r=>{if(r.reg)out.add(planBookKey(r.reg.title,r.reg.series));(r.works||[]).forEach(w=>out.add(planBookKey(w.title,w.series)));});}catch(e){}
   return out;
 }
 // The rule in words, for the card and the guess preview.
@@ -3325,9 +3360,12 @@ function thCard(t,ix,ev,year,cy){
     :year>cy?`${p}${goal?' of '+goal:''}${unit} planned · counting starts in ${year}${goal&&left>0?` · ${left} still to plan`:''}`
     :`${n}${goal?' of '+goal:''}${unit} ${verb}${year===cy&&p?` · ${p} on Next up`:''}${goal&&!met&&year>=cy&&left>0?` · ${left} still to plan`:''}`;
   const open=G._thOpen===String(ref);
-  const sugg=year>=cy&&!met&&ev.unit!=='hand'?ev.sugg.slice(0,open?12:3):[];
+  // opened, a series or universe theme lists its books in order (up to 40 —
+  // the Realm of the Elderlings is 16); a broad rule stops at 12
+  const r0=t.rule||{},cap=open?(r0.series||r0.universe?40:12):3;
+  const sugg=year>=cy&&!met&&ev.unit!=='hand'?ev.sugg.slice(0,cap):[];
   const addLbl=year===cy?'＋ Next up':'＋ Slot';
-  const sRow=(s,k)=>`<div class="th-s"><div class="tbr-cov">${coverTile(s.title,s.owner,'',null,30,s.series)}</div><div class="tbr-info"><div class="tbr-ser">${esc(s.title)}${s.seq?' <span class="ms">#'+esc(s.seq)+'</span>':''}</div><div class="ms">${esc(s.why||'')}${s.series&&s.series!=='Standalones'&&!/ in |starts /.test(s.why||'')?' · '+esc(s.series):''} ${s.owned?'<span class="badge b-green">on the shelf</span>':'<span class="badge b-coral">not owned</span>'+heldBadge(s)}</div></div><button class="log-act" onclick="themeAddBook(${ix},${k})">${addLbl}</button></div>`;
+  const sRow=(s,k)=>`<div class="th-s"><div class="tbr-cov">${coverTile(s.title,s.owner,'',null,30,s.series)}</div><div class="tbr-info"><div class="tbr-ser">${esc(s.title)}${s.seq?' <span class="ms">#'+esc(s.seq)+'</span>':''}</div><div class="ms">${s.sub!=null?esc(s.sub):esc(s.why||'')+(s.series&&s.series!=='Standalones'&&!/ in |starts /.test(s.why||'')?' · '+esc(s.series):'')} ${s.owned?'<span class="badge b-green">on the shelf</span>':'<span class="badge b-coral">not owned</span>'+heldBadge(s)}</div></div><button class="log-act" onclick="themeAddBook(${ix},${k})">${addLbl}</button></div>`;
   const lists=open?`<div class="th-list">${year<=cy?`<div class="cbt">${ev.unit==='series'?(verb==='finished'?'Finished':'Started'):'Read'} in ${year} · ${n}</div>${ev.read.map(r=>`<div class="tbr-work tbr-work-read">${esc(r.label)} <span class="ms">${esc(r.sub||'')}</span></div>`).join('')||'<div class="ms">nothing yet</div>'}`:''}
       ${year>=cy&&ev.unit!=='hand'?`<div class="cbt" style="margin-top:6px">Planned · ${p}</div>${ev.planned.map(r=>`<div class="tbr-work">○ ${esc(r.label)} <span class="ms">${esc(r.sub||'')}</span></div>`).join('')||'<div class="ms">none yet</div>'}`:''}</div>`:'';
   const moreN=ev.sugg.length-sugg.length;
@@ -3339,7 +3377,7 @@ function thCard(t,ix,ev,year,cy){
     <div class="th-nums">${nums}${met?' <span class="badge b-teal">met</span>':''}${ev.unit==='hand'&&ref?` <button class="log-act" onclick="themeTally(${ix},-1)" title="one less">−</button><button class="log-act" onclick="themeTally(${ix},1)">＋1</button>`:''}${ev.unit!=='hand'&&(n||p||ev.sugg.length)?` <button class="log-act" onclick="themeToggle(${ix})">${open?'less':'what counted'}</button>`:''}</div>
     ${t.notes?`<div class="ms">${esc(t.notes)}</div>`:''}
     ${lists}
-    ${sugg.length?`<div class="th-sugg"><div class="ms">${ev.unit==='series'?(verb==='finished'?'Closest to done':'Ready to start'):'Fits'} — ${ev.shelf} on the shelf${ev.sugg.length>ev.shelf?`, ${ev.sugg.length-ev.shelf} tracked`:''}</div>${sugg.map(sRow).join('')}${moreN>0&&!open?`<button class="log-act" onclick="themeToggle(${ix})">${moreN} more</button>`:''}</div>`:''}
+    ${sugg.length?`<div class="th-sugg"><div class="ms">${ev.unit==='series'?(verb==='finished'?'Closest to done':'Ready to start'):'Fits'} — ${ev.shelf} on the shelf${ev.sugg.length>ev.shelf?`, ${ev.sugg.length-ev.shelf} tracked`:''}</div>${sugg.map(sRow).join('')}${moreN>0&&!open?`<button class="log-act" onclick="themeToggle(${ix})">${moreN} more</button>`:moreN>0?`<div class="ms">…and ${moreN} more</div>`:''}</div>`:''}
     <div id="th-ed-${ix}" style="display:none"></div></div>`;
 }
 function themeToggle(ix){const t=(G._themes||[])[ix];if(!t)return;const r=String(t.id||t.key||'');G._thOpen=G._thOpen===r?'':r;renderPlan();}

@@ -85,6 +85,26 @@ series goal offers the series closest to done (finish) or ready to start.
 ＋ Next up / ＋ Slot plans one (a slot made this way carries the theme's
 label). The Themes met tile counts themes that reached their target.
 
+**A theme naming a series or a universe** (2026-12-13, John: "expanse says
+0/3 planned but only shows 2", and Realm of the Elderlings "not showing
+Royal Assassin or Assassin's Quest as the up next") lists every unread book
+in it, in reading order:
+
+- **A series** goes by number.
+- **A universe** goes series by series, ordered by when each came out, then
+  by number within each series. A series dates by the middle
+  first-publication year of its books, so one bad date (Fool's Assassin
+  listed as 2001) can't move it. A standalone sits at its own year.
+- **For next year**, only books already pinned to a plan slot are left out,
+  and those show under Planned when the slot is that year's. A book on this
+  year's Next up, or being read now, carries into next year, so it stays in
+  the list, tagged "on Next up now" or "reading now". The pool's
+  under-way-this-year rule doesn't apply here; it had hidden Persepolis
+  Rising, Royal Assassin and the rest of Farseer.
+- **This year** still leaves out what is on Next up, because Next up is this
+  year's plan.
+- **Opened**, such a theme lists up to 40 books; a broad rule stops at 12.
+
 **Words → rule** (`themeGuess`), shown as chips before anything is saved;
 ✎ on the card fixes whatever it got wrong:
 
