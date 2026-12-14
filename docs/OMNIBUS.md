@@ -90,7 +90,11 @@ name — Illumicrate, Broken Binding exclusive), `let_go_on`, `replaced_by`.
 - **Recording one**: 📦 Got it › *Edition?* (format, edition name, the
   edition's publisher, notes, and *Swap?*), or ＋ Add a book › *Edition?*
   for a new work that arrives as a specific edition. The `acquired` /
-  `add_book` payloads carry an `edition` object (INBOX.md).
+  `add_book` payloads carry an `edition` object (INBOX.md). An edition of a
+  book you already own is a further physical copy, #2 or later, even when
+  the first copy was never itemized. It moves the book's first-acquired date
+  only if it is certainly earlier (2026-12-13, the Dungeon Crawler Carl
+  Deluxe).
 - **From a scan** (2026-11-04): when an ISBN scan finds a book you already
   have, the bottom of the result offers **📚 New edition of “…”** — it opens
   that row's Got it with *Edition?* ticked (publisher prefilled when Google
@@ -100,14 +104,16 @@ name — Illumicrate, Broken Binding exclusive), `let_go_on`, `replaced_by`.
 - **From an order** (migration 035, 2026-11-04): an order line's **Edition**
   button names the register book and the edition; the line arrives as that
   book's copy — at once if it already arrived — and a further physical copy
-  takes the next `copy_no`. A title that names an edition of exactly one
+  takes the next `copy_no` (at least 2 for a book owned before the line). A title that names an edition of exactly one
   register book ("… (Deluxe Hardcover Edition)") is caught on arrival too.
   The Licanius deluxe hardcovers (Tombolo, 2026-10-25) were the first.
 - **Swapping**: *Swap?* (`replaces: true`) retires the book's newest
   still-active single-work copy — `active=false`, `let_go_on` = the
   acquisition date, `replaced_by` = the new copy. When the outgoing copy was
   never itemized (most books predate the copies layer) the new copy's note
-  says so and nothing else changes.
+  says so and nothing else changes. A swap's acquisition stays copy #1: it
+  takes the old copy's place, so the count of copies is unchanged
+  (2026-12-13).
 - **Letting go**: ✎ › *Copies on the shelf* › **Let go** sends
   `copy_let_go` — the object leaves the list; the work's owned status is
   untouched (it is John-asserted and only `acquired`/`finished` move it).

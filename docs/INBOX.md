@@ -102,6 +102,22 @@ layer just knows one more object. `add_book` accepts the same `edition`
 object (without `replaces`) for a new work that arrives as a specific
 edition; the copy is recorded alongside the work on approval.
 
+An edition of a book already owned is a further PHYSICAL copy (2026-12-13,
+John: "a special edition of a book you already own is always counted as an
+extra copy and never changes the date you first got the book"). Its
+acquisition takes the next `copy_no`, and never less than 2, even when the
+first copy was never itemized. A book from the sheets often has no
+acquisition row (220 of John's 2,353 owned print books), which is how the
+Dungeon Crawler Carl Deluxe would have become copy #1.
+
+- A swap (`replaces: true`) takes the old copy's place, so it stays at 1
+  and adds no copy.
+- A print edition of a book owned only as Audio or eBook is the first
+  physical copy, so it is #1.
+- In every case, the book's first-acquired date moves only when the edition
+  is certainly earlier: before the known day, or in an earlier year than a
+  first acquisition known only by its year.
+
 `isbn` (optional, 2026-11-04, migration 036): the scanned ISBN of the
 edition in hand — sent by the scan card's **📚 New edition** button
 (John: "it found one I own (I bought a new version) but need to have a way
@@ -535,7 +551,7 @@ deluxe copy; blank falls back to the book's media. The year tabs show
 Format as that category, with the edition text (the old sheet's free-text
 format, or an edition-naming title) in a Note column. Nothing else is
 settable here.
-`copy_no` (2026-10-08, migration 034): 2 or more marks this acquisition as a further PHYSICAL copy of the same book — Library Growth's owned count and the replacement estimate count physical copies (John: "multiple physical copies should count"); 1 is the only copy. A snapshot echo is never a copy, and a digital copy (Audio, eBook) of a print book stays at 1: the bundle's per-book Formats column ("Print+Audio") carries it instead.
+`copy_no` (2026-10-08, migration 034): 2 or more marks this acquisition as a further PHYSICAL copy of the same book — Library Growth's owned count and the replacement estimate count physical copies (John: "multiple physical copies should count"); 1 is the only copy. A snapshot echo is never a copy, and a digital copy (Audio, eBook) of a print book stays at 1: the bundle's per-book Formats column ("Print+Audio") carries it instead. An edition of a book already owned gets 2 or more even when the first copy has no acquisition row, and a swap stays at 1 (2026-12-13, see Edition above).
 
 ### `goodreads_link`
 A hand match for a currently-reading shelf row the sync could not place —
@@ -827,7 +843,12 @@ register book, validated), `edition` (e.g. "Deluxe Hardcover Edition") and
 Such a line arrives as its own `copies` row of that book (`record_edition`),
 its acquisition carrying the format and the next PHYSICAL copy number when
 the shelf already holds one (`copy_no`, migration 034) — the regular copy
-stays. Naming the edition on a line that has ALREADY arrived records the copy
+stays. A book owned before the line arrives makes the edition copy #2 or
+later, even with no acquisition on record, and keeps its first-acquired date
+unless the edition is certainly earlier (2026-12-13). If the line arrived
+plain before its edition was named, that arrival already marked the book
+owned. In that case "owned before" means a first acquisition dated before
+the arrival. Naming the edition on a line that has ALREADY arrived records the copy
 then, and drops the add proposal that arrival parked for a "new" book. As a
 safety net, a line whose title matches nothing but names an edition of one
 register book — "The Shadow of What Was Lost (Deluxe Hardcover Edition)" —
