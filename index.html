@@ -691,6 +691,132 @@ input[type=range]{flex:1;accent-color:var(--gold2);}
 .ord-books{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ord-xrow>td{background:var(--bg3);padding:10px 12px;white-space:normal}
 button.ord-chip{border:0;cursor:pointer;line-height:inherit}
+/* ── TEST (2026-12-19): the sandbox for the Loreful ideas — docs/TEST.md ── */
+.lab-find{position:relative;margin-bottom:.6rem}
+.lab-hits{margin:-.2rem 0 1rem}
+.lab-hit{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;border:1px solid var(--border);border-radius:9px;background:var(--bg2);margin-bottom:5px;cursor:pointer;font-family:var(--font-b);color:var(--text)}
+.lab-hit:hover,.lab-hit:focus{border-color:var(--gold2);outline:none}
+.lab-hit .lab-ic{font-size:18px;width:24px;text-align:center;flex:none}
+.lab-hit .lab-ht{flex:1;min-width:0}
+.lab-hit .lab-ht b{font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lab-hit .lab-ht span{font-size:12px;color:var(--text3);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lab-opens{flex:none;font-family:var(--font-m);font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:var(--teal);background:var(--teal-bg);border-radius:999px;padding:3px 8px;white-space:nowrap}
+.lab-opens.k-order,.lab-opens.k-box{color:var(--gold);background:var(--gold-bg)}
+.lab-opens.k-award{color:var(--coral);background:var(--coral-bg)}
+.lab-opens.k-plan,.lab-opens.k-out,.lab-opens.k-isbn{color:var(--purple);background:var(--purple-bg)}
+.lab-hsec{font-family:var(--font-m);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin:10px 0 5px}
+.lab-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:.4rem 0 .5rem}
+.lab-bar .sep{color:var(--text3);margin:0 4px}
+.lab-bar select{font-family:var(--font-b);font-size:13px;padding:5px 8px;border:1px solid var(--border2);border-radius:8px;background:var(--bg2);color:var(--text);max-width:260px}
+.lab-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--text2);margin:.2rem 0 1rem;align-items:center}
+.lab-legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px;box-sizing:border-box;border:2px solid #4a7ab5}
+.lab-jump{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 .8rem}
+.lab-band{border-top:1px solid var(--border);padding:.7rem 0 .9rem;scroll-margin-top:calc(var(--hdr-h,48px) + 48px)}
+.lab-band-h{font-family:var(--font-d);font-size:1rem;margin-bottom:.4rem}
+.lab-band-h .ms{font-family:var(--font-b)}
+.lab-stars{display:flex;flex-wrap:wrap;gap:3px 4px}
+.lab-star{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:3px 7px 3px 5px;border:1px solid transparent;border-radius:999px;background:none;cursor:pointer;font-family:var(--font-b);font-size:12.5px;color:var(--text2);position:relative}
+.lab-star:hover,.lab-star:focus{border-color:var(--border2);background:var(--bg2);outline:none;color:var(--text)}
+.lab-star.st-done .lab-nm{color:var(--text)}
+.lab-star.dim{opacity:.22}
+.lab-star.on{border-color:var(--gold2);background:var(--gold-bg);opacity:1}
+.lab-nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.lab-step{font-family:var(--font-m);font-size:10px;background:var(--gold2);color:#fff;border-radius:999px;padding:0 6px;line-height:16px}
+.lab-dot,.lab-cd{display:inline-block;border-radius:50%;flex:none;box-sizing:border-box;border:2px solid var(--c);background:transparent}
+.st-done .lab-dot,.lab-cd.st-done{background:var(--c)}
+.st-started .lab-dot,.lab-cd.st-started{background:conic-gradient(var(--c) var(--p),transparent 0)}
+.st-shelf .lab-dot,.lab-cd.st-shelf{background:color-mix(in srgb,var(--c) 22%,transparent)}
+.st-need .lab-dot,.lab-cd.st-need{background:radial-gradient(circle,var(--coral) 0 34%,transparent 38%)}
+.st-unpub .lab-dot,.lab-cd.st-unpub{border-style:dashed;border-color:var(--text3)}
+.lab-fam{margin-bottom:1.4rem}
+.lab-cl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.8rem}
+.lab-cl{background:var(--bg2);border:1px solid var(--border);border-top:3px solid var(--c);border-radius:10px;padding:.7rem .8rem}
+.lab-cl-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:.45rem}
+.lab-cl-h b{font-family:var(--font-d);font-weight:600}
+.lab-cl-h .ms{white-space:nowrap}
+.lab-cl-dots{display:flex;flex-wrap:wrap;gap:4px}
+.lab-cd{width:13px;height:13px;padding:0;cursor:pointer}
+.lab-cd.big{width:17px;height:17px}
+.lab-cl-top{margin-top:.45rem;line-height:1.4}
+.lab-cl-top button{border:none;background:none;padding:0;color:var(--text2);cursor:pointer;font:inherit;text-decoration:underline dotted;text-underline-offset:2px}
+.lab-tbl tr:hover td{background:var(--bg3)}
+.lab-tbl td .lab-dot{width:10px;height:10px;margin-right:6px;vertical-align:-1px}
+.lab-trail{background:var(--gold-bg);border:1px solid var(--gold2);border-radius:10px;padding:.6rem .8rem;margin:0 0 .9rem}
+.lab-trail ol{margin:.35rem 0 0 1.2rem;padding:0;columns:2 260px;column-gap:1.6rem;font-size:13px}
+.lab-trail li{break-inside:avoid;margin-bottom:2px}
+.lab-trail li button{border:none;background:none;padding:0;cursor:pointer;font:inherit;color:var(--text);text-align:left}
+.lab-trail li.done button{color:var(--text3);text-decoration:line-through}
+/* the right-hand detail panel (a full sheet on a phone) */
+#lab-panel{position:fixed;top:var(--hdr-h,48px);right:0;bottom:0;width:min(470px,100vw);z-index:80;background:var(--bg2);border-left:1px solid var(--border2);box-shadow:-8px 0 28px rgba(0,0,0,.12);transform:translateX(105%);transition:transform .2s ease;display:flex;flex-direction:column}
+#lab-panel.open{transform:none}
+.lab-ph{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:1px solid var(--border);background:var(--bg3);flex:none}
+.lab-ph button{font-family:var(--font-m);font-size:12px;border:1px solid var(--border2);background:var(--bg2);border-radius:8px;padding:5px 9px;cursor:pointer;color:var(--text)}
+.lab-ph button[disabled]{opacity:.35;cursor:default}
+.lab-ph .lab-kind{font-family:var(--font-m);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lab-ph .lab-pos{font-family:var(--font-m);font-size:11px;color:var(--text2);white-space:nowrap}
+.lab-pbody{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 16px 40px;flex:1}
+.lab-pt{font-family:var(--font-d);font-size:1.25rem;font-weight:600;line-height:1.25;margin:0 0 4px}
+.lab-ps{font-size:13px;color:var(--text2);margin-bottom:6px}
+.lab-link{border:none;background:none;padding:0;cursor:pointer;font:inherit;color:var(--teal);text-decoration:underline;text-underline-offset:2px}
+.lab-sec{font-family:var(--font-m);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);margin:16px 0 6px;border-top:1px solid var(--border);padding-top:10px}
+.lab-head{display:flex;gap:12px;align-items:flex-start}
+.lab-chips{display:flex;flex-wrap:wrap;gap:4px}
+.lab-chip{font-size:11.5px;border-radius:999px;padding:2px 8px;background:var(--bg3);color:var(--text2);border:1px solid var(--border)}
+.lab-chip.cl{border-color:var(--c);color:var(--text)}
+.lab-ord{list-style:none;margin:0;padding:0}
+.lab-ord li{display:flex;align-items:center;gap:8px;padding:5px 4px;border-bottom:1px dashed var(--border);cursor:pointer;font-size:13.5px}
+.lab-ord li:hover{background:var(--bg3)}
+.lab-ord li.cur{background:var(--gold-bg)}
+.lab-ord .n{font-family:var(--font-m);font-size:11px;width:30px;text-align:right;color:var(--text3);flex:none}
+.lab-ord .n.main{color:var(--text);font-weight:600}
+.lab-ord .t{flex:1;min-width:0}
+.lab-ord .t small{color:var(--text3);font-size:11.5px}
+.lab-ord .mk{width:12px;height:12px;border-radius:50%;flex:none;box-sizing:border-box;border:2px solid var(--text3)}
+.lab-ord .mk.read{background:var(--teal2);border-color:var(--teal2)}
+.lab-ord .mk.own{border-color:var(--gold2);background:color-mix(in srgb,var(--gold2) 35%,transparent)}
+.lab-ord .mk.need{border-color:var(--coral)}
+.lab-ord .mk.unpub{border-style:dashed}
+.lab-ord .div{font-family:var(--font-m);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);cursor:default;border-bottom:none;padding-top:10px}
+.lab-ord .div:hover{background:none}
+.lab-next{background:var(--teal-bg);border-radius:8px;padding:7px 10px;font-size:13px;margin:6px 0}
+.lab-acts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.lab-who{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;border-bottom:1px dashed var(--border)}
+.lab-kv{display:grid;grid-template-columns:88px 1fr;gap:3px 10px;font-size:13px}
+.lab-kv dt{color:var(--text3);font-size:12px}
+.lab-kv dd{margin:0}
+.lab-orow{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:5px 0;border-bottom:1px dashed var(--border);font-size:13px;cursor:pointer}
+.lab-orow:hover{background:var(--bg3)}
+.lab-src{font-size:11.5px;color:var(--text3);margin-top:8px}
+.lab-src a{color:var(--text3)}
+/* the awards wall */
+.lab-wall{display:grid;grid-template-columns:54px 1fr 1fr;gap:6px 10px;align-items:start}
+.lab-wall .yr{font-family:var(--font-m);font-size:12px;color:var(--text2);padding-top:8px;text-align:right}
+.lab-wall .hd{font-family:var(--font-m);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);position:sticky;top:calc(var(--hdr-h,48px) + 42px);background:var(--bg);z-index:5;padding:6px 0}
+.lab-cell{min-height:34px}
+.lab-win{display:block;width:100%;text-align:left;border:1px solid var(--border2);border-left:4px solid var(--text3);border-radius:8px;background:var(--bg2);padding:5px 8px;cursor:pointer;font-family:var(--font-b);color:var(--text)}
+.lab-win b{font-weight:600;font-size:13px}
+.lab-win span{display:block;font-size:11.5px;color:var(--text3)}
+.lab-win.s-read{border-left-color:var(--teal2);background:var(--teal-bg)}
+.lab-win.s-shelf{border-left-color:var(--gold2);background:var(--gold-bg)}
+.lab-win.s-tracked{border-left-color:var(--purple)}
+.lab-win.s-none{opacity:.75}
+.lab-win .crown{float:right;font-size:12px;color:var(--gold)}
+.lab-fin{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.lab-fin button{width:12px;height:12px;border-radius:50%;padding:0;cursor:pointer;box-sizing:border-box;border:2px solid var(--text3);background:transparent}
+.lab-fin button.s-read{background:var(--teal2);border-color:var(--teal2)}
+.lab-fin button.s-shelf{background:var(--gold2);border-color:var(--gold2)}
+.lab-fin button.s-tracked{border-color:var(--purple)}
+.lab-wall.unread .lab-win.s-read{opacity:.25}
+@media (max-width:820px){
+  #lab-panel{top:0;width:100vw;z-index:90}
+  .lab-pbody{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+  .lab-nm{max-width:150px}
+  .lab-wall{grid-template-columns:38px 1fr 1fr;gap:5px 6px}
+  .lab-win b{font-size:12px}
+  .lab-hit .lab-opens{display:none}
+  .lab-hit .lab-ht span.lab-o2{display:block;color:var(--teal)}
+}
+@media (min-width:821px){.lab-hit .lab-ht span.lab-o2{display:none}}
 </style>
 </head>
 <body>
@@ -705,6 +831,7 @@ button.ord-chip{border:0;cursor:pointer;line-height:inherit}
     <button onclick="switchSection('buying')">Buying</button>
     <button onclick="switchSection('collecting')">Collecting</button>
     <button onclick="switchSection('log')">Log <span id="log-nav-dot" style="display:none;color:var(--coral)">●</span></button>
+    <button onclick="switchSection('test')">Test</button>
     <button class="bc-btn" onclick="switchSection('bookclub')">Book Club<span class="bc-x"> ✂</span></button>
   </div>
   <div class="h-right">
@@ -1048,7 +1175,7 @@ button.ord-chip{border:0;cursor:pointer;line-height:inherit}
       <button onclick="switchTab('col-awards','collecting')">Awards</button>
     </div>
     <div class="panel" id="tab-col-awards">
-      <div class="sl">Hugo Awards — winners and finalists <span class="ms" style="font-weight:normal">· from Wikidata, refreshed weekly · a source of what to track or read</span></div>
+      <div class="sl">Hugo &amp; Nebula Awards — winners and finalists <span class="ms" style="font-weight:normal">· from Wikidata, refreshed weekly · a source of what to track or read · the two side by side: Test › Awards wall</span></div>
       <div id="aw-bar" style="margin-bottom:10px"></div>
       <div class="mg" id="aw-m"></div>
       <div id="aw-list"></div>
@@ -1178,6 +1305,28 @@ button.ord-chip{border:0;cursor:pointer;line-height:inherit}
         <div class="sl" style="margin-top:0.5rem">Reading queue — owned, not yet read</div>
         <div class="tw"><table><thead><tr><th>Title</th><th>Author</th><th>Published</th><th>Format</th><th>Publisher</th></tr></thead><tbody id="sr-read-queue"></tbody></table></div>
       </div>
+    </div>
+  </div>
+
+  <!-- TEST (2026-12-19): the sandbox for the Loreful ideas — docs/TEST.md -->
+  <div id="sec-test" style="display:none">
+    <div class="tab-nav">
+      <button class="active" onclick="switchTab('labexplore','test')">Explore</button>
+      <button onclick="switchTab('labawards','test')">Awards wall</button>
+    </div>
+    <div class="panel active" id="tab-labexplore">
+      <div class="lab-find"><input id="lab-q" class="log-search" type="search" placeholder="Search everything — a book, series, universe, author, shop or order, ISBN…" autocomplete="off" enterkeyhint="search" oninput="labSearchInput(this)" onkeydown="labSearchKey(event)"></div>
+      <div id="lab-hits" class="lab-hits"></div>
+      <div class="ms" style="margin-bottom:.4rem">A test page: nothing here replaces a tab yet. Each hit says what it is and what tapping it opens; Map, Overview and List are the same series and standalones three ways.</div>
+      <div id="lab-bar"></div>
+      <div id="lab-note" class="ms" style="margin-bottom:.6rem"></div>
+      <div id="lab-view"></div>
+    </div>
+    <div class="panel" id="tab-labawards">
+      <div class="sl">Hugo and Nebula — the winner of each year as a tile, the finalists as dots</div>
+      <div id="lab-aw-bar"></div>
+      <div class="mg" id="lab-aw-m"></div>
+      <div id="lab-aw"></div>
     </div>
   </div>
 
@@ -1678,8 +1827,12 @@ function pageStatsFor(){
 // there and do we have them"). Wikidata answers the series question; the
 // register answers "which we have"; Track hands a series to track_series
 // (proposals on the Proposed tab) or a standalone to the Books add form.
-let awF={cat:'novel',winners:false,missing:false,q:''};
+// Nebulas beside the Hugos (2026-12-19): the award is a chip of its own;
+// Best Series is a Hugo category only
+let awF={award:'hugo',cat:'novel',winners:false,missing:false,q:''};
+const AW_AWARDS=[['hugo','Hugo'],['nebula','Nebula']];
 const AW_CATS=[['novel','Best Novel'],['novella','Best Novella'],['series','Best Series']];
+const awCats=()=>AW_CATS.filter(c=>awF.award==='hugo'||c[0]!=='series');
 function awSeriesStats(name,owner){
   const nl=t=>(t||'').toLowerCase().replace(/^\s*(the|a|an)\s+/,'').replace(/\s+(series|saga|trilogy)$/,'').replace(/[^a-z0-9]/g,'');
   const k=nl(name);if(!k)return null;
@@ -1687,18 +1840,18 @@ function awSeriesStats(name,owner){
   if(!rows.length)return null;
   return{total:rows.length,read:rows.filter(b=>b.read).length,owned:rows.filter(b=>b.owned).length,owner:rows[0].owner||'butthead'};
 }
-function awFilter(k,v){if(k==='q')awF.q=v;else if(k==='cat')awF.cat=v;else awF[k]=!awF[k];const keep=k==='q';const el=keep?document.getElementById('aw-q'):null;const pos=el?el.selectionStart:0;renderAwards();if(keep){const q=document.getElementById('aw-q');if(q){q.focus();q.setSelectionRange(pos,pos);}}}
+function awFilter(k,v){if(k==='q')awF.q=v;else if(k==='cat')awF.cat=v;else if(k==='award'){awF.award=v;if(!awCats().some(c=>c[0]===awF.cat))awF.cat='novel';}else awF[k]=!awF[k];const keep=k==='q';const el=keep?document.getElementById('aw-q'):null;const pos=el?el.selectionStart:0;renderAwards();if(keep){const q=document.getElementById('aw-q');if(q){q.focus();q.setSelectionRange(pos,pos);}}}
 function renderAwards(){
   const bar=document.getElementById('aw-bar'),list=document.getElementById('aw-list'),m=document.getElementById('aw-m');if(!bar)return;
-  const all=(G.awards||[]).filter(a=>a.cat===awF.cat),q=awF.q.toLowerCase();
+  const all=(G.awards||[]).filter(a=>(a.award||'hugo')===awF.award&&a.cat===awF.cat),q=awF.q.toLowerCase();
   const have=a=>!!a.bookTitle||(a.cat==='series'&&!!a.regSeries);
   const rows=all.filter(a=>!awF.winners||a.result==='winner').filter(a=>!awF.missing||!have(a))
     .filter(a=>!q||(a.title+' '+a.author+' '+a.seriesName).toLowerCase().includes(q))
     .sort((a,b)=>b.year-a.year||(b.result==='winner')-(a.result==='winner')||a.title.localeCompare(b.title));
-  bar.innerHTML=`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px">${AW_CATS.map(([v,l])=>`<button class="pchip${awF.cat===v?' on':''}" data-v="${v}" onclick="awFilter('cat',this.dataset.v)">${l}</button>`).join('')}<span class="ms" style="margin:0 4px">·</span><button class="pchip${awF.winners?' on':''}" onclick="awFilter('winners')">🏆 Winners only</button><button class="pchip${awF.missing?' on':''}" onclick="awFilter('missing')">Not in the register</button></div>
+  bar.innerHTML=`<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px">${AW_AWARDS.map(([v,l])=>`<button class="pchip${awF.award===v?' on':''}" data-v="${v}" onclick="awFilter('award',this.dataset.v)">${l}</button>`).join('')}<span class="ms" style="margin:0 4px">·</span>${awCats().map(([v,l])=>`<button class="pchip${awF.cat===v?' on':''}" data-v="${v}" onclick="awFilter('cat',this.dataset.v)">${l}</button>`).join('')}<span class="ms" style="margin:0 4px">·</span><button class="pchip${awF.winners?' on':''}" onclick="awFilter('winners')">🏆 Winners only</button><button class="pchip${awF.missing?' on':''}" onclick="awFilter('missing')">Not in the register</button></div>
     <input id="aw-q" class="log-search" style="margin:0;max-width:420px;font-size:14px;padding:8px 12px" placeholder="title, author or series" value="${esc(awF.q)}" oninput="awFilter('q',this.value)">`;
   const inReg=all.filter(have).length,read=all.filter(a=>a.bookRead).length,winners=all.filter(a=>a.result==='winner'),wRead=winners.filter(a=>a.bookRead).length;
-  m.innerHTML=mH(fmt(all.length),AW_CATS.find(c=>c[0]===awF.cat)[1],`${all.length?all[all.length-1].year:''}–${all.length?all[0].year:''}`)+mH(fmt(inReg),'In the register',awF.cat==='series'?'series we track':'books we have or track','t')+(awF.cat!=='series'?mH(fmt(read),'Read',`${wRead} of ${winners.length} winners`,'t'):'')+mH(fmt(all.length-inReg),'Not in the register','candidates to track','c');
+  m.innerHTML=mH(fmt(all.length),(awF.award==='nebula'?'Nebula ':'Hugo ')+AW_CATS.find(c=>c[0]===awF.cat)[1],`${all.length?all[all.length-1].year:''}–${all.length?all[0].year:''}`)+mH(fmt(inReg),'In the register',awF.cat==='series'?'series we track':'books we have or track','t')+(awF.cat!=='series'?mH(fmt(read),'Read',`${wRead} of ${winners.length} winners`,'t'):'')+mH(fmt(all.length-inReg),'Not in the register','candidates to track','c');
   let lastYear=null;
   list.innerHTML=rows.map((a,i)=>{
     const hdr=a.year!==lastYear?`<div class="tbr-uni" style="position:static;margin:14px 0 6px">${a.year}</div>`:'';lastYear=a.year;
@@ -1715,13 +1868,13 @@ function renderAwards(){
     const trackSeries=sName&&!(st&&st.total>=(a.seriesTotal||1))?(LOG.trackQueued(sName)?'<span class="badge b-gold">series queued</span>':`<button class="log-act" data-s="${esc(sName)}" data-a="${esc(a.author)}" onclick="LOG.awardTrackSeries(this.dataset.s,this.dataset.a)" title="ask jerry for every book of the series — proposals, nothing enters the register without you">🔍 Track series</button>`):'';
     const trackBook=a.cat!=='series'&&!a.bookTitle?`<button class="log-act" data-i="${i}" onclick="awTrackBook(${i})" title="add it to the register as tracked — the Books form opens prefilled">＋ Track book</button>`:'';
     return`${hdr}<div class="log-item"><div class="log-item-hd"><div class="log-item-info"><div class="log-item-title">${a.result==='winner'?'🏆 ':''}${esc(a.title)} <span class="ms" style="font-weight:normal">${esc(a.author)}${a.pubYear?' · '+esc(a.pubYear):''}</span></div><div class="log-item-meta">${series}</div></div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end">${a.result==='winner'?'<span class="badge b-gold">winner</span>':'<span class="badge b-gray">finalist</span>'}${status}${trackSeries}${trackBook}</div></div></div>`;
-  }).join('')||'<div class="ms">Nothing matches.</div>';
+  }).join('')||`<div class="ms">${!all.length&&awF.award==='nebula'?'No Nebula rows in this bundle yet — jerry fetches them with the Hugos (Sundays 02:50).':'Nothing matches.'}</div>`;
   G._awRows=rows;
 }
 function awTrackBook(i){
   const a=(G._awRows||[])[i];if(!a)return;
   LOG.prefillAdd({title:a.title,author:a.author,series:a.regSeries||a.seriesName||'',seq:a.seriesPos||'',owner:soloOwner(),status:'wish',
-    note:`Hugo ${a.year} ${a.result} (Best ${a.cat[0].toUpperCase()+a.cat.slice(1)}) — prefilled from Wikidata; check series, genre and media, then Add (tracked, not owned)`});
+    note:`${a.award==='nebula'?'Nebula':'Hugo'} ${a.year} ${a.result} (Best ${a.cat[0].toUpperCase()+a.cat.slice(1)}) — prefilled from Wikidata; check series, genre and media, then Add (tracked, not owned)`});
 }
 // Replacement value for insurance (migration 032): list prices Google Books
 // knows for the owned books, totalled per owner — the one place a price
@@ -5381,12 +5534,13 @@ function setOwner(o){
 }
 
 // Section → default tab mapping
-const SEC_DEFAULT={home:'home',tracking:'overview',reading:'tbr',buying:'libgrowth',collecting:'col-fr',bookclub:'flyer',log:'logbook'};
+const SEC_DEFAULT={home:'home',tracking:'overview',reading:'tbr',buying:'libgrowth',collecting:'col-fr',bookclub:'flyer',log:'logbook',test:'labexplore'};
 
 function switchSection(sec,tab){
+  if(sec!=='test'&&typeof labClose==='function')labClose();
   curSec=sec;
   document.querySelectorAll('.sec-nav button').forEach(b=>{const oc=b.getAttribute('onclick');if(oc)b.classList.toggle('active',oc.includes("'"+sec+"'"));});
-  ['home','tracking','reading','buying','collecting','bookclub','log'].forEach(s=>{const el=document.getElementById('sec-'+s);if(el)el.style.display=s===sec?'block':'none';});
+  ['home','tracking','reading','buying','collecting','bookclub','log','test'].forEach(s=>{const el=document.getElementById('sec-'+s);if(el)el.style.display=s===sec?'block':'none';});
   const targetTab=tab||SEC_DEFAULT[sec];
   // Only the flyer itself hides the chrome; the section's other tabs keep
   // the header and nav so there is always a way back.
@@ -5471,8 +5625,8 @@ function restoreFromHash(){
   // Log › Orders moved to Buying › Orders (2026-12-02): old bookmarks and
   // the widget's last link land there
   if(tab==='logorders'){switchSection('buying','bookmail');return;}
-  const validSecs=new Set(['home','tracking','reading','buying','collecting','bookclub','log']);
-  const validTabs=new Set(['home','overview','bytype','genre','universe','register','rooms','tbr','plan','history','thisyear','completion','byseries','toread','comingup','bookmail','toacquire','someday','libgrowth','buythisyear','col-fr','col-dl','col-sr','flyer','bnauthors','logbook','logpending','logproposed','logmeta','logsheet','col-awards']);
+  const validSecs=new Set(['home','tracking','reading','buying','collecting','bookclub','log','test']);
+  const validTabs=new Set(['home','overview','bytype','genre','universe','register','rooms','tbr','plan','history','thisyear','completion','byseries','toread','comingup','bookmail','toacquire','someday','libgrowth','buythisyear','col-fr','col-dl','col-sr','flyer','bnauthors','logbook','logpending','logproposed','logmeta','logsheet','col-awards','labexplore','labawards']);
   const validFRTabs=new Set(['fr-overview','fr-series','fr-completion']);
   const validDLTabs=new Set(['dl-overview','dl-series','dl-completion']);
   const validSRTabs=new Set(['sr-overview','sr-publisher','sr-completion']);
@@ -5537,6 +5691,8 @@ function renderTabInner(id){
   else if(id==='logsheet')LOG.renderSheet();
   else if(id==='logmeta')LOG.renderMeta();
   else if(id==='col-awards')renderAwards();
+  else if(id==='labexplore')renderLabExplore();
+  else if(id==='labawards')renderLabAwards();
   else if(id==='col-fr'){if(!colEmpty('col-fr','Forgotten Realms',(G.frBooks||[]).length))switchFRTab('fr-overview');}
   else if(id==='col-dl'){if(!colEmpty('col-dl','Dragonlance',((G.dlData||{}).books||[]).length))switchDLTab('dl-overview');}
   else if(id==='col-sr'){if(!colEmpty('col-sr','Shadowrun',((G.srData||{}).books||[]).length))switchSRTab('sr-overview');}
@@ -9924,6 +10080,652 @@ const SUGG=(()=>{
   }
   return{on};
 })();
+
+// ── TEST (2026-12-19): a sandbox beside the real tabs ─────────────────────
+// John, after the Loreful look: "let's try a test page just to see what that
+// could be rather than overwriting what we have now". Here:
+// - one search that says what each hit is and what it opens (a book, a
+//   series, a universe, an author, an order or box, an award entry, the Plan);
+// - a detail panel at the right (a full sheet on a phone) with ‹ › stepping
+//   through whatever list opened it and ‹ Back through what it drilled into;
+// - Map (first publication, by decade) · Overview (clusters) · List over the
+//   same "stars": a series, or a standalone book;
+// - the Hugo/Nebula wall (Test › Awards wall).
+// Reads the bundle like every tab, plus data/facets.json (hydrate_meta.py on
+// jerry: Open Library + Wikidata) for the clusters and the panel's About.
+// The panel's buttons are the usual Log events; nothing else writes.
+// docs/TEST.md.
+const LAB={facets:null,fCounts:null,fAt:'',fBusy:false,fTried:false,view:'map',scope:'all',trail:'',sortK:'year',sortD:1,listMax:400,
+  q:'',hits:[],stack:[],list:[],idx:-1,model:null,mkey:'',awCat:'novel',awDouble:false,awUnread:false,actOpen:''};
+async function labLoadFacets(){
+  if(LAB.facets||LAB.fBusy||LAB.fTried)return;
+  LAB.fBusy=true;
+  try{const r=await fetch('data/facets.json?v='+Date.now(),{cache:'no-store'});
+    if(r.ok){const j=await r.json();LAB.facets=j.books||{};LAB.fN=Object.keys(LAB.facets).length;LAB.fAt=j.generated_at||'';LAB.fCounts=j.counts||null;LAB.model=null;}}
+  catch(e){console.warn('facets.json',e);}
+  LAB.fBusy=false;LAB.fTried=true;
+  if(curSec==='test'){rendered.delete(curTab);renderTab(curTab);rendered.add(curTab);}
+}
+function labF(b){return(LAB.facets&&b&&b.id&&LAB.facets[b.id])||{};}
+// a folded work (Both) answers for its copies; the register object for actions
+function labCopies(b){return b&&b.copiesOf&&b.copiesOf.length?b.copiesOf:[b];}
+
+// ── families and clusters ─────────────────────────────────────────────────
+// John, 2026-12-19: "I don't necessarily know we need similar by rather than
+// just the genre or subgenre, but let's at least get that clustering". A
+// book lands in a family by the register's genre and media, then in the
+// family cluster whose words its facets carry most: Wikidata / Open Library
+// genres and forms count 3, the register's own sub-genre 4, a subject
+// heading or franchise 1; it takes 2 to leave the family's "other". A word
+// ending in * is a stem ("dystopi*" catches dystopia and dystopian). A
+// series takes the cluster most of its books have, "other" only when
+// nothing else. Suggestions only: the register's genre and sub-genre stay.
+const LAB_FAM={fantasy:{l:'Fantasy',c:'#4a7ab5'},scifi:{l:'Science fiction',c:'#2a8a7e'},horror:{l:'Horror',c:'#7a5ab5'},
+  fiction:{l:'Other fiction',c:'#b0802a'},nonfiction:{l:'Nonfiction',c:'#8a6a4a'},comics:{l:'Comics & manga',c:'#c4614a'},ttrpg:{l:'Tabletop RPG',c:'#6a7a5a'}};
+const LAB_FAM_ORDER=['fantasy','scifi','horror','fiction','nonfiction','comics','ttrpg'];
+const LAB_CL=[
+  ['epic','fantasy','Epic & high fantasy','#3f6fae','epic fantasy|fantasy, epic|high fantasy|heroic fantasy|epic|quests*|imaginary wars and battles|mythopoeia'],
+  ['grim','fantasy','Grimdark & dark fantasy','#4a4f6e','grimdark|dark fantasy|fantasy, dark|low fantasy|military fantasy|fantasy, military|mercenar*|assassin*|gothic fantasy|fantasy, gothic'],
+  ['sword','fantasy','Sword & sorcery','#7a6a4a','sword and sorcery|sword & sorcery|barbarian*'],
+  ['urban','fantasy','Urban & paranormal','#5a6ab5','urban fantasy|fantasy, urban|contemporary fantasy|fantasy, contemporary|paranormal|vampire*|werewol*|private investigators|magicians'],
+  ['comic','fantasy','Comic & cozy fantasy','#c9a84c','humorous*|humor|comic fantasy|fantasy, humorous|satir*|cozy|discworld|parod*|comedy'],
+  ['myth','fantasy','Myth, fairy tale & retelling','#9a6ab0','mytholog*|myths|fairy tale*|fairy-tale*|folklore|legends|retelling*|arthurian*|gods|fables|mythic'],
+  ['histfan','fantasy','Historical & gaslamp fantasy','#8a5a3a','historical fantasy|fantasy, historical|alternative histor*|alternate histor*|gaslamp|flintlock|napoleonic|regency|steampunk'],
+  ['romantasy','fantasy','Romantasy','#c45a8a','romantasy|fantasy romance|romance, fantasy|romantic fantasy|paranormal romance|romance|love stories|spicy'],
+  ['litrpg','fantasy','LitRPG & progression','#4a9b8e','litrpg|gamelit|progression fantasy|role playing|video game*|virtual reality'],
+  ['yafan','fantasy','YA & coming of age','#6a9ad0','young adult*|juvenile fantasy|juvenile fiction|children*|coming of age|boarding school*|schools|teen*'],
+  ['tiein','fantasy','Shared worlds & tie-ins','#6a7a5a','forgotten realms|dragonlance|dungeons & dragons|dungeons and dragons|warhammer*|magic: the gathering|shadowrun|warcraft|pathfinder|eberron|ravenloft'],
+  ['fanother','fantasy','Fantasy — other','#8aa0c0',''],
+  ['opera','scifi','Space opera','#1f7a6e','space opera|science fiction, space opera|galactic empire*|interstellar*|space colonies|space ships|spaceships|interplanetary voyages'],
+  ['milsf','scifi','Military SF','#3a5a4a','military science fiction|science fiction, military|space warfare|soldiers|military|marines'],
+  ['dysto','scifi','Dystopia & post-apocalypse','#8a6a2a','dystopi*|post-apocalyptic|apocalyptic|end of the world|pandemic*|survival|zombie*|science fiction, apocalyptic|totalitarian*'],
+  ['cyber','scifi','Cyberpunk & near future','#2a6a9a','cyberpunk|artificial intelligence|androids|robots|hackers|virtual reality|biopunk|near future|techno-thriller*|cyborgs|computers'],
+  ['contact','scifi','Hard SF & first contact','#2a9a8a','hard science fiction|first contact|alien contact|extraterrestrial*|life on other planets|aliens|space exploration|human-alien encounters|mars \\(planet\\)|colonization|science fiction, hard science fiction|science fiction, alien contact'],
+  ['time','scifi','Time travel & other worlds','#6a5ab0','time travel|alternative histor*|alternate histor*|parallel universe*|multiverse|science fiction, time travel'],
+  ['comicsf','scifi','Comic SF','#c9a84c','humorous*|humor|satir*|comedy|parod*|science fiction, humorous'],
+  ['tieinsf','scifi','Star Wars & shared universes','#5a7a6a','star wars|star trek|warhammer 40*|halo|mass effect|doctor who|battletech'],
+  ['sfother','scifi','Sci-fi — other','#8abab0',''],
+  ['cosmic','horror','Cosmic horror','#4a3a6a','cosmic horror|lovecraft*|cthulhu|weird fiction|eldritch'],
+  ['supernat','horror','Supernatural horror','#8a5ab5','ghost*|haunted*|demon*|possession|vampire*|occult*|supernatural|witch*'],
+  ['horother','horror','Horror — other','#b0a0c8',''],
+  ['mystery','fiction','Mystery & thriller','#8a4a2a','mystery|mysteries|detective*|crime|thriller*|suspense|espionage|spy|spies|murder'],
+  ['histfic','fiction','Historical fiction','#a0702a','historical fiction|historical novel*|history'],
+  ['romance','fiction','Romance','#c45a8a','romance|love stories|romantic'],
+  ['classic','fiction','Classics','#7a6a5a','classic*|classics'],
+  ['literary','fiction','Literary & general','#c8a060',''],
+  ['history','nonfiction','History','#7a5a3a','history|histories|world war*|wars|civil war|military history|civilization|ancient|medieval|empire*'],
+  ['science','nonfiction','Science & nature','#3a7a5a','science|sciences|physics|biology|evolution|astronom*|cosmolog*|mathemati*|nature|medicine|neuro*|brain|quantum*|chemistry|ecology|universe'],
+  ['mind','nonfiction','Mind, philosophy & belief','#6a5a8a','philosoph*|psycholog*|religion*|mytholog*|spiritual*|mystic*|ethic*|buddhis*|christian*|stoic*|meditation|consciousness'],
+  ['lives','nonfiction','Lives & memoir','#9a6a4a','biograph*|autobiograph*|memoir*'],
+  ['society','nonfiction','Society & ideas','#5a6a7a','econom*|politic*|sociolog*|social*|culture|language*|linguistic*|sex|sexual*|relationship*|business|self-help|communication'],
+  ['craft','nonfiction','Craft, games & art','#a07a4a','art|arts|drawing|writing|authorship|games|game design|role playing games|cook*|music|film*|design'],
+  ['nfother','nonfiction','Nonfiction — other','#c0aa90',''],
+  ['superhero','comics','Superhero comics','#c4614a',''],
+  ['manga','comics','Manga','#d0806a',''],
+  ['comics','comics','Comics & graphic novels','#a05a4a',''],
+  ['ttrpg','ttrpg','Tabletop RPG','#6a7a5a',''],
+];
+const LAB_CLI={},LAB_CLX={},LAB_OTHER={fantasy:'fanother',scifi:'sfother',horror:'horother',fiction:'literary',nonfiction:'nfother',comics:'comics',ttrpg:'ttrpg'};
+LAB_CL.forEach(([id,fam,l,c,kw],i)=>{
+  const re=kw?new RegExp(kw.split('|').map(k=>k.endsWith('*')?'\\b'+k.slice(0,-1)+'\\w*':'\\b'+k+'\\b').join('|'),'i'):null;
+  LAB_CLI[id]={id,fam,l,c,re,i};(LAB_CLX[fam]=LAB_CLX[fam]||[]).push(LAB_CLI[id]);});
+const LAB_TIEIN=new Set(['forgottenrealms','dragonlance','shadowrun','warhammer','warhammerfantasy','magicthegathering','pathfinder','eberron','ravenloft','greyhawk','worldofwarcraft','dungeonsdragons']);
+const LAB_TIEIN_SF=new Set(['starwars','startrek','warhammer40k','warhammer40000','halo','masseffect','battletech','doctorwho']);
+const LAB_DISCWORLD=/^(city watch|rincewind|witches|death|tiffany aching|industrial revolution|moist von lipwig)$/i;
+function labFamily(b){
+  const g=thNk(b.type),sg=(b.subGenre||'').toLowerCase(),m=b.media||'';
+  if(/ttrpg/.test(sg))return'ttrpg';
+  if(m==='Manga'||m==='Comics'||m==='Graphic Novel'||m==='GN'||g==='superhero'||g==='comics'||g==='graphicnovel')return'comics';
+  if(g.includes('horror'))return'horror';
+  if(g==='scifi'||g==='sciencefiction'||g==='sciencefantasy')return'scifi';
+  if(g.includes('fantasy')||g==='romantasy')return'fantasy';
+  if(g==='nonfiction'||g==='history'||g==='philosophy')return'nonfiction';
+  return'fiction';
+}
+// One book's evidence: its family, and either a cluster it belongs to
+// outright (TTRPG, manga, a game-world tie-in, Discworld) or a score per
+// cluster from its facets.
+function labScore(b){
+  const fam=labFamily(b);
+  if(fam==='ttrpg')return{fam,direct:'ttrpg'};
+  if(fam==='comics')return{fam,direct:b.media==='Manga'?'manga':(thNk(b.type)==='superhero'?'superhero':'comics')};
+  const uni=thNk(b.universe);
+  if(fam==='fantasy'&&(uni==='discworld'||LAB_DISCWORLD.test((b.subGenre||'').trim())))return{fam,direct:'comic'};
+  if(fam==='fantasy'&&LAB_TIEIN.has(uni))return{fam,direct:'tiein'};
+  if(fam==='scifi'&&LAB_TIEIN_SF.has(uni))return{fam,direct:'tieinsf'};
+  const f=labF(b),strong=[...(f.g||[]),...(f.f||[])],weak=[...(f.s||[]),...(f.fr||[])],reg=(b.subGenre||'').split(',').map(x=>x.trim()).filter(Boolean);
+  const sc={};
+  for(const c of LAB_CLX[fam]||[]){
+    if(!c.re)continue;
+    let v=0;for(const x of strong)if(c.re.test(x))v+=3;for(const x of reg)if(c.re.test(x))v+=4;for(const x of weak)if(c.re.test(x))v+=1;
+    if(v)sc[c.id]=v;
+  }
+  return{fam,sc};
+}
+function labPick(fam,sc){let best=null,bs=0;for(const c of LAB_CLX[fam]||[]){const v=sc[c.id]||0;if(v>bs){bs=v;best=c.id;}}return bs>=2?best:LAB_OTHER[fam];}
+function labClusterOf(b){const r=labScore(b);return r.direct||labPick(r.fam,r.sc||{});}
+// A series: its most common family; a cluster held outright when half its
+// books say so, else the scores summed over its books
+function labClusterOfSeries(books){
+  const rs=books.map(labScore),fc={};rs.forEach(r=>fc[r.fam]=(fc[r.fam]||0)+1);
+  const fam=Object.keys(fc).sort((a,b)=>fc[b]-fc[a]||LAB_FAM_ORDER.indexOf(a)-LAB_FAM_ORDER.indexOf(b))[0];
+  const dir=rs.filter(r=>r.fam===fam&&r.direct).map(r=>r.direct);
+  if(dir.length*2>=rs.length){const dc={};dir.forEach(d=>dc[d]=(dc[d]||0)+1);return Object.keys(dc).sort((a,b)=>dc[b]-dc[a])[0];}
+  const sum={};rs.filter(r=>r.fam===fam&&r.sc).forEach(r=>{for(const k in r.sc)sum[k]=(sum[k]||0)+r.sc[k];});
+  return labPick(fam,sum);
+}
+const labIsOther=id=>Object.values(LAB_OTHER).includes(id)&&!['comics','ttrpg'].includes(id);
+
+// ── the stars: a series, or a standalone book ─────────────────────────────
+// First publication: Wikidata's year when it has one (curated — the
+// register's FirstPub is the earliest year ANY source gave, and has picked
+// up strays: Virtual Light as 1743, The Talisman as 1925), else the
+// register's, else Open Library's.
+function labYear(b){const f=labF(b);return+f.yw||thPubYear(b)||+f.yo||0;}
+function labBookKey(b){return(b.owner||'butthead')+'|'+thNk(b.title)+'|'+thNk(!b.series||b.series==='Standalones'?'':b.series);}
+function labModel(){
+  const key=OWNER+'|'+(G.works||[]).length+'|'+(LAB.fN||0)+'|'+(BUNDLE&&BUNDLE.generated_at);
+  if(LAB.model&&LAB.mkey===key)return LAB.model;
+  const td=LOG.today(),unpub=b=>tbrRel(b.pubDate,td,td)!=='out';
+  const by=new Map();
+  for(const b of G.works||[]){
+    const o=b.owner||'butthead',real=b.series&&b.series!=='Standalones';
+    const k=real?'s|'+o+'|'+seriesKey(b):'b|'+o+'|'+(b.id||b.title);
+    let s=by.get(k);
+    if(!s){s={key:k,kind:real?'series':'book',name:real?seriesLabel(b):b.title,series:real?b.series:'',owner:o,books:[]};by.set(k,s);}
+    s.books.push(b);
+  }
+  const stars=[],byBook=new Map();
+  for(const s of by.values()){
+    s.books.sort((a,b)=>thSeq(a)-thSeq(b)||labYear(a)-labYear(b)||a.title.localeCompare(b.title));
+    s.n=s.books.length;s.read=s.books.filter(b=>b.read).length;s.owned=s.books.filter(b=>b.owned).length;
+    s.unpub=s.books.filter(unpub).length;s.need=s.books.filter(b=>!b.owned&&!unpub(b)).length;
+    const ys=s.books.map(labYear).filter(Boolean);s.year=ys.length?Math.min(...ys):0;s.last=ys.length?Math.max(...ys):0;
+    s.universe=(s.books.find(b=>b.universe)||{}).universe||'';
+    s.author=[...new Set(s.books.flatMap(b=>peopleOf(b.author)))].slice(0,3).join(', ');
+    s.cluster=labClusterOfSeries(s.books);
+    s.fam=LAB_CLI[s.cluster].fam;
+    s.status=s.unpub===s.n?'unpub':s.read===s.n?'done':s.read?'started':s.owned?'shelf':'need';
+    s.i=stars.length;stars.push(s);
+    for(const b of s.books){byBook.set(labBookKey(b),s);for(const c of labCopies(b))byBook.set(labBookKey(c),s);}
+  }
+  LAB.model={stars,byBook};LAB.mkey=key;
+  return LAB.model;
+}
+function labStarOf(b){return b?labModel().byBook.get(labBookKey(b))||null:null;}
+// the register object behind a book row from anywhere (a theme suggestion is a copy)
+function labBook(b){if(!b)return null;const s=labStarOf(b);if(!s)return b;return s.books.find(x=>labBookKey(x)===labBookKey(b)||labCopies(x).some(c=>labBookKey(c)===labBookKey(b)))||b;}
+function labScoped(){const m=labModel();return LAB.scope==='all'?m.stars:m.stars.filter(s=>s.fam===LAB.scope);}
+
+// ── trails: an ordered walk lit on the map ────────────────────────────────
+// Next up, each Plan theme of this year and next (its books in the order
+// the Plan offers them) and each universe with two series or more, in
+// reading order (thUniverseOrder). Steps are books; a star carries the
+// number of its first step.
+function labTrails(){
+  const o=soloOwner(),cy=new Date().getFullYear(),out=[];
+  const q=queueListFor(o);if(q.length)out.push({id:'next',label:(OWNER_LABEL[o]||o)+'’s Next up',books:q.map(x=>x.b)});
+  for(const y of[cy,cy+1]){
+    let ctx=null;
+    for(const t of themesFor(o,y)){
+      try{ctx=ctx||thContext(o,y);const ev=thEval(t,ctx,cy);const bs=(ev.sugg||[]).filter(b=>b&&b.title).slice(0,24);
+        if(bs.length)out.push({id:'t'+y+'|'+(t.id||t.key),label:y+' · '+(t.label||'a theme'),books:bs});}catch(e){}
+    }
+  }
+  const uni={};for(const b of G.works||[])if(b.universe&&(OWNER==='all'||(b.owner||'butthead')===o))(uni[b.universe]=uni[b.universe]||[]).push(b);
+  Object.keys(uni).sort((a,b)=>a.localeCompare(b)).forEach(u=>{const l=uni[u];if(new Set(l.map(b=>b.series)).size<2)return;
+    out.push({id:'u|'+u,label:'Universe · '+u,books:thUniverseOrder(l)});});
+  return out;
+}
+function labTrail(){if(!LAB.trail)return null;const t=labTrails().find(x=>x.id===LAB.trail);if(!t){LAB.trail='';return null;}
+  const steps=new Map();t.books.forEach((b,i)=>{const s=labStarOf(b);if(s&&!steps.has(s.key))steps.set(s.key,i+1);});
+  return Object.assign({},t,{steps});}
+
+// ── Explore: search · bar · view ──────────────────────────────────────────
+function renderLabExplore(){
+  labLoadFacets();
+  const bar=document.getElementById('lab-bar'),view=document.getElementById('lab-view'),note=document.getElementById('lab-note');if(!bar||!view)return;
+  const m=labModel(),all=m.stars,fams=LAB_FAM_ORDER.filter(f=>all.some(s=>s.fam===f));
+  const chip=(k,v,l,on)=>`<button class="pchip${on?' on':''}" data-v="${esc(v)}" onclick="labSet('${k}',this.dataset.v)">${esc(l)}</button>`;
+  const trails=labTrails();
+  bar.innerHTML=`<div class="lab-bar">${[['map','Map'],['overview','Overview'],['list','List']].map(([v,l])=>chip('view',v,l,LAB.view===v)).join('')}<span class="sep">·</span>${chip('scope','all','All',LAB.scope==='all')}${fams.map(f=>chip('scope',f,LAB_FAM[f].l,LAB.scope===f)).join('')}</div>
+    ${LAB.view==='map'?`<div class="lab-bar"><label class="ms" for="lab-trail">Trail</label><select id="lab-trail" onchange="labSet('trail',this.value)"><option value="">none — every star lit</option>${trails.map(t=>`<option value="${esc(t.id)}"${LAB.trail===t.id?' selected':''}>${esc(t.label)}</option>`).join('')}</select></div>`:''}`;
+  const fc=LAB.fCounts;
+  note.innerHTML=(LAB.fBusy?'Loading the open metadata… ':'')+(fc?`Clusters and the panel's About read the open metadata: ${fmt(fc.with_facets)} of ${fmt(fc.active)} books carry some (Open Library ${fmt(fc.openlibrary)}, Wikidata ${fmt(fc.wikidata)}), as of ${esc((LAB.fAt||'').slice(0,10))}. `:LAB.fTried&&!LAB.facets?'No open metadata yet (data/facets.json) — clusters lean on the register alone. ':'')
+    +'Tap any star, row or dot for its page at the right; ‹ › walks the list it came from.';
+  const scoped=labScoped();
+  try{
+    if(LAB.view==='overview')view.innerHTML=labOverviewHTML(scoped);
+    else if(LAB.view==='list')view.innerHTML=labListHTML(scoped);
+    else view.innerHTML=labMapHTML(scoped,labTrail());
+  }catch(e){console.error('lab view',e);view.innerHTML='<div class="ms">This view hit an error: '+esc(e.message)+'</div>';}
+  if(LAB.q)labSearchRender();
+}
+function labSet(k,v){
+  if(k==='view')LAB.view=v;else if(k==='scope')LAB.scope=v;else if(k==='trail')LAB.trail=v;
+  renderLabExplore();
+  if(k==='trail'&&v){const el=document.querySelector('#lab-view .lab-star.on');if(el)el.scrollIntoView({block:'center',behavior:'smooth'});}
+}
+function labLegend(){
+  const i=(st,c)=>`<i class="${st}" style="${c}"></i>`;
+  return`<div class="lab-legend"><span>${i('','background:#4a7ab5')}read through</span><span>${i('','background:conic-gradient(#4a7ab5 50%,transparent 0)')}started</span><span>${i('','background:color-mix(in srgb,#4a7ab5 22%,transparent)')}on the shelf, unread</span><span>${i('','background:radial-gradient(circle,var(--coral) 0 34%,transparent 38%)')}needed (not owned)</span><span>${i('','border-style:dashed;border-color:var(--text3)')}not out yet</span><span class="ms">colour = cluster · size = books in the series</span></div>`;
+}
+function labStarHTML(s,trail){
+  const sz=s.kind==='book'?8:s.n<3?10:s.n<6?12:s.n<12?15:18;
+  const step=trail&&trail.steps.get(s.key);
+  const cls=trail?(step?' on':' dim'):'';
+  const cl=LAB_CLI[s.cluster];
+  return`<button class="lab-star st-${s.status}${cls}" style="--c:${cl.c};--p:${Math.round(100*s.read/s.n)}%" onclick="labOpenStar(${s.i})" title="${esc(s.name)} — ${esc(cl.l)} · ${s.year||'undated'} · ${s.read}/${s.n} read · ${s.owned} owned"><span class="lab-dot" style="width:${sz}px;height:${sz}px"></span><span class="lab-nm">${esc(s.name)}</span>${step?`<span class="lab-step">${step}</span>`:''}</button>`;
+}
+function labMapHTML(stars,trail){
+  const dec=y=>!y?0:y<1950?1940:Math.floor(y/10)*10;
+  const bands=new Map();for(const s of stars){const k=dec(s.year);if(!bands.has(k))bands.set(k,[]);bands.get(k).push(s);}
+  const keys=[...bands.keys()].sort((a,b)=>(a===0)-(b===0)||a-b);
+  const label=k=>k===0?'Undated':k===1940?'Before 1950':k+'s';
+  const ord=s=>LAB_FAM_ORDER.indexOf(s.fam)*100+LAB_CLI[s.cluster].i;
+  LAB._mapOrder=[];
+  const bandsHTML=keys.map(k=>{
+    const l=bands.get(k).sort((a,b)=>a.year-b.year||ord(a)-ord(b)||a.name.localeCompare(b.name));
+    l.forEach(s=>LAB._mapOrder.push(s.i));
+    const done=l.filter(s=>s.status==='done').length,books=l.reduce((t,s)=>t+s.n,0);
+    return`<section class="lab-band" id="lab-band-${k}"><div class="lab-band-h">${label(k)} <span class="ms">· ${l.length} star${l.length===1?'':'s'} · ${books} book${books===1?'':'s'} · ${done} read through</span></div><div class="lab-stars">${l.map(s=>labStarHTML(s,trail)).join('')}</div></section>`;
+  }).join('');
+  let trailHTML='';
+  if(trail){
+    const steps=trail.books.slice(0,60);
+    LAB._trailBooks=steps;
+    trailHTML=`<div class="lab-trail"><b>${esc(trail.label)}</b> <span class="ms">· ${trail.books.length} step${trail.books.length===1?'':'s'} · the lit stars carry the number of their first step</span>
+      <ol>${steps.map((b,i)=>`<li class="${b.read?'done':''}"><button onclick="labOpenTrailStep(${i})">${esc(b.title)}</button>${b.series&&b.series!=='Standalones'?` <span class="ms">${esc(b.series)}${b.seq?' #'+esc(b.seq):''}</span>`:''}</li>`).join('')}</ol></div>`;
+  }
+  return trailHTML+labLegend()+`<div class="lab-jump">${keys.map(k=>`<button class="pchip" onclick="labJump('${k}')">${label(k)}</button>`).join('')}</div>`+bandsHTML;
+}
+function labJump(k){const el=document.getElementById('lab-band-'+k);if(el)el.scrollIntoView({block:'start',behavior:'smooth'});}
+function labOverviewHTML(stars){
+  const by={};for(const s of stars)(by[s.cluster]=by[s.cluster]||[]).push(s);
+  return labLegend()+LAB_FAM_ORDER.filter(f=>LAB.scope==='all'||LAB.scope===f).map(f=>{
+    const cl=(LAB_CLX[f]||[]).filter(c=>by[c.id]).sort((a,b)=>labIsOther(a.id)-labIsOther(b.id)||by[b.id].length-by[a.id].length);
+    if(!cl.length)return'';
+    return`<div class="lab-fam"><div class="sl">${esc(LAB_FAM[f].l)} <span class="ms">· ${cl.reduce((t,c)=>t+by[c.id].length,0)} stars</span></div><div class="lab-cl-grid">${cl.map(c=>{
+      const l=by[c.id].sort((a,b)=>(a.year||9999)-(b.year||9999)||a.name.localeCompare(b.name));
+      const books=l.reduce((t,s)=>t+s.n,0),read=l.reduce((t,s)=>t+s.read,0);
+      const top=l.slice().sort((a,b)=>b.n-a.n||b.read-a.read).slice(0,4);
+      return`<div class="lab-cl" style="--c:${c.c}"><div class="lab-cl-h"><b>${esc(c.l)}</b><span class="ms">${l.length} · ${books} book${books===1?'':'s'} · ${pct(read,books)} read</span></div>
+        <div class="lab-cl-dots">${l.map(s=>`<button class="lab-cd st-${s.status}${s.n>=6?' big':''}" style="--c:${c.c};--p:${Math.round(100*s.read/s.n)}%" title="${esc(s.name)} · ${s.year||'undated'} · ${s.read}/${s.n} read" onclick="labOpenStar(${s.i},'cluster')"></button>`).join('')}</div>
+        <div class="lab-cl-top ms">${top.map(s=>`<button onclick="labOpenStar(${s.i},'cluster')">${esc(s.name)}</button>`).join(' · ')}</div></div>`;
+    }).join('')}</div></div>`;
+  }).join('');
+}
+const LAB_ST_ORDER={started:0,shelf:1,need:2,unpub:3,done:4};
+const LAB_ST_LABEL={done:'read through',started:'started',shelf:'on the shelf',need:'needed',unpub:'not out yet'};
+function labListHTML(stars){
+  const k=LAB.sortK,d=LAB.sortD;
+  const val={name:s=>s.name.toLowerCase(),author:s=>(s.author||'').toLowerCase(),year:s=>s.year||9999,cluster:s=>LAB_CLI[s.cluster].l,n:s=>s.n,read:s=>s.read/s.n,status:s=>LAB_ST_ORDER[s.status]};
+  const l=stars.slice().sort((a,b)=>{const x=val[k](a),y=val[k](b);return((x<y?-1:x>y?1:0)*d)||a.name.localeCompare(b.name);});
+  LAB._listOrder=l.map(s=>s.i);
+  const th=(key,lab,cls)=>`<th class="${cls||''}" style="cursor:pointer" onclick="labSort('${key}')">${lab}${k===key?(d>0?' ▲':' ▼'):''}</th>`;
+  return`<div class="ms" style="margin-bottom:6px">${l.length} stars — tap a heading to sort, a row for its page.</div><div class="tw"><table class="lab-tbl"><thead><tr>${th('name','Series / book')}${th('author','Author')}${th('year','First','nr')}${th('cluster','Cluster')}${th('n','Books','nr')}${th('read','Read','nr')}<th class="nr">Owned</th>${th('status','State')}</tr></thead><tbody>${l.slice(0,LAB.listMax).map(s=>{const c=LAB_CLI[s.cluster];
+    return`<tr style="cursor:pointer" onclick="labOpenStar(${s.i},'list')"><td><span class="st-${s.status}" style="--c:${c.c};--p:${Math.round(100*s.read/s.n)}%"><span class="lab-dot"></span></span>${esc(s.name)}${OWNER==='all'?` <span class="badge ${s.owner==='goblin'?'b-purple':'b-teal'}" style="font-size:9px">${esc(OWNER_LABEL[s.owner]||s.owner)}</span>`:''}</td><td>${esc(s.author)}</td><td class="nr">${s.year||''}</td><td>${esc(c.l)}</td><td class="nr">${s.n}</td><td class="nr">${s.read}</td><td class="nr">${s.owned}</td><td>${LAB_ST_LABEL[s.status]}</td></tr>`;}).join('')}</tbody></table></div>${l.length>LAB.listMax?`<button class="log-ghost" style="margin-top:8px" onclick="LAB.listMax+=600;renderLabExplore()">Show more (${l.length-LAB.listMax} left)</button>`:''}`;
+}
+function labSort(k){if(LAB.sortK===k)LAB.sortD=-LAB.sortD;else{LAB.sortK=k;LAB.sortD=k==='n'||k==='read'?-1:1;}renderLabExplore();}
+
+// ── one search, every kind ────────────────────────────────────────────────
+// John, 2026-12-19: one search instead of Home's, Register's and Log's —
+// "identifying what could open, whether it's the book detail, the
+// collection detail, whether it's the order history". Every hit says what
+// it is and what tapping it opens.
+const LAB_KIND={book:['📖','Book','book page'],series:['📚','Series','series · reading order'],universe:['🌌','Universe','universe · its series in order'],
+  author:['✍️','Author','their series and books'],order:['📦','Order','order · its books'],box:['📦','Box','Shereen’s box'],
+  award:['🏆','Award','not in the register · track it'],plan:['🗓','Plan','Reading › Plan'],isbn:['🔎','ISBN','look it up · Log › Books'],out:['🌐','Outside','Open Library · Google · Apple (Log › Books)']};
+function labSearchInput(el){LAB.q=(el.value||'').trim();clearTimeout(LAB._qt);LAB._qt=setTimeout(labSearchRender,140);}
+function labSearchKey(e){
+  if(e.key==='Enter'){e.preventDefault();if(LAB.hits.length)labOpenHit(0);}
+  else if(e.key==='Escape'){e.target.value='';LAB.q='';labSearchRender();}
+}
+function labSearchHits(q){
+  const out=[],nl=s=>(s||'').toLowerCase().replace(/[^a-z0-9]/g,''),nq=nl(q);if(nq.length<2)return out;
+  const owners=hfOwners(),words=hfWords(q);
+  const digits=q.replace(/[\s-]/g,'');
+  if(/^\d{9}[\dXx]$|^\d{13}$/.test(digits)){
+    const hit=(G.isbnMap||{})[digits.toUpperCase()];
+    const b=hit&&(G.allIndBooks||[]).find(x=>(x.owner||'butthead')===hit.owner&&x.title===hit.title);
+    out.push(b?{kind:'book',b:labBook(b),why:'this ISBN is on file'}:{kind:'isbn',isbn:digits});
+  }
+  const m=labModel(),qd=queuedBooks(),rdg=new Set(tbrReadingNow(hfNk,owners).map(r=>r.reg).filter(Boolean));
+  hfRegister(q,owners).slice(0,8).forEach(b=>out.push({kind:'book',b:labBook(b),st:!b.read&&rdg.has(b)?'reading now':!b.read&&qd.has(b)?'on Next up':''}));
+  const has=t=>{const h=(t||'').toLowerCase().replace(/&/g,' and ');return words.every(w=>h.includes(w));};
+  m.stars.filter(s=>s.kind==='series'&&has(s.name+' '+s.author)).sort((a,b)=>(nl(b.name).startsWith(nq))-(nl(a.name).startsWith(nq))||b.n-a.n).slice(0,6).forEach(s=>out.push({kind:'series',s}));
+  const unis={};for(const s of m.stars)if(s.universe)unis[s.universe]=(unis[s.universe]||0)+s.n;
+  Object.keys(unis).filter(u=>has(u)).slice(0,4).forEach(u=>out.push({kind:'universe',u,n:unis[u]}));
+  const ppl=new Map();for(const s of m.stars)for(const b of s.books)for(const p of peopleOf(b.author))if(has(p))ppl.set(p,(ppl.get(p)||0)+1);
+  [...ppl.entries()].sort((a,b)=>b[1]-a[1]).slice(0,5).forEach(([p,n])=>out.push({kind:'author',p,n}));
+  if(owners.includes('butthead'))(G.orders||[]).filter(o=>has([o.store,o.order,o.books,o.series,o.author,...(o.lines||[]).map(l=>l.title+' '+l.series)].join(' ')))
+    .sort((a,b)=>(ordIso(b.date)||'').localeCompare(ordIso(a.date)||'')).slice(0,5).forEach(o=>out.push({kind:'order',o}));
+  if(owners.includes('goblin'))(G.boxes||[]).map((x,i)=>({x,i})).filter(({x})=>x.ordered==='Yes'&&has([x.vendor,x.box,x.title,x.author,x.order].join(' '))).slice(0,3).forEach(({x,i})=>out.push({kind:'box',x,i}));
+  (G.awards||[]).filter(a=>!a.bookTitle&&has(a.title+' '+a.author)).slice(0,4).forEach(a=>out.push({kind:'award',a}));
+  const o=soloOwner();
+  [...themesFor(o,null).map(t=>({t:t.label,sub:'theme · '+t.year})),...ideasFor(o).filter(i=>!i.used).map(i=>({t:i.text,sub:'idea'}))].filter(x=>has(x.t)).slice(0,3)
+    .forEach(x=>out.push({kind:'plan',label:x.t,sub:x.sub}));
+  out.push({kind:'out',q});
+  const seen=new Set();
+  return out.filter(h=>{const e=labHitEnt(h),k=e?labEntKey(e):h.kind+'|'+(h.label||h.isbn||h.q);if(seen.has(k))return false;seen.add(k);return true;});
+}
+function labHitLine(h){
+  const who=o=>OWNER==='all'?' · '+(OWNER_LABEL[o||'butthead']||o):'';
+  if(h.kind==='book'){const b=h.b;return[b.title,[b.series&&b.series!=='Standalones'?b.series+(b.seq?' #'+b.seq:''):'standalone',b.author,h.st||(b.read?'read':b.owned?'on the shelf':'tracked'),h.why].filter(Boolean).join(' · ')+who(b.owner)];}
+  if(h.kind==='series'){const s=h.s;return[s.name,[s.author,`${s.n} book${s.n===1?'':'s'}`,`${s.read} read`,`${s.owned} owned`,s.universe].filter(Boolean).join(' · ')+who(s.owner)];}
+  if(h.kind==='universe')return[h.u,`${h.n} books`];
+  if(h.kind==='author')return[h.p,`${h.n} book${h.n===1?'':'s'}`];
+  if(h.kind==='order'){const o=h.o;return[mailTitle(o),[o.store,o.date?'ordered '+ordDate(o.date,true):'',o.order].filter(Boolean).join(' · ')];}
+  if(h.kind==='box'){const x=h.x;return[x.title||[x.vendor,x.box].filter(Boolean).join(' '),[x.vendor,x.box,x.date?'charged '+x.date:'',x.received?'arrived':'on the way'].filter(Boolean).join(' · ')];}
+  if(h.kind==='award'){const a=h.a;return[a.title,[a.author,(a.award==='nebula'?'Nebula ':'Hugo ')+a.year+' '+a.result].filter(Boolean).join(' · ')];}
+  if(h.kind==='plan')return[h.label,h.sub];
+  if(h.kind==='isbn')return['ISBN '+h.isbn,'not on file here'];
+  return['Search outside for “'+h.q+'”','Open Library, Google Books and Apple Books, with the add form'];
+}
+function labSearchRender(){
+  const box=document.getElementById('lab-hits');if(!box)return;
+  const q=LAB.q;
+  LAB.hits=q.length<2?[]:labSearchHits(q);
+  if(!LAB.hits.length){box.innerHTML=q.length>=2?'<div class="ms">Nothing yet.</div>':'';return;}
+  let last='';
+  box.innerHTML=LAB.hits.map((h,i)=>{const[ic,lab,opens]=LAB_KIND[h.kind],[t,s]=labHitLine(h);
+    const sec=lab!==last?`<div class="lab-hsec">${esc(lab==='Book'?'Books':lab==='Series'?'Series':lab+'s')}</div>`:'';last=lab;
+    return`${sec}<button class="lab-hit" onclick="labOpenHit(${i})"><span class="lab-ic">${ic}</span><span class="lab-ht"><b>${esc(t)}</b><span>${esc(s)}</span><span class="lab-o2">opens: ${esc(opens)}</span></span><span class="lab-opens k-${h.kind}">${esc(opens)}</span></button>`;}).join('');
+}
+function labHitEnt(h){
+  if(h.kind==='book')return{kind:'book',b:h.b};
+  if(h.kind==='series')return{kind:'series',s:h.s};
+  if(h.kind==='universe')return{kind:'universe',u:h.u};
+  if(h.kind==='author')return{kind:'author',p:h.p};
+  if(h.kind==='order')return{kind:'order',o:h.o};
+  if(h.kind==='box')return{kind:'box',x:h.x,i:h.i};
+  if(h.kind==='award')return{kind:'award',a:h.a};
+  return null;
+}
+function labOpenHit(i){
+  const h=LAB.hits[i];if(!h)return;
+  if(h.kind==='plan'){labClose();switchSection('reading','plan');return;}
+  if(h.kind==='isbn'||h.kind==='out'){labClose();switchSection('log','logbook');setTimeout(()=>{
+    if(h.kind==='isbn'){const el=document.getElementById('log-isbn');if(el){el.value=h.isbn;LOG.isbnLookup();}}
+    else{const el=document.getElementById('log-q');if(el){el.value=h.q;LOG.search();el.focus();}}},60);return;}
+  const ents=LAB.hits.map(labHitEnt),list=ents.filter(Boolean);
+  labOpen(ents[i],list,list.indexOf(ents[i]));
+}
+
+// ── the panel ─────────────────────────────────────────────────────────────
+function labPanelEl(){
+  let p=document.getElementById('lab-panel');
+  if(!p){p=document.createElement('aside');p.id='lab-panel';p.setAttribute('aria-label','Details');document.body.appendChild(p);}
+  return p;
+}
+function labEntKey(e){if(!e)return'';return e.kind+'|'+(e.kind==='book'?labBookKey(e.b):e.kind==='series'?e.s.key:e.kind==='universe'?e.u:e.kind==='author'?e.p:e.kind==='order'?e.o.id:e.kind==='box'?e.i:e.kind==='award'?e.a.qid+e.a.year+e.a.award:'');}
+// open(ent, list, idx): from a list, ‹ › walks it and Back starts over;
+// a link inside the panel drills in (Back returns), keeping no list
+function labOpen(ent,list,idx){
+  if(!ent)return;
+  if(list){LAB.list=list;LAB.idx=idx>=0?idx:0;LAB.stack=[ent];}
+  else{LAB.list=[];LAB.idx=-1;LAB.stack.push(ent);}
+  LAB.actOpen='';labPanelRender(true);
+}
+function labOpenStar(i,from){
+  const m=labModel(),s=m.stars[i];if(!s)return;
+  const order=from==='list'?LAB._listOrder:from==='cluster'?m.stars.filter(x=>x.cluster===s.cluster).sort((a,b)=>(a.year||9999)-(b.year||9999)||a.name.localeCompare(b.name)).map(x=>x.i):LAB._mapOrder;
+  const ents=(order||[i]).map(j=>{const x=m.stars[j];return x.kind==='book'?{kind:'book',b:x.books[0]}:{kind:'series',s:x};});
+  const at=(order||[i]).indexOf(i);
+  labOpen(ents[at],ents,at);
+}
+function labOpenTrailStep(i){
+  const bs=(LAB._trailBooks||[]).map(labBook).filter(Boolean),ents=bs.map(b=>({kind:'book',b}));
+  labOpen(ents[i],ents,i);
+}
+function labStep(d){if(!LAB.list.length)return;LAB.idx=(LAB.idx+d+LAB.list.length)%LAB.list.length;LAB.stack=[LAB.list[LAB.idx]];LAB.actOpen='';labPanelRender(true);}
+function labBack(){if(LAB.stack.length>1){LAB.stack.pop();LAB.actOpen='';labPanelRender(true);}}
+function labClose(){const p=document.getElementById('lab-panel');if(p)p.classList.remove('open');LAB.stack=[];LAB.list=[];LAB.idx=-1;}
+function labGo(kind,arg){   // links inside the panel
+  const m=labModel();let e=null;
+  if(kind==='book'){const s=m.stars[arg[0]];if(s)e={kind:'book',b:s.books[arg[1]]};}
+  else if(kind==='series'){const s=m.stars[arg];if(s)e=s.kind==='book'?{kind:'book',b:s.books[0]}:{kind:'series',s};}
+  else if(kind==='universe')e={kind:'universe',u:arg};
+  else if(kind==='author')e={kind:'author',p:arg};
+  else if(kind==='order'){const o=(G.orders||[]).find(x=>x.id===+arg);if(o)e={kind:'order',o};}
+  if(e)labOpen(e);
+}
+function labPanelRender(scrollTop){
+  const p=labPanelEl(),e=LAB.stack[LAB.stack.length-1];
+  if(!e){labClose();return;}
+  const[ic,lab]=LAB_KIND[e.kind]||['',''];
+  const nav=LAB.list.length>1?`<button onclick="labStep(-1)" title="previous">‹</button><span class="lab-pos">${LAB.idx+1} of ${LAB.list.length}</span><button onclick="labStep(1)" title="next">›</button>`:'';
+  let body='';
+  try{
+    body=e.kind==='book'?labBookHTML(e.b):e.kind==='series'?labSeriesHTML(e.s):e.kind==='universe'?labUniverseHTML(e.u):e.kind==='author'?labAuthorHTML(e.p)
+      :e.kind==='order'?labOrderHTML(e.o):e.kind==='box'?labBoxHTML(e.x,e.i):e.kind==='award'?labAwardHTML(e.a):'';
+  }catch(err){console.error('lab panel',err);body='<div class="ms">This page hit an error: '+esc(err.message)+'</div>';}
+  p.innerHTML=`<div class="lab-ph"><button onclick="labBack()"${LAB.stack.length>1?'':' disabled'} title="back">‹ Back</button><span class="lab-kind">${ic} ${esc(lab)}</span>${nav}<button onclick="labClose()" title="close (Esc)">✕</button></div><div class="lab-pbody" id="lab-pbody">${body}</div>`;
+  p.classList.add('open');
+  if(scrollTop){const b=document.getElementById('lab-pbody');if(b)b.scrollTop=0;}
+}
+document.addEventListener('keydown',e=>{
+  const p=document.getElementById('lab-panel');if(!p||!p.classList.contains('open'))return;
+  if(/^(INPUT|TEXTAREA|SELECT)$/.test((e.target||{}).tagName||''))return;
+  if(e.key==='Escape')labClose();else if(e.key==='ArrowRight')labStep(1);else if(e.key==='ArrowLeft')labStep(-1);
+});
+
+// what a book is, per reader: read / reading / Next up / owned / needed / not out
+function labBookState(b){
+  const td=LOG.today(),k=b.title+'|'+(!b.series||b.series==='Standalones'?'':b.series);
+  const unp=tbrRel(b.pubDate,td,td)!=='out';
+  const q=queuedBooks().get(b),rdg=new Set(tbrReadingNow(hfNk,[b.owner||'butthead']).map(r=>r.reg).filter(Boolean)).has(b);
+  const pr=LOG.pendingBooks('finished').has(k),pa=LOG.pendingBooks('acquired').has(k);
+  const out=[];
+  if(b.read)out.push(`<span class="badge b-teal">✓ read${b.readOn?' '+esc(ordDate(b.readOn,true)):''}</span>`);
+  else if(rdg)out.push('<span class="badge b-gold">▶ reading now</span>');
+  if(q&&!b.read)out.push(`<span class="badge b-teal">Next up${q.pending?' · pending':''}</span>`);
+  if(b.owned)out.push(`<span class="badge b-green">owned${b.acquiredOn?' · since '+esc(ordDate(b.acquiredOn,true)):b.acquiredYear?' · since '+b.acquiredYear:''}${b.copies>1?' · '+b.copies+' copies':''}</span>`);
+  else if(unp)out.push(`<span class="badge b-gray">${/^tba$/i.test(b.pubDate)?'not out · TBA':'out '+esc(b.pubDate)}</span>`);
+  else out.push('<span class="badge b-coral">needed</span>');
+  if(pr)out.push('<span class="badge b-teal">read · pending</span>');
+  if(pa)out.push('<span class="badge b-gold">got it · pending</span>');
+  return{html:out.join(' '),q,rdg,pr,pa,unp};
+}
+function labActs(b,ci){
+  const st=labBookState(b),acts=[];
+  if(!b.read&&!st.pr)acts.push(`<button class="log-act primary" onclick="labAct(${ci},'read')">✓ Read</button>`);
+  if(!b.read&&!st.rdg&&!st.pr)acts.push(`<button class="log-act" onclick="labAct(${ci},'reading')">▶ Reading</button>`);
+  if(!b.owned&&!st.pa)acts.push(`<button class="log-act gold" onclick="labAct(${ci},'got')">📦 Got it</button>`);
+  if(!b.read&&!st.q&&!st.rdg&&!st.pr)acts.push(`<button class="log-act" onclick="labQueue(${ci})">＋ Next up</button>`);
+  acts.push(`<button class="log-act" onclick="labEdit(${ci})" title="edit the details — Log › Books">✎</button>`);
+  return`<div class="lab-acts">${acts.join('')}</div><div id="lab-act-${ci}"></div>`;
+}
+function labCur(){const e=LAB.stack[LAB.stack.length-1];return e&&e.kind==='book'?e.b:null;}
+function labAct(ci,kind){
+  const b=labCopies(labCur())[ci],el=document.getElementById('lab-act-'+ci);if(!b||!el)return;
+  if(LAB.actOpen===ci+kind){LAB.actOpen='';el.innerHTML='';return;}
+  LAB.actOpen=ci+kind;const td=LOG.today();
+  el.innerHTML=kind==='read'?`<div class="log-frow"><label>Finished</label><input type="date" id="lab-d" value="${td}"><button class="log-act primary" onclick="labActGo(${ci},'read')">✓ Log it</button></div>`
+    :kind==='reading'?`<div class="log-frow"><label>Started</label><input type="date" id="lab-d" value="${td}"><button class="log-act primary" onclick="labActGo(${ci},'reading')">▶ Reading it</button></div>`
+    :`<div class="log-frow"><label>Got it</label><input type="date" id="lab-d" value="${td}"><input id="lab-shop" list="lab-dl-src" placeholder="shop (optional)" autocomplete="off"><datalist id="lab-dl-src">${(LOG.vocabFor('source')||[]).map(v=>`<option>${esc(v)}</option>`).join('')}</datalist><button class="log-act gold" onclick="labActGo(${ci},'got')">📦 Log it</button></div>`;
+}
+async function labActGo(ci,kind){
+  const b=labCopies(labCur())[ci],d=(document.getElementById('lab-d')||{}).value;if(!b||!d)return;
+  let ok=false;
+  if(kind==='read')ok=await LOG.finishBook(b,d);
+  else if(kind==='reading')ok=await LOG.startReading(b,d);
+  else ok=await LOG.acquireBook(b,d,(document.getElementById('lab-shop')||{}).value||'');
+  if(ok){toast(kind==='read'?'Logged as read: “'+b.title+'”':kind==='reading'?'Reading now: “'+b.title+'”':'Logged as owned: “'+b.title+'”');LAB.actOpen='';labPanelRender(false);}
+}
+async function labQueue(ci){const b=labCopies(labCur())[ci];if(b&&await LOG.queueEnd(b)){toast('On '+(OWNER_LABEL[b.owner||'butthead']||'')+'’s Next up: “'+b.title+'”');labPanelRender(false);}}
+function labEdit(ci){const b=labCopies(labCur())[ci];if(b){labClose();LOG.openEdit(b);}}
+
+function labChips(list,cls){return(list||[]).length?`<div class="lab-chips">${list.map(v=>`<span class="lab-chip${cls?' '+cls:''}">${esc(v)}</span>`).join('')}</div>`:'';}
+function labAboutHTML(f){
+  const rows=[['Genres',f.g],['Form',f.f],['About',f.s],['Places',f.p],['Times',f.t],['Characters',f.c],['Series',f.sr],['Franchise',f.fr]].filter(r=>r[1]&&r[1].length);
+  if(!rows.length&&!f.wd&&!f.ol)return'<div class="ms">Nothing from Open Library or Wikidata for this one yet.</div>';
+  const src=[f.ol?`<a href="https://openlibrary.org/works/${esc(f.ol)}" target="_blank" rel="noopener">Open Library ↗</a>`:'',f.wd?`<a href="https://www.wikidata.org/wiki/${esc(f.wd)}" target="_blank" rel="noopener">Wikidata ↗</a>`:''].filter(Boolean).join(' · ');
+  return`<dl class="lab-kv">${rows.map(([k,v])=>`<dt>${k}</dt><dd>${labChips(v)}</dd>`).join('')}</dl><div class="lab-src">From ${src||'the open sources'} — suggestions only; the register's genre stays yours.</div>`;
+}
+function labAwardsOf(b){
+  const reg=labCopies(b).flatMap(c=>thAwards(c)).map(a=>`${a.award==='nebula'?'Nebula':'Hugo'} · Best ${a.cat[0].toUpperCase()+a.cat.slice(1)} · ${a.year} · ${a.result}`);
+  const seen=new Set(reg.map(x=>x.toLowerCase().split(' · ')[0]+x.match(/\d{4}/)));
+  const more=(labF(b).aw||[]).filter(x=>{const y=(x.match(/\d{4}/)||[''])[0],k=/hugo/i.test(x)?'hugo':/nebula/i.test(x)?'nebula':'';return!(k&&seen.has(k+y));});
+  return[...new Set(reg)].concat(more);
+}
+function labOrderLinesOf(b){
+  const ids=new Set(labCopies(b).map(c=>c.id).filter(Boolean)),nt=thNk(b.title);
+  return(G.orderLines||[]).filter(l=>(l.bookId&&ids.has(l.bookId))||(!l.bookId&&thNk(l.title)===nt)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+}
+function labBookHTML(b){
+  b=labBook(b);
+  const s=labStarOf(b),f=labF(b),o=b.owner||'butthead',m=labModel();
+  const real=b.series&&b.series!=='Standalones';
+  const yr=labYear(b),cl=s?LAB_CLI[s.cluster]:null;
+  const authors=peopleOf(b.author);
+  const head=`<div class="lab-head">${coverTile(b.title,o,'',null,72,b.series)}<div style="min-width:0">
+    <div class="lab-pt">${esc(b.title)}</div>
+    <div class="lab-ps">${real&&s?`<button class="lab-link" onclick="labGo('series',${s.i})">${esc(seriesLabel(b))}</button>${b.seq?' #'+esc(b.seq):''} · `:''}${authors.map(p=>`<button class="lab-link" data-p="${esc(p)}" onclick="labGo('author',this.dataset.p)">${esc(p)}</button>`).join(', ')||'<span class="ms">no author</span>'}</div>
+    <div class="lab-ps">${[yr?'first published '+yr:'',b.pages||f.pg?(b.pages||f.pg)+' pages':'',b.media||'',b.type||'',b.subGenre||''].filter(Boolean).map(esc).join(' · ')}</div>
+    <div class="lab-chips">${cl?`<span class="lab-chip cl" style="--c:${cl.c}">${esc(cl.l)}</span>`:''}${b.universe?`<button class="lab-chip" data-u="${esc(b.universe)}" onclick="labGo('universe',this.dataset.u)" style="cursor:pointer">🌌 ${esc(b.universe)}</button>`:''}</div></div></div>`;
+  const copies=labCopies(b);
+  const who=copies.map((c,ci)=>`<div class="lab-who"><span class="badge ${(c.owner||'butthead')==='goblin'?'b-purple':'b-teal'}">${esc(OWNER_LABEL[c.owner||'butthead']||c.owner)}</span> ${labBookState(c).html}</div>${labActs(c,ci)}`).join('');
+  const k=thNk(b.title)+'|'+o,ed=(G.editionOf||{})[k]||[],inC=(G.inCopy||{})[k]||[];
+  const lines=labOrderLinesOf(b),aw=labAwardsOf(b);
+  const slots=(G.plan||[]).filter(p=>(p.owner||'butthead')===o&&p.book&&thNk(p.book)===thNk(b.title)).map(p=>`Plan ${p.year}${p.label?' · '+p.label:''}${p.done?' · done':''}`);
+  let html=head+`<div class="lab-sec">Where it stands</div>${who}`;
+  if(ed.length||inC.length)html+=`<div class="lab-sec">Copies</div>${labChips([...ed.map(x=>'edition · '+x),...inC.map(x=>'in: '+x)])}`;
+  if(lines.length)html+=`<div class="lab-sec">Orders</div>${lines.slice(0,8).map(l=>`<div class="lab-orow" onclick="labGo('order',${l.orderId})"><span>${esc(l.store||'—')} · ordered ${esc(ordDate(l.date,true))}${l.edition?' · '+esc(l.edition):''}</span>${ordBadge(ordLineState(l,LOG.today()))}</div>`).join('')}`;
+  if(slots.length)html+=`<div class="lab-sec">Plan</div>${labChips(slots)}`;
+  if(aw.length)html+=`<div class="lab-sec">Awards</div>${labChips(aw.slice(0,14))}`;
+  html+=`<div class="lab-sec">About</div>${labAboutHTML(f)}`;
+  if(real&&s&&s.n>1)html+=`<div class="lab-sec">In ${esc(s.name)}</div>${labReadingOrderHTML(s,b)}`;
+  return html;
+}
+// A reading order (2026-12-19, John liked Loreful's): the numbered books in
+// order; a half number (1.5) or a short-story book sits between them,
+// unnumbered; a volume with no number comes after; an omnibus says so, and
+// "nothing new to read" when every book in it is in the register already.
+function labReadingOrderHTML(s,cur){
+  const m=labModel(),td=LOG.today();
+  const isInt=b=>{const v=thSeq(b);return isFinite(v)&&Math.floor(v)===v;};
+  const numbered=s.books.filter(b=>isFinite(thSeq(b))),loose=s.books.filter(b=>!isFinite(thSeq(b)));
+  const omni=b=>{const k=thNk(b.title);const c=(G.copies||[]).find(x=>(x.owner||'butthead')===(b.owner||'butthead')&&thNk(x.title)===k&&x.contains.length>1);
+    if(!c)return'';const inReg=c.contains.filter(t=>s.books.some(x=>thNk(x.title)===thNk(t))).length;
+    return inReg===c.contains.length?`omnibus of ${c.contains.length} · nothing new to read`:`omnibus of ${c.contains.length}`;};
+  const row=(b,j,main)=>{const unp=tbrRel(b.pubDate,td,td)!=='out',mk=b.read?'read':b.owned?'own':unp?'unpub':'need';
+    const tags=[labYear(b)||'',b.media&&b.media!=='Print'?b.media:'',omni(b),((G.inCopy||{})[thNk(b.title)+'|'+(b.owner||'butthead')]||[]).map(t=>'in: '+t).join(', '),unp?(/^tba$/i.test(b.pubDate)?'TBA':'out '+b.pubDate):''].filter(Boolean).join(' · ');
+    return`<li class="${cur&&labBookKey(cur)===labBookKey(b)?'cur':''}" onclick="labGo('book',[${s.i},${j}])"><span class="n${main?' main':''}">${main?esc(String(thSeq(b))):'·'}</span><span class="mk ${mk}" title="${mk==='own'?'owned':mk==='unpub'?'not out yet':mk==='need'?'needed':'read'}"></span><span class="t">${esc(b.title)}${tags?` <small>${esc(tags)}</small>`:''}</span></li>`;};
+  const idx=b=>s.books.indexOf(b);
+  return`<ol class="lab-ord">${numbered.map(b=>row(b,idx(b),isInt(b)&&!/short/i.test(b.media||''))).join('')}${loose.length?`<li class="div">${numbered.length?'Unnumbered':'In publication order'}</li>${loose.slice().sort((a,b)=>(labYear(a)||9999)-(labYear(b)||9999)).map(b=>row(b,idx(b),false)).join('')}`:''}</ol>`;
+}
+function labSeriesHTML(s){
+  const m=labModel(),cl=LAB_CLI[s.cluster],td=LOG.today();
+  const rk=thReadingKeys(s.owner),reading=s.books.filter(b=>!b.read&&(rk.has(planBookKey(b.title,b.series))||rk.has(planBookKey(b.title,''))));
+  const next=s.books.find(b=>!b.read&&!reading.includes(b)&&tbrRel(b.pubDate,td,td)==='out');
+  const span=s.year?(s.year+(s.last&&s.last!==s.year?'–'+s.last:'')):'undated';
+  const facets=s.books.map(labF),tally=key=>{const c=new Map();facets.forEach(f=>(f[key]||[]).forEach(v=>c.set(v,(c.get(v)||0)+1)));return[...c.entries()].sort((a,b)=>b[1]-a[1]).slice(0,8).map(x=>x[0]);};
+  const aw=s.books.flatMap(b=>labAwardsOf(b).map(a=>b.title+' — '+a));
+  const themes=themesFor(s.owner,null).filter(t=>t.rule&&(thNl(t.rule.series)===thNl(s.series)||(s.universe&&thNk(t.rule.universe)===thNk(s.universe))));
+  const others=s.universe?new Set(m.stars.filter(x=>x.universe===s.universe&&x!==s&&x.kind==='series').map(x=>x.name)).size:0;
+  const au=[...new Set(s.books.flatMap(b=>peopleOf(b.author)))];
+  return`<div class="lab-pt">${esc(s.name)}</div>
+    <div class="lab-ps">${au.map(p=>`<button class="lab-link" data-p="${esc(p)}" onclick="labGo('author',this.dataset.p)">${esc(p)}</button>`).join(', ')}${OWNER==='all'?` · <span class="badge ${s.owner==='goblin'?'b-purple':'b-teal'}">${esc(OWNER_LABEL[s.owner]||s.owner)}</span>`:''} · ${esc(span)}</div>
+    <div class="lab-chips"><span class="lab-chip cl" style="--c:${cl.c}">${esc(cl.l)}</span>${s.universe?`<button class="lab-chip" data-u="${esc(s.universe)}" onclick="labGo('universe',this.dataset.u)" style="cursor:pointer">🌌 ${esc(s.universe)}${others?' · '+others+' other series':''}</button>`:''}</div>
+    <div class="rg-bar" style="margin:10px 0 4px"><span class="rg-read" style="width:${pctN(s.read,s.n)}%"></span><span class="rg-own" style="width:${pctN(Math.max(0,s.owned-s.read),s.n)}%"></span></div>
+    <div class="ms">${s.n} tracked · ${s.read} read · ${s.owned} owned · ${s.need} needed${s.unpub?' · '+s.unpub+' not out yet':''}</div>
+    ${reading.length?`<div class="lab-next">Reading now: <b>${reading.map(b=>esc(b.title)+(b.seq?' #'+esc(b.seq):'')).join(', ')}</b>${next?` · then <b>${esc(next.title)}</b>${next.seq?' #'+esc(next.seq):''} (${next.owned?'on the shelf':'not owned yet'})`:''}</div>`
+      :next?`<div class="lab-next">Next step: <b>${esc(next.title)}</b>${next.seq?' #'+esc(next.seq):''} — ${next.owned?'on the shelf, read it next':'not owned yet, get it next'}</div>`:s.status==='done'?'<div class="lab-next">Read through.</div>':''}
+    <div class="lab-sec">Reading order</div>${labReadingOrderHTML(s,null)}
+    ${themes.length?`<div class="lab-sec">In the Plan</div>${labChips(themes.map(t=>t.year+' · '+t.label))}`:''}
+    ${aw.length?`<div class="lab-sec">Awards</div>${labChips(aw.slice(0,10))}`:''}
+    <div class="lab-sec">About</div>${tally('g').length||tally('s').length?`<dl class="lab-kv">${[['Genres',tally('g')],['About',tally('s')],['Places',tally('p')],['Characters',tally('c')]].filter(r=>r[1].length).map(([k,v])=>`<dt>${k}</dt><dd>${labChips(v)}</dd>`).join('')}</dl><div class="lab-src">Most-named across its books, from Open Library and Wikidata.</div>`:'<div class="ms">Nothing from Open Library or Wikidata for this series yet.</div>'}
+    <div class="lab-acts" style="margin-top:14px">${LOG.trackQueued(s.series)?'<span class="badge b-gold">looking for volumes · queued</span>':`<button class="log-act" data-s="${esc(s.series)}" data-a="${esc((s.books[0]||{}).author||'')}" onclick="LOG.awardTrackSeries(this.dataset.s,this.dataset.a)">🔍 Look for missing volumes</button>`}<button class="log-act" data-s="${esc(s.series)}" onclick="labClose();openRegister(this.dataset.s)">Open in Register</button></div>`;
+}
+function labUniverseHTML(u){
+  const m=labModel(),stars=m.stars.filter(s=>s.universe===u);
+  const books=stars.flatMap(s=>s.books.filter(b=>b.universe===u));
+  const order=thUniverseOrder(books),seen=new Set(),seq=[];
+  for(const b of order){const s=labStarOf(b);if(s&&!seen.has(s.key)){seen.add(s.key);seq.push(s);}}
+  const n=books.length,r=books.filter(b=>b.read).length,o=books.filter(b=>b.owned).length;
+  return`<div class="lab-pt">🌌 ${esc(u)}</div><div class="ms">${seq.length} series and standalones · ${n} books · ${r} read · ${o} owned — in reading order: each series by when its books came out</div>
+    <div class="rg-bar" style="margin:8px 0 10px"><span class="rg-read" style="width:${pctN(r,n)}%"></span><span class="rg-own" style="width:${pctN(Math.max(0,o-r),n)}%"></span></div>
+    ${seq.map((s,i)=>s.kind==='book'?`<div class="lab-orow" onclick="labGo('series',${s.i})"><span><span class="ms">${i+1}.</span> ${esc(s.name)} <span class="ms">· standalone · ${s.year||''}</span></span><span class="ms">${LAB_ST_LABEL[s.status]}</span></div>`
+      :`<details${i<2?' open':''} style="margin:4px 0"><summary style="cursor:pointer;padding:5px 0"><span class="ms">${i+1}.</span> <b>${esc(s.name)}</b> <span class="ms">· ${s.year||'undated'} · ${s.read}/${s.n} read · ${s.owned} owned</span> <button class="lab-link" onclick="event.preventDefault();labGo('series',${s.i})">open</button></summary>${labReadingOrderHTML(s,null)}</details>`).join('')}`;
+}
+function labAuthorHTML(p){
+  const m=labModel(),stars=m.stars.filter(s=>s.books.some(b=>peopleOf(b.author).includes(p)));
+  const ser=stars.filter(s=>s.kind==='series').sort((a,b)=>(a.year||9999)-(b.year||9999)),solo=stars.filter(s=>s.kind==='book').sort((a,b)=>(a.year||9999)-(b.year||9999));
+  const n=stars.reduce((t,s)=>t+s.n,0),r=stars.reduce((t,s)=>t+s.read,0);
+  return`<div class="lab-pt">✍️ ${esc(p)}</div><div class="ms">${n} book${n===1?'':'s'} · ${r} read · ${ser.length} series · ${solo.length} standalone${solo.length===1?'':'s'}</div>
+    ${ser.length?`<div class="lab-sec">Series</div>${ser.map(s=>`<div class="lab-orow" onclick="labGo('series',${s.i})"><span>${esc(s.name)} <span class="ms">· ${s.year||'undated'} · ${s.n} book${s.n===1?'':'s'}</span></span><span class="ms">${s.read}/${s.n} read</span></div>`).join('')}`:''}
+    ${solo.length?`<div class="lab-sec">Standalones</div>${solo.map(s=>`<div class="lab-orow" onclick="labGo('series',${s.i})"><span>${esc(s.name)} <span class="ms">· ${s.year||''}</span></span><span class="ms">${LAB_ST_LABEL[s.status]}</span></div>`).join('')}`:''}`;
+}
+function labOrderHTML(o){
+  const L=o.lines||[],td=LOG.today(),live=L.filter(l=>l.status!=='cancelled');
+  const books=(G.allIndBooks||[]).filter(b=>(b.owner||'butthead')==='butthead');
+  return`<div class="lab-pt">${esc(mailTitle(o))}</div><div class="lab-ps">${esc([o.store||'no shop','ordered '+ordDate(o.date,true),o.order,o.paid==='Unpaid'?'unpaid':''].filter(Boolean).join(' · '))}</div>
+    <div class="lab-sec">${live.length} book${live.length===1?'':'s'}</div>
+    ${L.length?L.map(l=>{const b=l.bookId&&books.find(x=>x.id===l.bookId),s=b&&labStarOf(b),j=s?s.books.findIndex(x=>labBookKey(x)===labBookKey(b)||labCopies(x).includes(b)):-1;
+      return`<div class="lab-orow"${s&&j>=0?` onclick="labGo('book',[${s.i},${j}])"`:''}><span>${esc(lineLabel(l))}${l.edition?' <span class="ms">· '+esc(l.edition)+'</span>':''}${l.arrivedOn?' <span class="ms">· arrived '+esc(ordDate(l.arrivedOn,true))+'</span>':l.eta?' <span class="ms">· due '+esc(ordDate(l.eta,true))+'</span>':''}</span>${l.status==='cancelled'?'<span class="badge b-gray">cancelled</span>':ordBadge(ordLineState(l,td))}</div>`;}).join('')
+      :`<div class="ms">${esc(o.books||'no books named')} — an older order without lines</div>`}
+    <div class="lab-acts" style="margin-top:12px"><button class="log-act" onclick="labGoOrder('${o.id}')">Open in Buying › Orders</button></div>`;
+}
+function labBoxHTML(x,i){
+  return`<div class="lab-pt">${esc(x.title||[x.vendor,x.box].filter(Boolean).join(' '))}</div><div class="lab-ps">${esc([x.vendor,x.box,x.author].filter(Boolean).join(' · '))}</div>
+    <dl class="lab-kv"><dt>Charged</dt><dd>${esc(x.date||'—')}</dd><dt>Arrived</dt><dd>${esc(x.received||'not yet')}</dd>${x.eta?`<dt>ETA</dt><dd>${esc(x.eta)}</dd>`:''}${x.notes?`<dt>Notes</dt><dd>${esc(x.notes)}</dd>`:''}</dl>
+    <div class="lab-acts" style="margin-top:12px"><button class="log-act" onclick="labGoOrder('b${i}')">Open in Buying › Orders</button></div>`;
+}
+function labGoOrder(arg){labClose();switchSection('buying','bookmail');setTimeout(()=>LOG.openOrder(arg),90);}
+function labAwardHTML(a){
+  const same=(G.awards||[]).filter(x=>x.qid===a.qid).sort((x,y)=>x.year-y.year);
+  return`<div class="lab-pt">${esc(a.title)}</div><div class="lab-ps">${esc([a.author,a.pubYear].filter(Boolean).join(' · '))}</div>
+    ${labChips(same.map(x=>`${x.award==='nebula'?'Nebula':'Hugo'} · Best ${x.cat[0].toUpperCase()+x.cat.slice(1)} · ${x.year} · ${x.result}`))}
+    ${a.seriesName?`<div class="ms" style="margin-top:6px">${esc(a.seriesName)}${a.seriesPos?' #'+esc(a.seriesPos):''}${a.seriesTotal?' · '+a.seriesTotal+' on Wikidata':''}</div>`:''}
+    <div class="lab-next">Not in the register${a.regSeries?' — the series is: '+esc(a.regSeries):''}.</div>
+    <div class="lab-acts"><button class="log-act primary" onclick="labAwardTrack()">＋ Track book</button>${a.seriesName&&!a.regSeries?`<button class="log-act" data-s="${esc(a.seriesName)}" data-a="${esc(a.author)}" onclick="LOG.awardTrackSeries(this.dataset.s,this.dataset.a)">🔍 Track series</button>`:''}</div>
+    <div class="lab-src"><a href="https://www.wikidata.org/wiki/${esc(a.qid)}" target="_blank" rel="noopener">Wikidata ↗</a></div>`;
+}
+function labAwardTrack(){
+  const e=LAB.stack[LAB.stack.length-1];if(!e||e.kind!=='award')return;const a=e.a;labClose();
+  LOG.prefillAdd({title:a.title,author:a.author,series:a.regSeries||a.seriesName||'',seq:a.seriesPos||'',owner:soloOwner(),status:'wish',
+    note:`${a.award==='nebula'?'Nebula':'Hugo'} ${a.year} ${a.result} (Best ${a.cat[0].toUpperCase()+a.cat.slice(1)}) — prefilled from Wikidata; check series, genre and media, then Add (tracked, not owned)`});
+}
+
+// ── the Hugo/Nebula wall (John liked it, 2026-12-19: "let's make sure we
+// have that available") ───────────────────────────────────────────────────
+// Years down, Hugo and Nebula side by side; the winner as a tile lit by
+// where it stands for the header's reader (read · on the shelf · tracked ·
+// not in the register), finalists as dots under it; ♛ marks a double
+// crown — the same work winning both.
+function renderLabAwards(){
+  const bar=document.getElementById('lab-aw-bar'),el=document.getElementById('lab-aw'),mg=document.getElementById('lab-aw-m');if(!el)return;
+  const cat=LAB.awCat,rows=(G.awards||[]).filter(a=>a.cat===cat&&(a.award==='hugo'||a.award==='nebula'));
+  const mine=a=>a.bookTitle&&(OWNER==='all'||(a.bookOwner||'butthead')===OWNER);
+  const st=a=>!mine(a)?'none':a.bookRead?'read':a.bookOwned?'shelf':'tracked';
+  const win=aw=>new Set(rows.filter(a=>a.award===aw&&a.result==='winner').map(a=>a.qid));
+  const hw=win('hugo'),nw=win('nebula'),dbl=q=>hw.has(q)&&nw.has(q);
+  const neb=rows.some(a=>a.award==='nebula');
+  bar.innerHTML=`<div class="lab-bar">${[['novel','Best Novel'],['novella','Best Novella']].map(([v,l])=>`<button class="pchip${cat===v?' on':''}" onclick="LAB.awCat='${v}';renderLabAwards()">${l}</button>`).join('')}<span class="sep">·</span><button class="pchip${LAB.awDouble?' on':''}" onclick="LAB.awDouble=!LAB.awDouble;renderLabAwards()">♛ Double crowns only</button><button class="pchip${LAB.awUnread?' on':''}" onclick="LAB.awUnread=!LAB.awUnread;renderLabAwards()">Fade what's read</button></div>
+    <div class="lab-legend"><span><i style="border-color:var(--teal2);background:var(--teal2)"></i>read</span><span><i style="border-color:var(--gold2);background:var(--gold2)"></i>on the shelf</span><span><i style="border-color:var(--purple)"></i>tracked</span><span><i style="border-color:var(--text3)"></i>not in the register</span><span class="ms">tile = winner · dots = finalists · tap either for its page</span></div>`;
+  const W=aw=>rows.filter(a=>a.award===aw&&a.result==='winner');
+  const tally=aw=>{const w=W(aw);return`${w.filter(a=>st(a)==='read').length} of ${w.length} winners read`;};
+  const dq=[...hw].filter(q=>nw.has(q)),dRead=dq.filter(q=>rows.some(a=>a.qid===q&&st(a)==='read')).length;
+  mg.innerHTML=mH(tally('hugo').split(' ')[0],'Hugo winners read','of '+W('hugo').length,'t')+(neb?mH(tally('nebula').split(' ')[0],'Nebula winners read','of '+W('nebula').length,'t'):mH('—','Nebula','not fetched yet'))+mH(dq.length,'Double crowns',dRead+' read','')
+    +mH(rows.filter(a=>a.result==='winner'&&st(a)==='none').length,'Winners not tracked','candidates','c');
+  const years=[...new Set(rows.map(a=>a.year))].sort((a,b)=>b-a);
+  const by={};for(const a of rows)(by[a.year+'|'+a.award]=by[a.year+'|'+a.award]||[]).push(a);
+  LAB._aw=[];
+  const tile=a=>{LAB._aw.push(a);const i=LAB._aw.length-1;
+    return`<button class="lab-win s-${st(a)}" onclick="labOpenAward(${i})">${dbl(a.qid)?'<span class="crown" title="won the Hugo and the Nebula">♛</span>':''}<b>${esc(a.title)}</b><span>${esc(a.author)}</span></button>`;};
+  const dot=a=>{LAB._aw.push(a);const i=LAB._aw.length-1;return`<button class="s-${st(a)}" title="${esc(a.title)} — ${esc(a.author)} (finalist)" onclick="labOpenAward(${i})"></button>`;};
+  const cell=(y,aw)=>{const l=by[y+'|'+aw]||[];if(!l.length)return`<div class="lab-cell ms">${aw==='nebula'&&(!neb||y<1966)?'':'—'}</div>`;
+    const w=l.filter(a=>a.result==='winner'),f=l.filter(a=>a.result!=='winner');
+    return`<div class="lab-cell">${w.map(tile).join('')||'<span class="ms">no award given</span>'}${f.length?`<div class="lab-fin">${f.map(dot).join('')}</div>`:''}</div>`;};
+  const keep=y=>!LAB.awDouble||(by[y+'|hugo']||[]).concat(by[y+'|nebula']||[]).some(a=>a.result==='winner'&&dbl(a.qid));
+  el.innerHTML=`<div class="lab-wall${LAB.awUnread?' unread':''}"><div class="hd"></div><div class="hd">Hugo</div><div class="hd">Nebula${neb?'':' — not fetched yet'}</div>${years.filter(keep).map(y=>`<div class="yr">${y}</div>${cell(y,'hugo')}${cell(y,'nebula')}`).join('')}</div>`;
+}
+function labOpenAward(i){
+  const a=(LAB._aw||[])[i];if(!a)return;
+  const ents=(LAB._aw||[]).map(x=>{if(x.bookTitle){const b=(G.allIndBooks||[]).find(y=>(y.owner||'butthead')===(x.bookOwner||'butthead')&&y.title===x.bookTitle);if(b)return{kind:'book',b:labBook(b)};}return{kind:'award',a:x};});
+  labOpen(ents[i],ents,i);
+}
 
 async function init(){
   try{

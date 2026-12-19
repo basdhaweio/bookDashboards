@@ -5,6 +5,18 @@ John used to keep the Hugo Best Novel nominees and winners as a list of
 adding Best Series and Best Novella. The recurring chore was: a nominee is
 one book out of a series — how many books are there, and which do we have?
 
+## Nebulas (2026-12-19)
+
+John liked the Hugo/Nebula wall from the Loreful look ("let's make sure we
+have that available"). `fetch_awards.py` now also reads the Nebula Award
+for Best Novel (**Q266012**) and Best Novella (**Q1086189**), 1966–, filed
+with `award = 'nebula'` and matched to the register exactly like the Hugos.
+Wikidata carries every year's slate; a few early years list fewer finalists.
+
+Collecting › Awards has a Hugo / Nebula chip ahead of the category chips.
+Best Series is a Hugo category only. Test › Awards wall puts the two side by
+side, year by year, with ♛ on a double crown (docs/TEST.md).
+
 ## Source
 
 Wikidata, read by `jobs/fetch_awards.py` on jerry (weekly, Sunday 02:50;

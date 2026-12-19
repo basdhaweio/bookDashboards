@@ -2028,6 +2028,73 @@ async function main(){
     res(name,Object.values(got).every(v=>v===true),Object.entries(got).map(([k,v])=>`${k} ${v===true?'ok':v}`).join('; '));
   });
 
+  // ── Test section (2026-12-19): one search, the panel, map · overview · list, the awards wall
+  await check('Test: one search names what each hit is and what it opens',async()=>{
+    const name='Test: one search names what each hit is and what it opens';
+    const W=w(),D=doc();W.setOwner('butthead');W.switchSection('test','labexplore');await new Promise(r=>setTimeout(r,500));
+    const m=W.labModel(),s=m.stars.filter(x=>x.kind==='series'&&x.n>=3).sort((a,b)=>b.n-a.n)[0];
+    const q=D.getElementById('lab-q');q.value=s.series;W.labSearchInput(q);await new Promise(r=>setTimeout(r,400));
+    const hits=W.eval('LAB.hits'),btns=[...D.querySelectorAll('#lab-hits .lab-hit')];
+    const kinds=new Set(hits.map(h=>h.kind)),opens=btns.every(b=>(b.querySelector('.lab-opens')||{}).textContent);
+    res(name,kinds.has('series')&&kinds.has('book')&&kinds.has('out')&&btns.length===hits.length&&opens,`"${s.series}": ${hits.length} hits, kinds ${[...kinds].join(' ')}; every hit says what it opens: ${!!opens}`);
+  });
+  await check('Test: a hit opens the panel and ‹ › walks the hits',async()=>{
+    const name='Test: a hit opens the panel and ‹ › walks the hits';
+    const W=w(),D=doc(),hits=W.eval('LAB.hits');
+    const si=hits.findIndex(h=>h.kind==='series');W.labOpenHit(si);await new Promise(r=>setTimeout(r,200));
+    const p=D.getElementById('lab-panel'),open=p&&p.classList.contains('open'),title=(D.querySelector('#lab-panel .lab-pt')||{}).textContent||'';
+    const s=hits[si].s,rows=[...D.querySelectorAll('#lab-panel .lab-ord li:not(.div)')];
+    const nums=rows.map(li=>parseFloat((li.querySelector('.n')||{}).textContent)).filter(x=>!isNaN(x));
+    const inOrder=nums.every((x,i)=>i===0||nums[i-1]<=x);
+    const i0=W.eval('LAB.idx'),len=W.eval('LAB.list').length;W.labStep(1);await new Promise(r=>setTimeout(r,150));const i1=W.eval('LAB.idx');
+    W.labStep(-1);W.labClose();await new Promise(r=>setTimeout(r,150));
+    res(name,open&&title===s.name&&rows.length===s.n&&inOrder&&len>1&&i1===(i0+1)%len&&!p.classList.contains('open'),
+      `open ${open}, title “${title}” vs “${s.name}”, ${rows.length} rows of ${s.n}, numbered in order ${inOrder}, step ${i0}→${i1}`);
+  });
+  await check('Test: map, overview and list draw every star',async()=>{
+    const name='Test: map, overview and list draw every star';
+    const W=w(),D=doc();W.labSet('scope','all');
+    const n=W.labScoped().length;
+    W.labSet('view','map');const map=D.querySelectorAll('#lab-view .lab-star').length;
+    W.labSet('view','overview');const dots=D.querySelectorAll('#lab-view .lab-cd').length;
+    W.labSet('view','list');const rows=D.querySelectorAll('#lab-view tbody tr').length,max=W.eval('LAB.listMax');
+    W.labSet('view','map');
+    res(name,n>0&&map===n&&dots===n&&rows===Math.min(n,max),`${n} stars; map ${map}, overview ${dots}, list ${rows} (cap ${max})`);
+  });
+  await check('Test: clusters — family by register, a series sums its books',async()=>{
+    const name='Test: clusters — family by register, a series sums its books';
+    const W=w();
+    const bk=(o)=>Object.assign({title:'Qq',series:'Qq Saga',seq:'1',author:'Qq Author',type:'Fantasy',media:'Print',owner:'butthead',subGenre:'',universe:'',id:0},o);
+    const got={
+      manga:W.labClusterOf(bk({media:'Manga'})),
+      ttrpg:W.labClusterOf(bk({subGenre:'TTRPG'})),
+      discworld:W.labClusterOf(bk({universe:'Discworld'})),
+      realms:W.labClusterOf(bk({universe:'Forgotten Realms'})),
+      romantasy:W.labClusterOf(bk({subGenre:'Romantasy'})),
+      dystopia:W.labClusterOfSeries([bk({type:'Scifi',subGenre:'Dystopia'}),bk({type:'Scifi',seq:'2'})]),
+      other:W.labClusterOf(bk({type:'Scifi'})),
+      nonfic:W.labClusterOf(bk({type:'History'})),
+    };
+    const want={manga:'manga',ttrpg:'ttrpg',discworld:'comic',realms:'tiein',romantasy:'romantasy',dystopia:'dysto',other:'sfother',nonfic:'nfother'};
+    res(name,Object.keys(want).every(k=>got[k]===want[k]),Object.keys(want).map(k=>`${k} ${got[k]}${got[k]===want[k]?'':' ≠ '+want[k]}`).join('; '));
+  });
+  await check('Awards: Hugo and Nebula stay apart, and the wall shows both',async()=>{
+    const name='Awards: Hugo and Nebula stay apart, and the wall shows both';
+    const W=w(),D=doc(),G=W.eval('G'),keep=G.awards;
+    const fake={award:'nebula',cat:'novel',year:1999,result:'winner',title:'Qq Nebula Winner',author:'Qq Author',pubYear:'1998',seriesName:'',seriesPos:'',seriesTotal:0,qid:'Q0',seriesQid:'',bookTitle:'',bookOwner:'',bookRead:false,bookOwned:false,regSeries:'',regOwner:''};
+    try{
+      G.awards=keep.filter(a=>a.award!=='nebula').concat([fake]);
+      W.eval("awF.award='hugo';awF.cat='novel';awF.q=''");W.renderAwards();
+      const inHugo=/Qq Nebula Winner/.test(D.getElementById('aw-list').textContent);
+      W.awFilter('award','nebula');const inNeb=/Qq Nebula Winner/.test(D.getElementById('aw-list').textContent),noSeries=!/Best Series/.test(D.getElementById('aw-bar').textContent);
+      W.awFilter('award','hugo');
+      W.switchSection('test','labawards');W.renderLabAwards();
+      const wins=G.awards.filter(a=>a.cat==='novel'&&a.result==='winner').length,tiles=D.querySelectorAll('#lab-aw .lab-win').length;
+      const nebCol=/Qq Nebula Winner/.test(D.getElementById('lab-aw').textContent);
+      res(name,!inHugo&&inNeb&&noSeries&&tiles===wins&&nebCol,`Hugo list has it ${inHugo}, Nebula list ${inNeb}, no Best Series chip on Nebula ${noSeries}; wall ${tiles} winner tiles of ${wins}, Nebula column ${nebCol}`);
+    }finally{G.awards=keep;W.renderLabAwards();W.renderAwards();W.switchSection('tracking','overview');}
+  });
+
   res('no runtime errors in the app',errors.length===0,errors.slice(0,3).join(' | '));
   draw();
 }

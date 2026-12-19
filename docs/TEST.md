@@ -1,0 +1,208 @@
+# Test (the sandbox)
+
+John, 2026-12-19, after looking at loreful.app: "let's try a test page just
+to see what that could be rather than overwriting what we have now" and "a
+new tab for just test where we can try it out". Test is a top-level section
+beside the real ones. Nothing here replaces a tab yet. The ideas get tried
+here first, and the ones he likes move into the real tabs.
+
+What he took from the Loreful look:
+- **Yes:** the series reading order, his own maps over time, clustering, the
+  Hugo/Nebula wall, one search, and the right-hand panel and Map / Overview /
+  List (both on a test page).
+- **Hydrate:** "all of the metadata we can" (jerry `hydrate_meta.py`).
+- **No:** "Pick for me" ("I have far too much to read"), "Something wrong?"
+  ("it's just going to be me to you"), and copyable links.
+
+## Explore
+
+### One search, every kind
+
+One box looks through:
+- books in the register;
+- series;
+- universes;
+- authors;
+- Com's orders, by shop, order number or a book on a line;
+- Shereen's ordered boxes;
+- award entries not in the register;
+- Plan themes and ideas;
+- an ISBN.
+
+The last hit is always "search outside". Each hit says what it is and what
+tapping it opens: book page · series · reading order · universe ·
+their series and books · order · its books · not in the register · Reading ›
+Plan · Log › Books. This answers "identifying what could open, whether it's
+the book detail, the collection detail, whether it's the order history". It
+is meant to become the single search that replaces Home's, Register's and
+Log's, once the shape is settled.
+
+Book hits say "reading now" or "on Next up" when that's where the book is.
+A work both readers have is one hit.
+
+### The panel
+
+A detail panel slides in at the right. On a phone it is a full sheet.
+- **‹ ›** walks the list that opened it: the search hits, the map in its
+  order, a cluster, the list's sort order, a trail, the awards wall. The
+  arrow keys work too.
+- **‹ Back** returns through what was drilled into from inside the panel
+  (book → series → universe).
+- **✕ or Esc** closes it.
+- Leaving the Test section closes it.
+
+What each page shows:
+- **Book:** cover, series and number, authors, first publication, pages, the
+  cluster. For each reader, where it stands, with the usual one-tap actions:
+  ✓ Read, ▶ Reading, 📦 Got it, ＋ Next up, ✎. These are the same Log events
+  as everywhere else. Also its copies and editions, its order lines, its Plan
+  slots, its awards (the register's Hugos and Nebulas plus Wikidata's
+  others), the About from the open sources, and its place in the series
+  reading order.
+- **Series:** the counts, a progress bar, and the **next step**. That is what
+  is being read now and what comes after, or the next book to read or to
+  get. Then the **reading order** (below), Plan themes naming the series, its
+  awards, and the most-named genres, subjects, places and characters across
+  its books. Two actions: 🔍 Look for missing volumes, and Open in Register.
+- **Universe:** its series in reading order (`thUniverseOrder`), each folded
+  open on its own reading order.
+- **Author:** their series and standalones by first publication.
+- **Order:** the lines with their state, each opening its book. "Open in
+  Buying › Orders" goes to the real card. A **box** of Shereen's opens the
+  same way.
+- **Award entry** (not in the register): every Hugo and Nebula it has, and
+  ＋ Track book (the Books form, prefilled) or 🔍 Track series.
+
+### Reading order
+
+- The numbered books come in order.
+- A half number (1.5), or a Short Stories volume, sits among them with a dot
+  instead of a number.
+- A volume with no number comes after, under "Unnumbered".
+- An omnibus on the copies layer says so. When every book in it is already
+  in the register it says "omnibus of N · nothing new to read".
+- Marks: read (filled) · owned (gold) · needed (coral ring) · not out yet
+  (dashed).
+
+### Map · Overview · List
+
+All three show the same **stars**. A star is a series, or a standalone book.
+Under Both, a work both readers have is one star.
+- **Map:** first publication by decade, oldest at the top (Before 1950 …
+  2020s, then Undated). Each star is coloured by its cluster and sized by the
+  number of books. It is lit by state:
+  - read through (filled)
+  - started (part-filled)
+  - on the shelf, unread (pale)
+  - needed (a coral centre)
+  - not out yet (dashed)
+
+  A **trail** lights an ordered walk and dims the rest. The steps are listed
+  above the map, each opening the panel. Trails are:
+  - the reader's Next up;
+  - each Plan theme of this year and next, its books in the order the Plan
+    offers them;
+  - each universe with two series or more, in reading order.
+- **Overview:** the clusters as cards, grouped by family. Each card holds the
+  stars as dots, the counts, and its biggest series.
+- **List:** a sortable table: name, author, first year, cluster, books, read,
+  owned, state. The first 400 rows show, with more on request.
+
+The scope chips narrow every view to a family.
+
+### Years
+
+A star's year is its earliest book's first publication: Wikidata's year when
+Wikidata has one, else the register's FirstPub, else Open Library's.
+
+The register's FirstPub is the earliest year *any* source ever gave, and it
+has picked up strays: Virtual Light as 1743, The Talisman as 1925, Dark Age
+as 2015. Wikidata's curated year keeps those off the wrong decade here. The
+register itself is untouched.
+
+### Clusters
+
+John: "I don't necessarily know we need similar by rather than just the
+genre or subgenre, but let's at least get that clustering."
+
+A book's **family** comes from the register:
+- **Tabletop RPG:** sub-genre TTRPG.
+- **Comics & manga:** media Manga, Comics or Graphic Novel, or genre
+  Superhero.
+- **Horror**, **Science fiction** (Scifi or Science Fantasy), **Fantasy**
+  (any fantasy genre) and **Nonfiction** (Nonfiction, History or Philosophy)
+  by genre.
+- **Other fiction:** everything else.
+
+Some books belong to a cluster outright:
+- TTRPG;
+- manga, superhero comics, or other comics;
+- a game-world universe (Forgotten Realms, Dragonlance, Shadowrun… → Shared
+  worlds & tie-ins; Star Wars, Star Trek, Warhammer 40k… → Star Wars &
+  shared universes);
+- Discworld and its sub-series → Comic & cozy fantasy.
+
+Every other book is **scored** against its family's clusters, by the words
+its facets carry:
+- a Wikidata or Open Library genre or form counts 3;
+- the register's own sub-genre counts 4;
+- an Open Library subject heading or franchise counts 1.
+
+Words ending in `*` are stems ("dystopi*").
+
+A **series sums its books' scores**. A single "Dystopia" heading on one
+book is weak; three books carrying it is not. It takes 2 to leave the
+family's "other". This is how Red Rising lands in Dystopia & post-apocalypse
+rather than grimdark: John doesn't count it as grimdark, and Loreful itself
+calls it "usually sold as dystopian adventure".
+
+The clusters (`LAB_CL` in index.html):
+
+| Family | Clusters |
+| --- | --- |
+| Fantasy | Epic & high · Grimdark & dark · Sword & sorcery · Urban & paranormal · Comic & cozy · Myth, fairy tale & retelling · Historical & gaslamp · Romantasy · LitRPG & progression · YA & coming of age · Shared worlds & tie-ins |
+| Science fiction | Space opera · Military SF · Dystopia & post-apocalypse · Cyberpunk & near future · Hard SF & first contact · Time travel & other worlds · Comic SF · Star Wars & shared universes |
+| Horror | Cosmic · Supernatural |
+| Other fiction | Mystery & thriller · Historical fiction · Romance · Classics · Literary & general |
+| Nonfiction | History · Science & nature · Mind, philosophy & belief · Lives & memoir · Society & ideas · Craft, games & art |
+
+Every family also has an "other". The clusters are suggestions only: the
+register's genre and sub-genre stay John's.
+
+## Awards wall
+
+Hugo and Nebula side by side, Best Novel or Best Novella, years down:
+- The **winner is a tile** lit for the header's reader: read · on the shelf ·
+  tracked · not in the register.
+- The **finalists are dots** under it.
+- **♛ marks a double crown:** the same work won both.
+- Chips: **Double crowns only**, and **Fade what's read**.
+- Tiles and dots open the panel: the book's page when it's in the register,
+  else the award entry with ＋ Track book.
+- The metrics count winners read per award, the double crowns (and how many
+  are read), and the winners not tracked.
+
+The Nebula rows come from jerry's `fetch_awards.py`. Collecting › Awards has
+Hugo / Nebula chips of its own (docs/AWARDS.md).
+
+## Data
+
+- **The bundle:** as every tab reads it.
+- **`data/facets.json`:** loaded only when Explore opens, so the everyday page
+  never carries it. jerry's `publish_facets.py` writes it beside the bundle
+  from `book_facets` and `book_links` (migration 042), which
+  `hydrate_meta.py` fills from Open Library and Wikidata (jerry
+  docs/HYDRATE.md).
+  - Per book id: genres, subjects, places, times, characters, forms, series,
+    franchises, awards, Wikidata's and Open Library's first years, pages, and
+    the two ids.
+  - When the file isn't there, clusters lean on the register alone and the
+    panel's About says so.
+
+## Harness
+
+- "Test: one search names what each hit is and what it opens"
+- "Test: a hit opens the panel and ‹ › walks the hits"
+- "Test: map, overview and list draw every star"
+- "Test: clusters — family by register, a series sums its books"
+- "Awards: Hugo and Nebula stay apart, and the wall shows both"
