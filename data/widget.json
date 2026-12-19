@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-19T16:41:31+00:00",
+ "generated_at": "2026-12-19T19:42:28+00:00",
  "owner": "butthead",
  "site": "https://basdhaweio.github.io/bookDashboards/",
  "reading_now": [
@@ -147,7 +147,7 @@
   }
  ],
  "orders": {
-  "open": 31,
+  "open": 30,
   "shipped": 0,
   "lines": [
    {
@@ -240,7 +240,7 @@
   "last_year_by_now": 152,
   "last_year_total": 154,
   "this_month": 5,
-  "bought": 213
+  "bought": 214
  },
  "proposals": {
   "open": 71
