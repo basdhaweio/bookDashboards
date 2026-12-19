@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-19T04:41:32+00:00",
+ "generated_at": "2026-12-19T05:52:28+00:00",
  "owner": "butthead",
  "site": "https://basdhaweio.github.io/bookDashboards/",
  "reading_now": [
@@ -110,12 +110,6 @@
  ],
  "next_up": [
   {
-   "title": "Asumi-chan is Interested in Lesbian Brothels! Vol. 7",
-   "series": "Asumi-chan is Interested in Lesbian Brothels",
-   "seq": "7",
-   "owned": true
-  },
-  {
    "title": "Iron Gold",
    "series": "Red Rising",
    "seq": "4",
@@ -142,6 +136,12 @@
   {
    "title": "Engines of Reason",
    "series": "Elder Race",
+   "seq": "2",
+   "owned": true
+  },
+  {
+   "title": "They Cry",
+   "series": "Black Company: A Pitiless Rain",
    "seq": "2",
    "owned": true
   }
@@ -234,12 +234,12 @@
  },
  "year": {
   "year": 2026,
-  "read": 71,
+  "read": 72,
   "target": 155,
   "pace": 150,
   "last_year_by_now": 152,
   "last_year_total": 154,
-  "this_month": 4,
+  "this_month": 5,
   "bought": 213
  },
  "proposals": {
