@@ -2029,7 +2029,7 @@ async function main(){
     res(name,Object.values(got).every(v=>v===true),Object.entries(got).map(([k,v])=>`${k} ${v===true?'ok':v}`).join('; '));
   });
 
-  // ── Test section (2026-12-19): one search, the panel, map · overview · list, the awards wall
+  // ── Test section (2026-12-19): one search, the panel, Explore four ways (sky · shelves · mosaic · eras) and the list, the awards wall
   await check('Test: one search names what each hit is and what it opens',async()=>{
     const name='Test: one search names what each hit is and what it opens';
     const W=w(),D=doc();W.setOwner('butthead');W.switchSection('test','labexplore');await new Promise(r=>setTimeout(r,500));
@@ -2052,15 +2052,34 @@ async function main(){
     res(name,open&&title===s.name&&rows.length===s.n&&inOrder&&len>1&&i1===(i0+1)%len&&!p.classList.contains('open'),
       `open ${open}, title “${title}” vs “${s.name}”, ${rows.length} rows of ${s.n}, numbered in order ${inOrder}, step ${i0}→${i1}`);
   });
-  await check('Test: map, overview and list draw every star',async()=>{
-    const name='Test: map, overview and list draw every star';
+  await check('Test: sky, shelves, mosaic, eras and list each draw the stars',async()=>{
+    const name='Test: sky, shelves, mosaic, eras and list each draw the stars';
     const W=w(),D=doc();W.labSet('scope','all');
-    const n=W.labScoped().length;
-    W.labSet('view','map');const map=D.querySelectorAll('#lab-view .lab-star').length;
-    W.labSet('view','overview');const dots=D.querySelectorAll('#lab-view .lab-cd').length;
+    const sc=W.labScoped(),n=sc.length,cls=[...new Set(sc.map(s=>s.cluster))];
+    W.labSet('view','sky');await new Promise(r=>setTimeout(r,300));
+    const sky=D.querySelectorAll('#lx-svg .lx-c').length,lbl=D.querySelectorAll('#lx-lbl text').length;
+    W.labSet('view','shelves');const cards=D.querySelectorAll('#lab-view .lx-card').length;
+    W.labSet('view','mosaic');await new Promise(r=>setTimeout(r,150));
+    const tiles=D.querySelectorAll('#lx-mosaic .lx-tcl').length;
+    const big=cls.slice().sort((a,b)=>sc.filter(s=>s.cluster===b).length-sc.filter(s=>s.cluster===a).length)[0];
+    W.labMz('cl',big);await new Promise(r=>setTimeout(r,150));
+    const inBig=sc.filter(s=>s.cluster===big),ser=inBig.filter(s=>s.kind==='series').length,solo=inBig.length-ser;
+    const sTiles=D.querySelectorAll('#lx-mosaic .lx-tile:not(.lx-tsolo)').length,soloT=D.querySelectorAll('#lx-mosaic .lx-tsolo').length;
+    W.labMz('top');
+    W.labSet('view','eras');await new Promise(r=>setTimeout(r,150));
+    const eraCl=W.eval('LAB.eraCl'),want=sc.filter(s=>s.cluster===eraCl).length,nodes=D.querySelectorAll('#lx-eras .lx-node').length;
     W.labSet('view','list');const rows=D.querySelectorAll('#lab-view tbody tr').length,max=W.eval('LAB.listMax');
-    W.labSet('view','map');
-    res(name,n>0&&map===n&&dots===n&&rows===Math.min(n,max),`${n} stars; map ${map}, overview ${dots}, list ${rows} (cap ${max})`);
+    W.labSet('view','sky');
+    res(name,n>0&&sky===n&&lbl>0&&cards===n&&tiles===cls.length&&sTiles===ser&&soloT===(solo?1:0)&&nodes===want&&rows===Math.min(n,max),
+      `${n} stars: sky ${sky} (${lbl} names), shelves ${cards}, mosaic ${tiles} of ${cls.length} clusters, ${big} opened: ${sTiles} of ${ser} series + ${soloT} standalones tile, eras ${nodes} of ${want} in ${eraCl}, list ${rows} (cap ${max})`);
+  });
+  await check('Test: the mosaic tiles its whole area, in proportion, without overlaps',async()=>{
+    const name='Test: the mosaic tiles its whole area, in proportion, without overlaps';
+    const W=w(),r=W.labSquarify([6,6,4,3,2,2,1,1,1].map((v,i)=>({v,i})),0,0,600,400);
+    const area=r.reduce((t,x)=>t+x.w*x.h,0),inside=r.every(x=>x.x>-1e-6&&x.y>-1e-6&&x.x+x.w<600+1e-6&&x.y+x.h<400+1e-6);
+    let over=0;for(let i=0;i<r.length;i++)for(let j=i+1;j<r.length;j++){const a=r[i],b=r[j],ox=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x),oy=Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y);if(ox>1e-6&&oy>1e-6)over++;}
+    const prop=r.every(x=>Math.abs(x.w*x.h-x.v*240000/26)<1e-3);
+    res(name,r.length===9&&Math.abs(area-240000)<1e-3&&inside&&!over&&prop,`${r.length} tiles, area ${area.toFixed(1)} of 240000, inside ${inside}, overlaps ${over}, in proportion ${prop}`);
   });
   await check('Test: clusters — family by register, a series sums its books',async()=>{
     const name='Test: clusters — family by register, a series sums its books';

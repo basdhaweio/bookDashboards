@@ -710,35 +710,12 @@ button.ord-chip{border:0;cursor:pointer;line-height:inherit}
 .lab-bar select{font-family:var(--font-b);font-size:13px;padding:5px 8px;border:1px solid var(--border2);border-radius:8px;background:var(--bg2);color:var(--text);max-width:260px}
 .lab-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--text2);margin:.2rem 0 1rem;align-items:center}
 .lab-legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px;box-sizing:border-box;border:2px solid #4a7ab5}
-.lab-jump{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 .8rem}
-.lab-band{border-top:1px solid var(--border);padding:.7rem 0 .9rem;scroll-margin-top:calc(var(--hdr-h,48px) + 48px)}
-.lab-band-h{font-family:var(--font-d);font-size:1rem;margin-bottom:.4rem}
-.lab-band-h .ms{font-family:var(--font-b)}
-.lab-stars{display:flex;flex-wrap:wrap;gap:3px 4px}
-.lab-star{display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:3px 7px 3px 5px;border:1px solid transparent;border-radius:999px;background:none;cursor:pointer;font-family:var(--font-b);font-size:12.5px;color:var(--text2);position:relative}
-.lab-star:hover,.lab-star:focus{border-color:var(--border2);background:var(--bg2);outline:none;color:var(--text)}
-.lab-star.st-done .lab-nm{color:var(--text)}
-.lab-star.dim{opacity:.22}
-.lab-star.on{border-color:var(--gold2);background:var(--gold-bg);opacity:1}
-.lab-nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
-.lab-step{font-family:var(--font-m);font-size:10px;background:var(--gold2);color:#fff;border-radius:999px;padding:0 6px;line-height:16px}
-.lab-dot,.lab-cd{display:inline-block;border-radius:50%;flex:none;box-sizing:border-box;border:2px solid var(--c);background:transparent}
-.st-done .lab-dot,.lab-cd.st-done{background:var(--c)}
-.st-started .lab-dot,.lab-cd.st-started{background:conic-gradient(var(--c) var(--p),transparent 0)}
-.st-shelf .lab-dot,.lab-cd.st-shelf{background:color-mix(in srgb,var(--c) 22%,transparent)}
-.st-need .lab-dot,.lab-cd.st-need{background:radial-gradient(circle,var(--coral) 0 34%,transparent 38%)}
-.st-unpub .lab-dot,.lab-cd.st-unpub{border-style:dashed;border-color:var(--text3)}
-.lab-fam{margin-bottom:1.4rem}
-.lab-cl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.8rem}
-.lab-cl{background:var(--bg2);border:1px solid var(--border);border-top:3px solid var(--c);border-radius:10px;padding:.7rem .8rem}
-.lab-cl-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:.45rem}
-.lab-cl-h b{font-family:var(--font-d);font-weight:600}
-.lab-cl-h .ms{white-space:nowrap}
-.lab-cl-dots{display:flex;flex-wrap:wrap;gap:4px}
-.lab-cd{width:13px;height:13px;padding:0;cursor:pointer}
-.lab-cd.big{width:17px;height:17px}
-.lab-cl-top{margin-top:.45rem;line-height:1.4}
-.lab-cl-top button{border:none;background:none;padding:0;color:var(--text2);cursor:pointer;font:inherit;text-decoration:underline dotted;text-underline-offset:2px}
+.lab-dot{display:inline-block;border-radius:50%;flex:none;box-sizing:border-box;border:2px solid var(--c);background:transparent}
+.st-done .lab-dot{background:var(--c)}
+.st-started .lab-dot{background:conic-gradient(var(--c) var(--p),transparent 0)}
+.st-shelf .lab-dot{background:color-mix(in srgb,var(--c) 22%,transparent)}
+.st-need .lab-dot{background:radial-gradient(circle,var(--coral) 0 34%,transparent 38%)}
+.st-unpub .lab-dot{border-style:dashed;border-color:var(--text3)}
 .lab-tbl tr:hover td{background:var(--bg3)}
 .lab-tbl td .lab-dot{width:10px;height:10px;margin-right:6px;vertical-align:-1px}
 .lab-trail{background:var(--gold-bg);border:1px solid var(--gold2);border-radius:10px;padding:.6rem .8rem;margin:0 0 .9rem}
@@ -810,13 +787,149 @@ button.ord-chip{border:0;cursor:pointer;line-height:inherit}
 @media (max-width:820px){
   #lab-panel{top:0;width:100vw;z-index:90}
   .lab-pbody{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
-  .lab-nm{max-width:150px}
   .lab-wall{grid-template-columns:38px 1fr 1fr;gap:5px 6px}
   .lab-win b{font-size:12px}
   .lab-hit .lab-opens{display:none}
   .lab-hit .lab-ht span.lab-o2{display:block;color:var(--teal)}
 }
 @media (min-width:821px){.lab-hit .lab-ht span.lab-o2{display:none}}
+/* Explore, four ways (2026-12-19, round 2): Sky · Shelves · Mosaic · Eras */
+.lx-legend{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--text2);margin:.3rem 0 .9rem}
+.lx-legend>span{display:inline-flex;align-items:center;gap:5px}
+.lx-k{display:inline-block;flex:none;width:11px;height:11px;border-radius:50%;box-sizing:border-box}
+/* beads: a book each, in reading order */
+.lx-beads{display:inline-flex;flex-wrap:wrap;gap:2px;vertical-align:middle}
+.lx-beads i{display:block;width:7px;height:7px;border-radius:50%;box-sizing:border-box;border:1.5px solid var(--teal2)}
+.lx-beads i.b-r{background:var(--teal2)}
+.lx-beads i.b-n{background:linear-gradient(90deg,var(--teal2) 50%,transparent 50%)}
+.lx-beads i.b-o{border-color:var(--gold2);background:color-mix(in srgb,var(--gold2) 35%,transparent)}
+.lx-beads i.b-x{border-color:var(--coral);background:var(--coral)}
+.lx-beads i.b-u{border:1.5px dashed var(--text3)}
+.lx-bar{display:flex;gap:1px;height:6px;border-radius:3px;overflow:hidden;background:var(--bg4)}
+.lx-bar i{display:block;height:100%}
+.lx-bar i.b-r{background:var(--teal2)}.lx-bar i.b-n{background:#8fcabf}.lx-bar i.b-o{background:var(--gold2)}.lx-bar i.b-x{background:var(--coral)}.lx-bar i.b-u{background:var(--text3);opacity:.45}
+/* Sky */
+.lx-sky{position:relative;height:min(68vh,720px);min-height:340px;border-radius:14px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#1a2444 0%,#0e1530 52%,#070b17 100%);user-select:none;-webkit-user-select:none}
+.lx-sky svg{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.lx-sky svg.drag{cursor:grabbing}
+.lx-bg circle{fill:#d6defc}
+.lx-wm{fill:#c8d2f5;fill-opacity:.075;font-family:var(--font-d);font-weight:700;text-anchor:middle;letter-spacing:.08em;pointer-events:none}
+.lx-mst{fill:none;stroke:#e9d79a;stroke-opacity:.34;stroke-width:.7}
+.lx-h{fill:url(#lxHalo);pointer-events:none}
+.lx-c.st-done{fill:#fff3cc}
+.lx-c.st-started{fill:#c9f5ec}
+.lx-c.st-shelf{fill:#8d9bc2;fill-opacity:.72}
+.lx-c.st-need{fill:#ff8f78}
+.lx-c.st-unpub{fill:none;stroke:#7f8bb0;stroke-width:.9;stroke-dasharray:1.6 1.6}
+.lx-arc{fill:none;stroke:#62dcc7}
+.lx-ring{fill:none;stroke:#f2c84b;stroke-width:1.4}
+.lx-trailp{fill:none;stroke:#f2c84b;stroke-opacity:.8;stroke-width:1.2;stroke-dasharray:4 3}
+.lx-sky .dim{opacity:.16}
+#lx-lbl{stroke:#0a0f22;stroke-linejoin:round;paint-order:stroke}
+.lx-cll{fill:#8e9bc6;font-family:var(--font-m);letter-spacing:.14em;text-anchor:middle;cursor:pointer}
+.lx-sl{fill:#eef2ff;font-family:var(--font-b);pointer-events:none}
+.lx-sl.u{fill:#a3aed0}
+.lx-stepn{fill:#f2c84b;font-family:var(--font-m);font-weight:700;text-anchor:middle;pointer-events:none}
+.lx-sky-ui{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.lx-sky-ui button{width:34px;height:34px;border-radius:9px;border:1px solid rgba(214,222,252,.2);background:rgba(16,23,46,.86);color:#e6ecff;font-size:17px;line-height:1;cursor:pointer}
+.lx-sky-n{position:absolute;left:10px;bottom:9px;max-width:calc(100% - 64px);font-family:var(--font-m);font-size:10.5px;color:#a3aed0;pointer-events:none;background:rgba(7,11,23,.78);padding:3px 8px;border-radius:6px}
+.lx-tip{position:absolute;display:none;pointer-events:none;transform:translate(14px,-50%);background:rgba(8,12,26,.94);border:1px solid rgba(214,222,252,.2);color:#eef2ff;font-size:12.5px;padding:5px 9px;border-radius:8px;white-space:nowrap;z-index:3}
+.lx-tip span{display:block;color:#9aa6cc;font-size:11px}
+.lx-legend.dark{background:#0e1530;color:#c3cbe6;padding:8px 12px;border-radius:10px;margin-top:8px}
+.lx-legend.dark .ms{color:#8e9bc6}
+.k-sdone{background:#fff3cc;box-shadow:0 0 6px 1px rgba(255,233,168,.75)}
+.k-sstarted{background:#c9f5ec;box-shadow:0 0 0 2px #62dcc7}
+.k-sshelf{background:#8d9bc2}
+.k-sneed{background:#ff8f78}
+.k-sunpub{border:1.5px dashed #7f8bb0}
+.k-sline{width:18px;height:2px;border-radius:0;background:rgba(233,215,154,.6)}
+/* Shelves */
+.lx-fam{margin-bottom:1.2rem}
+.lx-row{margin:0 0 1.05rem;border-top:3px solid var(--c);padding-top:.45rem}
+.lx-rh{display:flex;gap:4px 10px;align-items:baseline;flex-wrap:wrap;margin-bottom:.45rem}
+.lx-rh b{font-family:var(--font-d);font-weight:600;font-size:1rem}
+.lx-rh .ms{flex:1;min-width:140px}
+.lx-more{border:1px solid var(--border2);background:var(--bg2);border-radius:999px;font-family:var(--font-b);font-size:11.5px;padding:2px 10px;cursor:pointer;color:var(--text2)}
+.lx-strip{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.lx-strip.open{flex-wrap:wrap;overflow:visible}
+.lx-card{flex:0 0 auto;width:84px;border:none;background:none;padding:0;cursor:pointer;text-align:left;position:relative;scroll-snap-align:start;font-family:var(--font-b);color:var(--text)}
+.lx-card .ct{width:84px;height:126px}
+.lx-card.st-done .ct{opacity:.7}
+.lx-card .lx-beads,.lx-card .lx-bar{margin-top:5px}
+.lx-card .lx-bar{width:100%}
+.lx-cap{display:block;font-size:11.5px;line-height:1.25;margin-top:4px;max-height:2.5em;overflow:hidden;color:var(--text2)}
+.lx-badge{position:absolute;top:4px;right:4px;font-family:var(--font-m);font-size:10px;line-height:1;padding:3px 5px;border-radius:999px;background:rgba(26,26,24,.8);color:#fff}
+.lx-card.st-done .lx-badge{background:var(--teal)}
+.lx-card.st-started .lx-badge{background:var(--teal2)}
+.lx-card.st-need .lx-badge{background:var(--coral)}
+.lx-card.st-unpub .lx-badge{background:var(--purple)}
+.lx-card:hover .ct,.lx-card:focus-visible .ct{outline:2px solid var(--gold2);outline-offset:2px}
+@media(max-width:600px){.lx-card{width:72px}.lx-card .ct{width:72px;height:108px}}
+/* Mosaic */
+.lx-crumbs{display:flex;gap:4px;align-items:center;flex-wrap:wrap;margin:0 0 .5rem;font-size:13.5px}
+.lx-crumbs button{border:none;background:none;padding:2px 3px;cursor:pointer;color:var(--teal);font:inherit;text-decoration:underline;text-underline-offset:2px}
+.lx-crumbs b{font-weight:600;padding:2px 3px}
+.lx-crumbs .ms{margin-left:auto}
+.lx-mosaic{position:relative;height:min(70vh,640px);min-height:320px}
+.lx-ffam{position:absolute;box-sizing:border-box;border-radius:8px;background:var(--bg3);border:1px solid var(--border)}
+.lx-ffam>.h{position:absolute;left:4px;right:4px;top:1px;border:none;background:none;padding:2px 3px;text-align:left;cursor:pointer;font-family:var(--font-m);font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lx-ffam>.h:hover{color:var(--teal);text-decoration:underline}
+.lx-tile{position:absolute;box-sizing:border-box;border:none;border-radius:5px;overflow:hidden;padding:5px 6px;text-align:left;cursor:pointer;font-family:var(--font-b);color:var(--ink,var(--text));display:flex;flex-direction:column;gap:1px;line-height:1.2}
+.lx-tile b{font-size:12px;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}
+.lx-tile span{font-size:10.5px;opacity:.78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lx-tile.sm{padding:3px 4px}.lx-tile.sm b{font-size:10.5px;font-weight:600;-webkit-line-clamp:4}.lx-tile.sm span{display:none}
+.lx-tile.xs{padding:0}.lx-tile.xs b,.lx-tile.xs span{display:none}
+.lx-tile:hover,.lx-tile:focus-visible{box-shadow:inset 0 0 0 2px var(--gold2);outline:none}
+.lx-tcl,.lx-tsolo{background:linear-gradient(to top,color-mix(in srgb,var(--c) 70%,#fff) var(--p),color-mix(in srgb,var(--c) 14%,#fff) var(--p))}
+.lx-tile.st-done{background:var(--c)}
+.lx-tile.st-started{background:linear-gradient(to top,color-mix(in srgb,var(--c) 60%,#fff) var(--p),color-mix(in srgb,var(--c) 14%,#fff) var(--p))}
+.lx-tile.st-shelf{background:color-mix(in srgb,var(--c) 14%,#fff)}
+.lx-tile.st-need{background:repeating-linear-gradient(135deg,#fcefec 0 5px,#f5d9d2 5px 10px);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--coral) 55%,transparent)}
+.lx-tile.st-unpub{background:var(--bg2);box-shadow:inset 0 0 0 1.5px var(--border2)}
+.k-fill{border-radius:3px;background:linear-gradient(to top,#7f9fca 55%,#e4ebf5 55%)}
+.k-done{border-radius:3px;background:#4a7ab5}
+.k-started{border-radius:3px;background:linear-gradient(to top,#93add2 50%,#e4ebf5 50%)}
+.k-shelf{border-radius:3px;background:#e4ebf5;border:1px solid #c8d4e6}
+.k-need{border-radius:3px;background:repeating-linear-gradient(135deg,#fcefec 0 3px,#f0cfc6 3px 6px);border:1px solid var(--coral)}
+.k-unpub{border-radius:3px;background:var(--bg2);border:1.5px solid var(--border2)}
+/* Eras */
+.lx-erapick{display:flex;align-items:center;gap:6px;min-width:0;flex:0 1 auto}
+.lx-erapick select{font-family:var(--font-d);font-size:1.12rem;font-weight:600;color:var(--text);padding:5px 8px;border:1px solid var(--border2);border-left:4px solid var(--c);border-radius:8px;background:var(--bg2);min-width:0;max-width:min(420px,62vw)}
+.lx-step{width:32px;height:32px;flex:none;border:1px solid var(--border2);border-radius:8px;background:var(--bg2);cursor:pointer;font-size:16px;color:var(--text2)}
+.lx-erah{display:flex;gap:8px 12px;align-items:center;flex-wrap:wrap;margin:.2rem 0 .4rem}
+.lx-erah .ms{flex:1;min-width:120px}
+.lx-eras.threading .lx-node:not(.lx-thr),.lx-eras.threading .lx-pin:not(.lx-thr){opacity:.38}
+.lx-thr{border-color:var(--gold2)!important}
+.lx-seg{display:flex;gap:4px}
+.lx-eras{position:relative}
+.lx-elines{position:absolute;left:0;top:0;pointer-events:none;z-index:0;overflow:visible}
+.lx-elines path{fill:none;stroke-width:2;stroke-opacity:.6}
+.lx-eband{position:relative;z-index:1;border-top:1px solid var(--border);padding:.6rem 0 .9rem}
+.lx-eband-h{font-family:var(--font-m);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--text2);margin-bottom:.5rem}
+.lx-eband-h span{color:var(--text3);letter-spacing:.04em}
+.lx-enodes{display:flex;flex-wrap:wrap;gap:8px 12px}
+.lx-enodes.dots{gap:6px}
+.lx-node{display:flex;gap:8px;align-items:flex-start;width:210px;border:1px solid transparent;border-radius:10px;background:var(--bg);padding:5px 8px 5px 5px;cursor:pointer;text-align:left;font-family:var(--font-b);color:var(--text)}
+.lx-node:hover,.lx-node:focus-visible{border-color:var(--border2);background:var(--bg2);outline:none}
+.lx-ndot{flex:none;display:block;width:var(--sz);height:var(--sz);border-radius:50%;box-sizing:border-box;border:2px solid var(--c);margin-top:2px;background:var(--bg)}
+.st-done>.lx-ndot{background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent)}
+.st-started>.lx-ndot{background:conic-gradient(var(--c) var(--p),var(--bg) 0)}
+.st-shelf>.lx-ndot{background:color-mix(in srgb,var(--c) 22%,var(--bg))}
+.st-need>.lx-ndot{border-color:var(--coral);background:radial-gradient(circle,var(--coral) 0 34%,var(--bg) 38%)}
+.st-unpub>.lx-ndot{border-style:dashed;border-color:var(--text3)}
+.lx-nt{min-width:0}
+.lx-nt b{font-size:13px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lx-nt .ms{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lx-nt .lx-beads,.lx-nt .lx-bar{margin-top:4px}
+.lx-nt .lx-bar{width:96px}
+.lx-pin{border:none;background:var(--bg);padding:3px;border-radius:50%;cursor:pointer;display:flex}
+.lx-pin:hover .lx-ndot,.lx-pin:focus-visible .lx-ndot{box-shadow:0 0 0 3px var(--gold2)}
+@media(max-width:600px){.lx-node{width:calc(50% - 6px)}}
+.k-ndone{background:var(--c)}
+.k-nstarted{border:2px solid var(--c);background:conic-gradient(var(--c) 50%,transparent 0)}
+.k-nshelf{border:2px solid var(--c);background:color-mix(in srgb,var(--c) 22%,transparent)}
+.k-nneed{border:2px solid var(--coral);background:radial-gradient(circle,var(--coral) 0 34%,transparent 38%)}
+.k-nunpub{border:2px dashed var(--text3)}
 </style>
 </head>
 <body>
@@ -1317,7 +1430,7 @@ button.ord-chip{border:0;cursor:pointer;line-height:inherit}
     <div class="panel active" id="tab-labexplore">
       <div class="lab-find"><input id="lab-q" class="log-search" type="search" placeholder="Search everything — a book, series, universe, author, shop or order, ISBN…" autocomplete="off" enterkeyhint="search" oninput="labSearchInput(this)" onkeydown="labSearchKey(event)"></div>
       <div id="lab-hits" class="lab-hits"></div>
-      <div class="ms" style="margin-bottom:.4rem">A test page: nothing here replaces a tab yet. Each hit says what it is and what tapping it opens; Map, Overview and List are the same series and standalones three ways.</div>
+      <div class="ms" style="margin-bottom:.4rem">A test page: nothing here replaces a tab yet. Each hit says what it is and what tapping it opens. Below, four ways to explore the same series and standalones — Sky, Shelves, Mosaic and Eras — and the List.</div>
       <div id="lab-bar"></div>
       <div id="lab-note" class="ms" style="margin-bottom:.6rem"></div>
       <div id="lab-view"></div>
@@ -5601,6 +5714,7 @@ const HASH_ACTIONS={
   order:['buying','bookmail',arg=>{if(arg&&/^(\d+|b\d+)$/.test(arg))return LOG.openOrder(arg);LOG.ordNewToggle(true);}],
   tbr:['reading','tbr',null],read:['reading','tbr',null],
   home:['home','home',null],
+  explore:['test','labexplore',arg=>{if(arg&&LAB_VIEWS[arg])labSet('view',arg);}],
   register:['tracking','register',arg=>{if(arg)openRegister(decodeURIComponent(arg));}],
 };
 function runHashAction(hash){
@@ -10095,7 +10209,7 @@ const SUGG=(()=>{
 // jerry: Open Library + Wikidata) for the clusters and the panel's About.
 // The panel's buttons are the usual Log events; nothing else writes.
 // docs/TEST.md.
-const LAB={facets:null,fCounts:null,fAt:'',fBusy:false,fTried:false,view:'map',scope:'all',trail:'',sortK:'year',sortD:1,listMax:400,
+const LAB={facets:null,fCounts:null,fAt:'',fBusy:false,fTried:false,view:(()=>{try{const v=localStorage.getItem('labView');return/^(sky|shelves|mosaic|eras|list)$/.test(v||'')?v:'sky';}catch(e){return'sky';}})(),mz:{cl:'',solo:false},shOpen:new Set(),eraCl:'',eraDots:false,scope:'all',trail:'',sortK:'year',sortD:1,listMax:400,
   q:'',hits:[],stack:[],list:[],idx:-1,model:null,mkey:'',awCat:'novel',awDouble:false,awUnread:false,actOpen:''};
 async function labLoadFacets(){
   if(LAB.facets||LAB.fBusy||LAB.fTried)return;
@@ -10308,79 +10422,427 @@ function labTrail(){if(!LAB.trail)return null;const t=labTrails().find(x=>x.id==
   return Object.assign({},t,{steps});}
 
 // ── Explore: search · bar · view ──────────────────────────────────────────
+// Round 2 (2026-12-19). John, of the first Map: "just a long list of
+// books/series for explore is just a wall of text that doesn't help - how did
+// loreful do it? give me several options". Loreful never prints a catalogue:
+// a genre map holds 40-140 series, its Overview is bare dots, its Atlas names
+// only the constellations and a few landmarks, and everything else is a tap
+// into the side panel. Four options over the same stars, each opening that
+// same panel:
+//   Sky      the whole shelf as a night sky, a constellation per cluster;
+//            read stars are lit and joined, the rest dim points; names come
+//            in as you zoom
+//   Shelves  a row of covers per cluster: each series shows its next book,
+//            with a bead per book
+//   Mosaic   the library as tiles sized by books, filled by what's read; tap
+//            a cluster to open it
+//   Eras     Loreful's genre map: one cluster at a time, decades down the
+//            page, lines joining a universe's or an author's series
+// plus List, the sortable table. docs/TEST.md.
+const LAB_VIEWS={sky:'Sky',shelves:'Shelves',mosaic:'Mosaic',eras:'Eras',list:'List'};
+const labPc=(a,b)=>b?Math.round(100*a/b)+'%':'—';
 function renderLabExplore(){
   labLoadFacets();
   const bar=document.getElementById('lab-bar'),view=document.getElementById('lab-view'),note=document.getElementById('lab-note');if(!bar||!view)return;
+  if(!LAB_VIEWS[LAB.view])LAB.view='sky';
   const m=labModel(),all=m.stars,fams=LAB_FAM_ORDER.filter(f=>all.some(s=>s.fam===f));
   const chip=(k,v,l,on)=>`<button class="pchip${on?' on':''}" data-v="${esc(v)}" onclick="labSet('${k}',this.dataset.v)">${esc(l)}</button>`;
-  const trails=labTrails();
-  bar.innerHTML=`<div class="lab-bar">${[['map','Map'],['overview','Overview'],['list','List']].map(([v,l])=>chip('view',v,l,LAB.view===v)).join('')}<span class="sep">·</span>${chip('scope','all','All',LAB.scope==='all')}${fams.map(f=>chip('scope',f,LAB_FAM[f].l,LAB.scope===f)).join('')}</div>
-    ${LAB.view==='map'?`<div class="lab-bar"><label class="ms" for="lab-trail">Trail</label><select id="lab-trail" onchange="labSet('trail',this.value)"><option value="">none — every star lit</option>${trails.map(t=>`<option value="${esc(t.id)}"${LAB.trail===t.id?' selected':''}>${esc(t.label)}</option>`).join('')}</select></div>`:''}`;
+  const trails=LAB.view==='sky'?labTrails():[];
+  bar.innerHTML=`<div class="lab-bar">${Object.entries(LAB_VIEWS).map(([v,l])=>chip('view',v,l,LAB.view===v)).join('')}<span class="sep">·</span>${chip('scope','all','All',LAB.scope==='all')}${fams.map(f=>chip('scope',f,LAB_FAM[f].l,LAB.scope===f)).join('')}</div>
+    ${trails.length?`<div class="lab-bar"><label class="ms" for="lab-trail">Trail</label><select id="lab-trail" onchange="labSet('trail',this.value)"><option value="">none</option>${trails.map(t=>`<option value="${esc(t.id)}"${LAB.trail===t.id?' selected':''}>${esc(t.label)}</option>`).join('')}</select></div>`:''}`;
   const fc=LAB.fCounts;
   note.innerHTML=(LAB.fBusy?'Loading the open metadata… ':'')+(fc?`Clusters and the panel's About read the open metadata: ${fmt(fc.with_facets)} of ${fmt(fc.active)} books carry some (Open Library ${fmt(fc.openlibrary)}, Wikidata ${fmt(fc.wikidata)}), as of ${esc(LAB.fAt?new Date(LAB.fAt).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'')}. `:LAB.fTried&&!LAB.facets?'No open metadata yet (data/facets.json) — clusters lean on the register alone. ':'')
-    +'Tap any star, row or dot for its page at the right; ‹ › walks the list it came from.';
-  const scoped=labScoped();
+    +'Every star, cover and tile opens its page at the right; ‹ › walks them in the order shown.';
+  const scoped=labScoped(),ctx={rdg:labRdg(),td:LOG.today()};
   try{
-    if(LAB.view==='overview')view.innerHTML=labOverviewHTML(scoped);
-    else if(LAB.view==='list')view.innerHTML=labListHTML(scoped);
-    else view.innerHTML=labMapHTML(scoped,labTrail());
+    view.innerHTML=LAB.view==='shelves'?labShelvesHTML(scoped,ctx):LAB.view==='mosaic'?labMosaicHTML():LAB.view==='eras'?labErasHTML(scoped,ctx):LAB.view==='list'?labListHTML(scoped):labSkyHTML(scoped);
+    if(LAB.view==='sky')labSkyMount();else if(LAB.view==='mosaic')labMosaicDraw();else if(LAB.view==='eras')labErasMount();
   }catch(e){console.error('lab view',e);view.innerHTML='<div class="ms">This view hit an error: '+esc(e.message)+'</div>';}
+  LAB._rzW=window.innerWidth;
   if(LAB.q)labSearchRender();
 }
 function labSet(k,v){
-  if(k==='view')LAB.view=v;else if(k==='scope')LAB.scope=v;else if(k==='trail')LAB.trail=v;
+  if(k==='view'){LAB.view=LAB_VIEWS[v]?v:'sky';try{localStorage.setItem('labView',LAB.view);}catch(e){}}
+  else if(k==='scope'){LAB.scope=v;LAB.mz={cl:'',solo:false};}
+  else if(k==='trail')LAB.trail=v;
   renderLabExplore();
-  if(k==='trail'&&v){const el=document.querySelector('#lab-view .lab-star.on');if(el)el.scrollIntoView({block:'center',behavior:'smooth'});}
 }
-function labLegend(){
-  const i=(st,c)=>`<i class="${st}" style="${c}"></i>`;
-  return`<div class="lab-legend"><span>${i('','background:#4a7ab5')}read through</span><span>${i('','background:conic-gradient(#4a7ab5 50%,transparent 0)')}started</span><span>${i('','background:color-mix(in srgb,#4a7ab5 22%,transparent)')}on the shelf, unread</span><span>${i('','background:radial-gradient(circle,var(--coral) 0 34%,transparent 38%)')}needed (not owned)</span><span>${i('','border-style:dashed;border-color:var(--text3)')}not out yet</span><span class="ms">colour = cluster · size = books in the series</span></div>`;
+window.addEventListener('resize',()=>{clearTimeout(LAB._rz);LAB._rz=setTimeout(()=>{
+  // a phone's address bar showing or hiding changes only the height: leave the view be
+  if(curSec!=='test'||curTab!=='labexplore'||window.innerWidth===LAB._rzW)return;
+  LAB._rzW=window.innerWidth;
+  if(LAB.view==='mosaic')labMosaicDraw();else if(LAB.view==='eras')labErasLines(null);else if(LAB.view==='sky')renderLabExplore();},180);});
+
+// ── what each book in a series is, as a bead ──────────────────────────────
+function labRdg(){try{return new Set(tbrReadingNow(hfNk,hfOwners()).map(r=>r.reg).filter(Boolean));}catch(e){return new Set();}}
+// read · reading now · on the shelf · needed · not out yet
+function labBeadSt(b,ctx){
+  if(b.read)return'r';
+  if(ctx.rdg.has(b)||labCopies(b).some(c=>ctx.rdg.has(c)))return'n';
+  if(tbrRel(b.pubDate,ctx.td,ctx.td)!=='out')return'u';
+  return b.owned?'o':'x';
 }
-function labStarHTML(s,trail){
-  const sz=s.kind==='book'?8:s.n<3?10:s.n<6?12:s.n<12?15:18;
-  const step=trail&&trail.steps.get(s.key);
-  const cls=trail?(step?' on':' dim'):'';
-  const cl=LAB_CLI[s.cluster];
-  return`<button class="lab-star st-${s.status}${cls}" style="--c:${cl.c};--p:${Math.round(100*s.read/s.n)}%" onclick="labOpenStar(${s.i})" title="${esc(s.name)} — ${esc(cl.l)} · ${s.year||'undated'} · ${s.read}/${s.n} read · ${s.owned} owned"><span class="lab-dot" style="width:${sz}px;height:${sz}px"></span><span class="lab-nm">${esc(s.name)}</span>${step?`<span class="lab-step">${step}</span>`:''}</button>`;
+// one bead per book in reading order; a long series becomes a bar
+function labBeads(s,ctx,max){
+  const st=s.books.map(b=>labBeadSt(b,ctx));
+  if(st.length<=(max||12))return`<span class="lx-beads">${st.map(k=>`<i class="b-${k}"></i>`).join('')}</span>`;
+  const c={r:0,n:0,o:0,x:0,u:0};st.forEach(k=>c[k]++);
+  return`<span class="lx-bar" title="${c.r} read${c.n?' · '+c.n+' reading':''} · ${c.o} on the shelf · ${c.x} needed${c.u?' · '+c.u+' not out yet':''}">${['r','n','o','x','u'].filter(k=>c[k]).map(k=>`<i class="b-${k}" style="flex:${c[k]}"></i>`).join('')}</span>`;
 }
-function labMapHTML(stars,trail){
-  const dec=y=>!y?0:y<1950?1940:Math.floor(y/10)*10;
-  const bands=new Map();for(const s of stars){const k=dec(s.year);if(!bands.has(k))bands.set(k,[]);bands.get(k).push(s);}
-  const keys=[...bands.keys()].sort((a,b)=>(a===0)-(b===0)||a-b);
-  const label=k=>k===0?'Undated':k===1940?'Before 1950':k+'s';
-  const ord=s=>LAB_FAM_ORDER.indexOf(s.fam)*100+LAB_CLI[s.cluster].i;
-  LAB._mapOrder=[];
-  const bandsHTML=keys.map(k=>{
-    const l=bands.get(k).sort((a,b)=>a.year-b.year||ord(a)-ord(b)||a.name.localeCompare(b.name));
-    l.forEach(s=>LAB._mapOrder.push(s.i));
-    const done=l.filter(s=>s.status==='done').length,books=l.reduce((t,s)=>t+s.n,0);
-    return`<section class="lab-band" id="lab-band-${k}"><div class="lab-band-h">${label(k)} <span class="ms">· ${l.length} star${l.length===1?'':'s'} · ${books} book${books===1?'':'s'} · ${done} read through</span></div><div class="lab-stars">${l.map(s=>labStarHTML(s,trail)).join('')}</div></section>`;
-  }).join('');
-  let trailHTML='';
-  if(trail){
-    const steps=trail.books.slice(0,60);
-    LAB._trailBooks=steps;
-    trailHTML=`<div class="lab-trail"><b>${esc(trail.label)}</b> <span class="ms">· ${trail.books.length} step${trail.books.length===1?'':'s'} · the lit stars carry the number of their first step</span>
-      <ol>${steps.map((b,i)=>`<li class="${b.read?'done':''}"><button onclick="labOpenTrailStep(${i})">${esc(b.title)}</button>${b.series&&b.series!=='Standalones'?` <span class="ms">${esc(b.series)}${b.seq?' #'+esc(b.seq):''}</span>`:''}</li>`).join('')}</ol></div>`;
+function labBeadKey(){return[['r','read'],['n','reading now'],['o','on the shelf'],['x','needed'],['u','not out yet']].map(([k,l])=>`<span><span class="lx-beads"><i class="b-${k}"></i></span>${l}</span>`).join('');}
+// the book a series shows: its next one to read, or its last when read through
+function labFace(s){const bs=s.books;return s.status==='done'?bs[bs.length-1]:bs.find(b=>!b.read)||bs[0];}
+
+// ── Sky ───────────────────────────────────────────────────────────────────
+// A constellation per cluster: its stars on a golden-angle spiral, biggest at
+// the heart; the constellations gather round their family's corner of the
+// sky and push apart. The lines join a cluster's READ stars by their shortest
+// links, so the constellations grow as the reading does.
+const LAB_SKY_A={fantasy:[-1,0],scifi:[1,.05],horror:[0,-1],comics:[1.1,-1.05],ttrpg:[-1.1,-1.1],fiction:[-.6,1.05],nonfiction:[.65,1.08]};
+function labSkyR(s){return s.kind==='book'?2.6:2.6+2.1*Math.sqrt(s.n);}
+function labRelax(P,pad,its){
+  for(let it=0;it<its;it++){let moved=false;
+    for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.01,m=a.r+b.r+pad;
+      if(d<m){const p=(m-d)/2,ux=dx/d,uy=dy/d;a.x-=ux*p;a.y-=uy*p;b.x+=ux*p;b.y+=uy*p;moved=true;}}
+    if(!moved)break;}
+}
+function labMST(P){   // Prim: [i, j] pairs
+  const n=P.length,out=[];if(n<2)return out;
+  const inT=new Array(n).fill(false),best=new Array(n).fill(Infinity),par=new Array(n).fill(-1);best[0]=0;
+  for(let k=0;k<n;k++){let u=-1;for(let i=0;i<n;i++)if(!inT[i]&&(u<0||best[i]<best[u]))u=i;inT[u]=true;if(par[u]>=0)out.push([par[u],u]);
+    for(let v=0;v<n;v++)if(!inT[v]){const d=(P[u].wx-P[v].wx)**2+(P[u].wy-P[v].wy)**2;if(d<best[v]){best[v]=d;par[v]=u;}}}
+  return out;
+}
+function labRng(seed){return()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function labSkyLayout(stars,portrait){
+  const key=LAB.mkey+'|'+LAB.scope+'|'+stars.length+'|'+(portrait?1:0);
+  if(LAB._sky&&LAB._sky.key===key)return LAB._sky;
+  const by=new Map();for(const s of stars){if(!by.has(s.cluster))by.set(s.cluster,[]);by.get(s.cluster).push(s);}
+  const cls=[];
+  for(const[cid,list]of by){
+    list.sort((a,b)=>b.n-a.n||b.read-a.read||a.name.localeCompare(b.name));
+    const rs=list.map(labSkyR),mr=rs.reduce((t,r)=>t+r,0)/rs.length;
+    const jit=labRng(list.length*31+cid.length);
+    const P=list.map((s,i)=>{const a=i*2.399963+(jit()-.5)*.5,d=2.1*mr*Math.sqrt(i+.3)+(jit()-.5)*mr*.9;return{s,r:rs[i],x:d*Math.cos(a),y:d*Math.sin(a)};});
+    labRelax(P,1.8,24);
+    let R=8;for(const p of P)R=Math.max(R,Math.hypot(p.x,p.y)+p.r);
+    const c=LAB_CLI[cid];cls.push({cid,c,fam:c.fam,P,R:R+6});
   }
-  return trailHTML+labLegend()+`<div class="lab-jump">${keys.map(k=>`<button class="pchip" onclick="labJump('${k}')">${label(k)}</button>`).join('')}</div>`+bandsHTML;
+  const area=cls.reduce((t,c)=>t+c.R*c.R,0),D=Math.sqrt(area)*.95,seen={};
+  cls.sort((a,b)=>b.R-a.R).forEach(c=>{let[ax,ay]=LAB_SKY_A[c.fam]||[0,0];if(portrait)[ax,ay]=[ay,ax];
+    const k=seen[c.fam]=(seen[c.fam]||0)+1,an=k*2.4,off=c.R*.8*Math.sqrt(k-1);
+    c.ax=ax*D;c.ay=ay*D;c.x=c.ax+off*Math.cos(an);c.y=c.ay+off*Math.sin(an);});
+  const push=()=>{for(let i=0;i<cls.length;i++)for(let j=i+1;j<cls.length;j++){const a=cls[i],b=cls[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.01,m=a.R+b.R+(a.fam===b.fam?12:34);
+    if(d<m){const p=(m-d)/2,ux=dx/d,uy=dy/d;a.x-=ux*p;a.y-=uy*p;b.x+=ux*p;b.y+=uy*p;}}};
+  for(let it=0;it<300;it++){const g=.06*(1-it/300)+.004;for(const c of cls){c.x+=(c.ax-c.x)*g;c.y+=(c.ay-c.y)*g;}push();}
+  for(let it=0;it<40;it++)push();
+  const pts=[];let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+  for(const c of cls){for(const p of c.P){p.wx=c.x+p.x;p.wy=c.y+p.y;pts.push(p);}
+    x0=Math.min(x0,c.x-c.R);y0=Math.min(y0,c.y-c.R-16);x1=Math.max(x1,c.x+c.R);y1=Math.max(y1,c.y+c.R);}
+  const mg=22;
+  return LAB._sky={key,cls,pts,bb:{x:x0-mg,y:y0-mg,w:x1-x0+2*mg,h:y1-y0+2*mg},vb:null};
 }
-function labJump(k){const el=document.getElementById('lab-band-'+k);if(el)el.scrollIntoView({block:'start',behavior:'smooth'});}
-function labOverviewHTML(stars){
+function labSkyHTML(stars){
+  if(!stars.length)return'<div class="ms">No stars in this scope.</div>';
+  const v=document.getElementById('lab-view'),W=(v&&v.clientWidth)||900,H=Math.max(340,Math.min(window.innerHeight*.68,720));
+  const L=labSkyLayout(stars,W/H<.9),tr=labTrail(),on=tr?tr.steps:null,bb=L.bb,f1=x=>x.toFixed(1);
+  L.on=on;
+  const rnd=labRng(7);let bg='';
+  for(let i=0;i<260;i++)bg+=`<circle cx="${f1(bb.x+rnd()*bb.w)}" cy="${f1(bb.y+rnd()*bb.h)}" r="${(.4+rnd()*.9).toFixed(2)}" opacity="${(.12+rnd()*.4).toFixed(2)}"/>`;
+  const fam={};for(const c of L.cls){const f=fam[c.fam]=fam[c.fam]||{x0:Infinity,y0:Infinity,x1:-Infinity,y1:-Infinity};
+    f.x0=Math.min(f.x0,c.x-c.R);f.y0=Math.min(f.y0,c.y-c.R);f.x1=Math.max(f.x1,c.x+c.R);f.y1=Math.max(f.y1,c.y+c.R);}
+  const wm=Object.entries(fam).map(([f,b])=>{const t=LAB_FAM[f].l.toUpperCase(),fs=Math.max(16,Math.min((b.x1-b.x0)/t.length*1.45,84));
+    return`<text class="lx-wm" x="${f1((b.x0+b.x1)/2)}" y="${f1((b.y0+b.y1)/2+fs/3)}" font-size="${f1(fs)}">${esc(t)}</text>`;}).join('');
+  let mst='';
+  for(const c of L.cls){const lit=c.P.filter(p=>p.s.status==='done'||p.s.status==='started'),e=labMST(lit);
+    if(e.length)mst+=`<path class="lx-mst" d="${e.map(([a,b])=>`M${f1(lit[a].wx)} ${f1(lit[a].wy)}L${f1(lit[b].wx)} ${f1(lit[b].wy)}`).join('')}"/>`;}
+  let trailP='';
+  if(on){const seq=[...on.entries()].sort((a,b)=>a[1]-b[1]).map(([k])=>L.pts.find(p=>p.s.key===k)).filter(Boolean);
+    if(seq.length>1)trailP=`<path class="lx-trailp" d="M${seq.map(p=>f1(p.wx)+' '+f1(p.wy)).join('L')}"/>`;}
+  LAB._mapOrder=L.pts.map(p=>p.s.i);
+  const sv=L.pts.map(p=>{const s=p.s,x=f1(p.wx),y=f1(p.wy),dim=on&&!on.has(s.key)?' dim':'',lit=s.status==='done'||s.status==='started';
+    let g=lit?`<circle class="lx-h${dim}" cx="${x}" cy="${y}" r="${f1(p.r*(s.status==='done'?2.7:2.1))}"/>`:'';
+    g+=`<circle class="lx-c st-${s.status}${dim}" cx="${x}" cy="${y}" r="${f1(p.r)}"/>`;
+    if(s.status==='started'){const rr=p.r+1.6,C=2*Math.PI*rr;g+=`<circle class="lx-arc${dim}" cx="${x}" cy="${y}" r="${f1(rr)}" stroke-width="1.3" stroke-dasharray="${f1(C*s.read/s.n)} ${f1(C)}" transform="rotate(-90 ${x} ${y})"/>`;}
+    if(on&&on.has(s.key))g+=`<circle class="lx-ring" cx="${x}" cy="${y}" r="${f1(p.r+3.2)}"/>`;
+    return g;}).join('');
+  const done=stars.filter(s=>s.status==='done').length,go=stars.filter(s=>s.status==='started').length;
+  return`<div class="lx-sky" id="lx-sky"><svg id="lx-svg" role="img" aria-label="Your library as a night sky: ${stars.length} stars, ${done} read through" viewBox="${f1(bb.x)} ${f1(bb.y)} ${f1(bb.w)} ${f1(bb.h)}"><defs><radialGradient id="lxHalo"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".5"/><stop offset=".4" stop-color="#ffe9a8" stop-opacity=".14"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient></defs><g class="lx-bg">${bg}</g>${wm}${mst}${trailP}<g>${sv}</g><g id="lx-lbl"></g></svg>
+    <div class="lx-sky-ui"><button onclick="labSkyZoom(1.7)" title="zoom in" aria-label="zoom in">+</button><button onclick="labSkyZoom(1/1.7)" title="zoom out" aria-label="zoom out">−</button><button onclick="labSkyFit()" title="the whole sky" aria-label="the whole sky">⤢</button></div>
+    <div class="lx-sky-n">${fmt(stars.length)} stars · ${fmt(done)} read · ${fmt(go)} under way</div><div class="lx-tip" id="lx-tip"></div></div>`
+    +`<div class="lx-legend dark"><span><i class="lx-k k-sdone"></i>read through</span><span><i class="lx-k k-sline"></i>a cluster’s read stars, joined</span><span><i class="lx-k k-sstarted"></i>under way</span><span><i class="lx-k k-sshelf"></i>on the shelf</span><span><i class="lx-k k-sneed"></i>needed</span><span><i class="lx-k k-sunpub"></i>not out yet</span><span class="ms">size = books · drag to move · pinch, scroll or + − to zoom · tap a cluster’s name to fly there</span></div>`
+    +labTrailListHTML(tr);
+}
+function labSkyFitVb(L,W,H){const s=Math.max(L.bb.w/W,L.bb.h/H),w=W*s,h=H*s;L.fitW=w;return{x:L.bb.x-(w-L.bb.w)/2,y:L.bb.y-(h-L.bb.h)/2,w,h};}
+function labSkyClampW(L,w){const f=L.fitW||L.bb.w;return Math.max(f/16,Math.min(f*1.2,w));}
+function labSkyMount(){
+  const L=LAB._sky,box=document.getElementById('lx-sky'),svg=document.getElementById('lx-svg');if(!L||!box||!svg)return;
+  const W=box.clientWidth,H=box.clientHeight;if(!W||!H)return;
+  L.box=box;L.svg=svg;
+  if(!L.vb||L.vbW!==W)L.vb=labSkyFitVb(L,W,H);else L.vb.h=L.vb.w*H/W;
+  L.vbW=W;
+  labSkyApply(true);
+  const pts=new Map();let st=null,moved=false,pinch=null,downT=null;
+  svg.addEventListener('pointerdown',e=>{try{svg.setPointerCapture(e.pointerId);}catch(x){}pts.set(e.pointerId,[e.clientX,e.clientY]);
+    if(pts.size===1){st={x:e.clientX,y:e.clientY,vb:Object.assign({},L.vb)};moved=false;downT=e.target;}
+    else if(pts.size===2){const[a,b]=[...pts.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,m:[(a[0]+b[0])/2,(a[1]+b[1])/2],vb:Object.assign({},L.vb)};moved=true;}
+    svg.classList.add('drag');});
+  svg.addEventListener('pointermove',e=>{
+    if(!pts.has(e.pointerId)){labSkyHover(e);return;}
+    pts.set(e.pointerId,[e.clientX,e.clientY]);
+    const r=box.getBoundingClientRect();
+    if(pinch&&pts.size>=2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1])||1,mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
+      const w=labSkyClampW(L,pinch.vb.w*pinch.d/d),h=w*r.height/r.width;
+      const wx=pinch.vb.x+(pinch.m[0]-r.left)/r.width*pinch.vb.w,wy=pinch.vb.y+(pinch.m[1]-r.top)/r.height*pinch.vb.h;
+      L.vb={x:wx-(mx-r.left)/r.width*w,y:wy-(my-r.top)/r.height*h,w,h};labSkyApply();return;}
+    if(st&&pts.size===1){const dx=e.clientX-st.x,dy=e.clientY-st.y;if(!moved&&Math.abs(dx)+Math.abs(dy)<6)return;moved=true;
+      L.vb={x:st.vb.x-dx/r.width*st.vb.w,y:st.vb.y-dy/r.height*st.vb.h,w:st.vb.w,h:st.vb.h};labSkyApply();}
+  });
+  const end=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);
+    if(pts.size<2)pinch=null;
+    if(!pts.size){svg.classList.remove('drag');if(!moved&&e.type==='pointerup')labSkyTap(e,downT);st=null;}
+    else if(pts.size===1){const[p]=[...pts.values()];st={x:p[0],y:p[1],vb:Object.assign({},L.vb)};}};
+  svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+  svg.addEventListener('pointerleave',()=>{const t=document.getElementById('lx-tip');if(t)t.style.display='none';});
+  svg.addEventListener('wheel',e=>{e.preventDefault();labSkyZoom(Math.exp(-e.deltaY*.0016),e.clientX,e.clientY);},{passive:false});
+  svg.addEventListener('dblclick',e=>{e.preventDefault();labSkyZoom(2,e.clientX,e.clientY);});
+}
+function labSkyApply(now){
+  const L=LAB._sky;if(!L||!L.svg)return;
+  const go=()=>{L.raf=0;const v=L.vb;L.svg.setAttribute('viewBox',`${v.x.toFixed(2)} ${v.y.toFixed(2)} ${v.w.toFixed(2)} ${v.h.toFixed(2)}`);labSkyLabels();};
+  if(now){if(L.raf)cancelAnimationFrame(L.raf);go();return;}
+  if(!L.raf)L.raf=requestAnimationFrame(go);
+}
+function labSkyZoom(f,cx,cy){
+  const L=LAB._sky;if(!L||!L.box||!L.box.isConnected)return;
+  const r=L.box.getBoundingClientRect();if(cx==null){cx=r.left+r.width/2;cy=r.top+r.height/2;}
+  const wx=L.vb.x+(cx-r.left)/r.width*L.vb.w,wy=L.vb.y+(cy-r.top)/r.height*L.vb.h,w=labSkyClampW(L,L.vb.w/f),h=w*r.height/r.width;
+  L.vb={x:wx-(cx-r.left)/r.width*w,y:wy-(cy-r.top)/r.height*h,w,h};labSkyApply();
+}
+function labSkyFit(){const L=LAB._sky;if(!L||!L.box)return;L.vb=labSkyFitVb(L,L.box.clientWidth,L.box.clientHeight);labSkyApply();}
+function labSkyZoomTo(cid){
+  const L=LAB._sky,c=L&&L.cls.find(x=>x.cid===cid);if(!c||!L.box)return;
+  const W=L.box.clientWidth,H=L.box.clientHeight,pad=c.R*1.3+12,w=labSkyClampW(L,Math.max(2*pad,2*pad*W/H)),h=w*H/W;
+  L.vb={x:c.x-w/2,y:c.y-h/2,w,h};labSkyApply();
+}
+function labSkyNear(cx,cy,maxPx){
+  const L=LAB._sky,r=L.box.getBoundingClientRect(),k=r.width/L.vb.w;let best=null,bd=Infinity;
+  for(const p of L.pts){const d=Math.hypot(r.left+(p.wx-L.vb.x)*k-cx,r.top+(p.wy-L.vb.y)*k-cy)-p.r*k;if(d<bd){bd=d;best=p;}}
+  return bd<=maxPx?best:null;
+}
+function labSkyTap(e,t){
+  if(t&&t.dataset&&t.dataset.cl){labSkyZoomTo(t.dataset.cl);return;}
+  const p=labSkyNear(e.clientX,e.clientY,e.pointerType==='mouse'?10:22);if(p)labOpenStar(p.s.i);
+}
+function labSkyHover(e){
+  if(e.pointerType!=='mouse')return;
+  const L=LAB._sky,tip=document.getElementById('lx-tip');if(!L||!tip||!L.box)return;
+  const p=labSkyNear(e.clientX,e.clientY,8);
+  if(!p){tip.style.display='none';L.svg.style.cursor='';return;}
+  const r=L.box.getBoundingClientRect(),s=p.s;
+  tip.innerHTML=`${esc(s.name)}<span>${esc([s.author,s.year||'',`${s.read}/${s.n} read`,LAB_CLI[s.cluster].l].filter(Boolean).join(' · '))}</span>`;
+  tip.style.left=(e.clientX-r.left)+'px';tip.style.top=(e.clientY-r.top)+'px';tip.style.display='block';L.svg.style.cursor='pointer';
+}
+// names: every constellation's that fits, then the trail's, the read and the
+// biggest stars, wherever a name has room at this zoom
+function labSkyLabels(){
+  const L=LAB._sky,g=document.getElementById('lx-lbl');if(!L||!g||!L.box)return;
+  const W=L.box.clientWidth,H=L.box.clientHeight,k=W/L.vb.w,on=L.on,f1=x=>x.toFixed(1);
+  // the zoom buttons and the count are taken already
+  const placed=[{x:W-52,y:0,w:52,h:130},{x:0,y:H-30,w:Math.min(W,330),h:30}],hit=r=>placed.some(q=>r.x<q.x+q.w&&r.x+r.w>q.x&&r.y<q.y+q.h&&r.y+r.h>q.y);
+  const sx=x=>(x-L.vb.x)*k,sy=y=>(y-L.vb.y)*k;
+  let out='';
+  for(const c of L.cls.slice().sort((a,b)=>b.P.length-a.P.length)){
+    const t=c.c.l.toUpperCase(),w=t.length*7.1+6,cx=sx(c.x),y=sy(c.y-c.R)-4;
+    if(cx+w/2<0||cx-w/2>W||y<-12||y>H+12)continue;
+    const x=Math.min(Math.max(cx,w/2+4),W-w/2-4),r={x:x-w/2,y:y-11,w,h:14};   // slid inside the frame
+    if(hit(r))continue;placed.push(r);
+    out+=`<text class="lx-cll" data-cl="${c.cid}" x="${f1(L.vb.x+x/k)}" y="${f1(c.y-c.R-4/k)}" font-size="${(9.5/k).toFixed(2)}">${esc(t)}</text>`;
+  }
+  const cand=[];
+  for(const p of L.pts){const x=sx(p.wx),y=sy(p.wy);if(x<-30||x>W+30||y<-12||y>H+12)continue;
+    const tr=on&&on.has(p.s.key),lit=p.s.status==='done'||p.s.status==='started';
+    if(p.r*k<2.2&&!tr)continue;   // too small to name at this zoom
+    cand.push({p,x,y,tr,lit,imp:(tr?1e5:0)+p.s.n*(lit?3:1)+p.r*k});}
+  cand.sort((a,b)=>b.imp-a.imp);
+  // the whole sky names its landmarks only (~40 on a desktop, ~12 on a phone); zooming in names more
+  const z=(L.fitW||L.vb.w)/L.vb.w,maxN=Math.min(160,Math.round((W*H/24000+4)*z*z));let n=0;
+  for(const q of cand){if(n>=maxN)break;
+    const p=q.p,pr=p.r*k,t=p.s.name.length>30?p.s.name.slice(0,29)+'…':p.s.name,w=t.length*6.3+4;
+    let left=false,r={x:q.x+pr+1,y:q.y-8,w:w+2,h:15};
+    if(r.x+r.w>W-2||hit(r)){left=true;r={x:q.x-pr-3-w,y:q.y-8,w:w+2,h:15};}   // else to the star's left
+    if(r.x<2||r.x+r.w>W-2||hit(r))continue;placed.push(r);n++;
+    out+=`<text class="lx-sl${q.lit?'':' u'}"${left?' text-anchor="end"':''} x="${f1(left?p.wx-p.r-3/k:p.wx+p.r+3/k)}" y="${f1(p.wy+3.6/k)}" font-size="${(10.5/k).toFixed(2)}">${esc(t)}</text>`;
+    if(q.tr)out+=`<text class="lx-stepn" x="${f1(p.wx)}" y="${f1(p.wy-p.r-4/k)}" font-size="${(9.5/k).toFixed(2)}">${on.get(p.s.key)}</text>`;
+  }
+  g.setAttribute('stroke-width',(2.6/k).toFixed(2));
+  g.innerHTML=out;
+}
+function labTrailListHTML(tr){
+  if(!tr)return'';
+  const steps=tr.books.slice(0,60);LAB._trailBooks=steps;
+  return`<div class="lab-trail"><b>${esc(tr.label)}</b> <span class="ms">· ${tr.books.length} step${tr.books.length===1?'':'s'} · the lit stars carry the number of their first step</span>
+    <ol>${steps.map((b,i)=>`<li class="${b.read?'done':''}"><button onclick="labOpenTrailStep(${i})">${esc(b.title)}</button>${b.series&&b.series!=='Standalones'?` <span class="ms">${esc(b.series)}${b.seq?' #'+esc(b.seq):''}</span>`:''}</li>`).join('')}</ol></div>`;
+}
+
+// ── Shelves ───────────────────────────────────────────────────────────────
+// A row per cluster, series under way first and read-through last; a cover
+// is the series' next book (its last when read through).
+const LAB_SH_ORD={started:0,shelf:1,need:2,unpub:3,done:4};
+function labShelvesHTML(stars,ctx){
   const by={};for(const s of stars)(by[s.cluster]=by[s.cluster]||[]).push(s);
-  return labLegend()+LAB_FAM_ORDER.filter(f=>LAB.scope==='all'||LAB.scope===f).map(f=>{
+  LAB._mapOrder=[];
+  const body=LAB_FAM_ORDER.filter(f=>LAB.scope==='all'||LAB.scope===f).map(f=>{
     const cl=(LAB_CLX[f]||[]).filter(c=>by[c.id]).sort((a,b)=>labIsOther(a.id)-labIsOther(b.id)||by[b.id].length-by[a.id].length);
     if(!cl.length)return'';
-    return`<div class="lab-fam"><div class="sl">${esc(LAB_FAM[f].l)} <span class="ms">· ${cl.reduce((t,c)=>t+by[c.id].length,0)} stars</span></div><div class="lab-cl-grid">${cl.map(c=>{
-      const l=by[c.id].sort((a,b)=>(a.year||9999)-(b.year||9999)||a.name.localeCompare(b.name));
-      const books=l.reduce((t,s)=>t+s.n,0),read=l.reduce((t,s)=>t+s.read,0);
-      const top=l.slice().sort((a,b)=>b.n-a.n||b.read-a.read).slice(0,4);
-      return`<div class="lab-cl" style="--c:${c.c}"><div class="lab-cl-h"><b>${esc(c.l)}</b><span class="ms">${l.length} · ${books} book${books===1?'':'s'} · ${pct(read,books)} read</span></div>
-        <div class="lab-cl-dots">${l.map(s=>`<button class="lab-cd st-${s.status}${s.n>=6?' big':''}" style="--c:${c.c};--p:${Math.round(100*s.read/s.n)}%" title="${esc(s.name)} · ${s.year||'undated'} · ${s.read}/${s.n} read" onclick="labOpenStar(${s.i},'cluster')"></button>`).join('')}</div>
-        <div class="lab-cl-top ms">${top.map(s=>`<button onclick="labOpenStar(${s.i},'cluster')">${esc(s.name)}</button>`).join(' · ')}</div></div>`;
-    }).join('')}</div></div>`;
+    return`<div class="lx-fam"><div class="sl">${esc(LAB_FAM[f].l)}</div>${cl.map(c=>{
+      const l=by[c.id].sort((a,b)=>LAB_SH_ORD[a.status]-LAB_SH_ORD[b.status]||b.read/b.n-a.read/a.n||b.n-a.n||a.name.localeCompare(b.name));
+      l.forEach(s=>LAB._mapOrder.push(s.i));
+      const books=l.reduce((t,s)=>t+s.n,0),read=l.reduce((t,s)=>t+s.read,0),go=l.filter(s=>s.status==='started').length,open=LAB.shOpen.has(c.id);
+      return`<section class="lx-row" style="--c:${c.c}"><div class="lx-rh"><b>${esc(c.l)}</b><span class="ms">${l.length} · ${fmt(books)} book${books===1?'':'s'} · ${labPc(read,books)} read${go?` · ${go} under way`:''}</span>${l.length>4?`<button class="lx-more" onclick="labShToggle('${c.id}')">${open?'Fold':'See all'}</button>`:''}</div><div class="lx-strip${open?' open':''}">${l.map(s=>labCardHTML(s,ctx)).join('')}</div></section>`;
+    }).join('')}</div>`;
   }).join('');
+  return`<div class="lx-legend">${labBeadKey()}<span class="ms">a cover is the series’ next book</span></div>`+body;
 }
+function labCardHTML(s,ctx){
+  const b=labFace(s),bd=s.status==='done'?'✓':s.status==='started'?s.read+'/'+s.n:s.status==='need'?'need':s.status==='unpub'?'soon':'';
+  return`<button class="lx-card st-${s.status}" onclick="labOpenStar(${s.i})" title="${esc(s.name)}${s.author?' — '+esc(s.author):''}${s.year?' · '+s.year:''} · ${s.read}/${s.n} read">${coverTile(b.title,b.owner,'',null,undefined,b.series)}${bd?`<span class="lx-badge">${esc(bd)}</span>`:''}${s.kind==='series'?labBeads(s,ctx,10):''}<span class="lx-cap">${esc(s.name)}</span></button>`;
+}
+function labShToggle(id){if(LAB.shOpen.has(id))LAB.shOpen.delete(id);else LAB.shOpen.add(id);renderLabExplore();}
+
+// ── Mosaic ────────────────────────────────────────────────────────────────
+// squarified treemap (Bruls, Huizing & van Wijk): items {v>0,…} → the same
+// with x, y, w, h, biggest first
+function labSquarify(items,x,y,w,h){
+  const list=items.filter(i=>i.v>0).sort((a,b)=>b.v-a.v),tot=list.reduce((t,i)=>t+i.v,0),out=[];
+  if(!tot||w<=0||h<=0)return out;
+  const sc=w*h/tot;let row=[],rs=0;
+  const worst=(r,s,side)=>{let mx=0,mn=Infinity;for(const i of r){const a=i.v*sc;if(a>mx)mx=a;if(a<mn)mn=a;}return Math.max(side*side*mx/(s*s),s*s/(side*side*mn));};
+  const lay=()=>{
+    if(w>=h){const cw=rs/h;let cy=y;for(const i of row){const ch=i.v*sc/cw;out.push(Object.assign({},i,{x,y:cy,w:cw,h:ch}));cy+=ch;}x+=cw;w-=cw;}
+    else{const ch=rs/w;let cx=x;for(const i of row){const cw=i.v*sc/ch;out.push(Object.assign({},i,{x:cx,y,w:cw,h:ch}));cx+=cw;}y+=ch;h-=ch;}
+    row=[];rs=0;};
+  for(const it of list){const a=it.v*sc;
+    if(row.length){const side=Math.min(w,h);if(worst(row.concat(it),rs+a,side)>worst(row,rs,side))lay();}
+    row.push(it);rs+=a;}
+  if(row.length)lay();
+  return out;
+}
+function labMosaicHTML(){
+  return`<div class="lx-crumbs" id="lx-crumbs"></div><div class="lx-mosaic" id="lx-mosaic"></div>
+    <div class="lx-legend"><span><i class="lx-k k-fill"></i>a cluster fills from the bottom as it’s read</span><span><i class="lx-k k-done"></i>read through</span><span><i class="lx-k k-started"></i>under way</span><span><i class="lx-k k-shelf"></i>on the shelf</span><span><i class="lx-k k-need"></i>needed</span><span><i class="lx-k k-unpub"></i>not out yet</span><span class="ms">area = books</span></div>`;
+}
+function labMz(k,v){
+  const z=LAB.mz;
+  if(k==='cl')LAB.mz={cl:v,solo:false};else if(k==='solo')z.solo=true;else if(k==='up'){if(z.solo)z.solo=false;else z.cl='';}else LAB.mz={cl:'',solo:false};
+  renderLabExplore();
+  const el=document.getElementById('lx-crumbs');if(el&&el.getBoundingClientRect().top<0)el.scrollIntoView({block:'start'});
+}
+// a tile too small for a name stays a plain colour; a narrow one keeps just the name
+function labTsz(r){return r.w<30||r.h<20?' xs':r.w<70||r.h<40?' sm':'';}
+function labInk(hex){const n=parseInt(String(hex).slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255;return .299*r+.587*g+.114*b>150?'#1a1a18':'#fff';}
+function labMosaicDraw(){
+  const el=document.getElementById('lx-mosaic'),cr=document.getElementById('lx-crumbs');if(!el)return;
+  const W=el.clientWidth,H=el.clientHeight;if(!W||!H)return;
+  const stars=labScoped();let z=LAB.mz;
+  if(z.cl&&!stars.some(s=>s.cluster===z.cl))z=LAB.mz={cl:'',solo:false};
+  const out=[],nb=l=>l.reduce((t,s)=>t+s.n,0),nr=l=>l.reduce((t,s)=>t+s.read,0);
+  const box=(r,i)=>`left:${(r.x+i).toFixed(1)}px;top:${(r.y+i).toFixed(1)}px;width:${Math.max(0,r.w-2*i).toFixed(1)}px;height:${Math.max(0,r.h-2*i).toFixed(1)}px`;
+  LAB._mapOrder=[];
+  const clTiles=(l,x,y,w,h)=>{
+    const by={};for(const s of l)(by[s.cluster]=by[s.cluster]||[]).push(s);
+    for(const r of labSquarify(Object.keys(by).map(id=>({id,v:nb(by[id])})),x,y,w,h)){
+      const c=LAB_CLI[r.id],cs=by[r.id],b=nb(cs),rd=nr(cs);
+      out.push(`<button class="lx-tile lx-tcl${labTsz(r)}" style="${box(r,1)};--c:${c.c};--p:${Math.round(100*rd/b)}%" onclick="labMz('cl','${r.id}')" title="${esc(c.l)} — ${cs.length} star${cs.length===1?'':'s'} · ${fmt(b)} books · ${labPc(rd,b)} read"><b>${esc(c.l)}</b><span>${fmt(b)} · ${labPc(rd,b)} read</span></button>`);
+    }
+  };
+  if(!z.cl){
+    const fams=LAB_FAM_ORDER.filter(f=>stars.some(s=>s.fam===f));
+    if(fams.length>1)for(const r of labSquarify(fams.map(f=>({f,v:nb(stars.filter(s=>s.fam===f))})),0,0,W,H)){
+      const l=stars.filter(s=>s.fam===r.f),b=nb(l),hd=r.h>64&&r.w>90?19:3;
+      out.push(`<div class="lx-ffam" style="${box(r,1.5)}">${hd>3?`<button class="h" onclick="labSet('scope','${r.f}')" title="open ${esc(LAB_FAM[r.f].l)} on its own">${esc(LAB_FAM[r.f].l)} · ${fmt(b)} · ${labPc(nr(l),b)} read</button>`:''}</div>`);
+      clTiles(l,r.x+3,r.y+hd,r.w-6,r.h-hd-3);
+    }
+    else clTiles(stars,0,0,W,H);
+  }else{
+    const c=LAB_CLI[z.cl],l=stars.filter(s=>s.cluster===z.cl);
+    const tile=(s,r)=>{LAB._mapOrder.push(s.i);
+      return`<button class="lx-tile st-${s.status}${labTsz(r)}" style="${box(r,1)};--c:${c.c};--p:${Math.round(100*s.read/s.n)}%;--ink:${s.status==='done'?labInk(c.c):'var(--text)'}" onclick="labOpenStar(${s.i})" title="${esc(s.name)}${s.author?' — '+esc(s.author):''} · ${s.read}/${s.n} read · ${s.owned} owned${s.year?' · '+s.year:''}"><b>${esc(s.name)}</b><span>${s.kind==='book'?(s.year||''):s.read+'/'+s.n+' read'}</span></button>`;};
+    if(!z.solo){
+      const solo=l.filter(s=>s.kind==='book'),items=l.filter(s=>s.kind==='series').map(s=>({s,v:s.n}));
+      if(solo.length)items.push({solo:true,v:solo.length});
+      for(const r of labSquarify(items,0,0,W,H)){
+        if(!r.solo){out.push(tile(r.s,r));continue;}
+        const rd=solo.filter(s=>s.read).length;
+        out.push(`<button class="lx-tile lx-tsolo${labTsz(r)}" style="${box(r,1)};--c:${c.c};--p:${Math.round(100*rd/solo.length)}%" onclick="labMz('solo')" title="${solo.length} standalone${solo.length===1?'':'s'} · ${rd} read"><b>Standalones</b><span>${solo.length} · ${rd} read</span></button>`);
+      }
+    }else{
+      const solo=l.filter(s=>s.kind==='book').sort((a,b)=>(a.year||9999)-(b.year||9999)||a.name.localeCompare(b.name));
+      for(const r of labSquarify(solo.map(s=>({s,v:1})),0,0,W,H))out.push(tile(r.s,r));
+    }
+  }
+  el.innerHTML=out.join('');
+  if(cr){const root=LAB.scope==='all'?'Your library':LAB_FAM[LAB.scope].l;
+    cr.innerHTML=z.cl?`<button onclick="labMz('top')">${esc(root)}</button>›${z.solo?`<button onclick="labMz('up')">${esc(LAB_CLI[z.cl].l)}</button>›<b>Standalones</b>`:`<b>${esc(LAB_CLI[z.cl].l)}</b>`}<span class="ms">tap a tile for its page</span>`
+      :`<b>${esc(root)}</b><span class="ms">tap a cluster to open it</span>`;}
+}
+
+// ── Eras ──────────────────────────────────────────────────────────────────
+// Loreful's genre map on the register: one cluster at a time, first
+// publication by decade down the page, each star with its author, year and
+// beads; lines join a universe's series (else an author's) in order.
+function labDecade(y){return!y?0:y<1950?1940:Math.floor(y/10)*10;}
+function labDecadeLabel(k){return k===0?'Undated':k===1940?'Before 1950':k+'s';}
+function labErasHTML(stars,ctx){
+  const by={};for(const s of stars)(by[s.cluster]=by[s.cluster]||[]).push(s);
+  const cls=LAB_CL.map(r=>LAB_CLI[r[0]]).filter(c=>by[c.id]);
+  if(!cls.length)return'<div class="ms">No stars in this scope.</div>';
+  // until one is picked: the cluster most read through, among the novels' own (not the "other"s,
+  // the game books or the comics, whose sheer counts would otherwise always win). It is chosen
+  // afresh each time, so the open metadata arriving after the first draw still moves it.
+  if(!LAB.eraPicked||!by[LAB.eraCl]){const skip=new Set(['ttrpg','manga','superhero','comics']),cand=cls.filter(x=>!labIsOther(x.id)&&!skip.has(x.id)),rd=x=>by[x.id].filter(s=>s.status==='done').length;
+    LAB.eraCl=(cand.length?cand:cls).slice().sort((a,b)=>rd(b)-rd(a)||by[b.id].length-by[a.id].length)[0].id;}
+  const c=LAB_CLI[LAB.eraCl],l=by[c.id].slice().sort((a,b)=>(a.year||9999)-(b.year||9999)||a.name.localeCompare(b.name));
+  LAB._mapOrder=l.map(s=>s.i);LAB._eraC=c.c;
+  // a thread: a universe's series in order of first publication, else an author's
+  const grp=new Map();for(const s of l){const k=s.universe?'u|'+s.universe:s.author?'a|'+s.author.split(',')[0].trim():'';if(!k)continue;if(!grp.has(k))grp.set(k,[]);grp.get(k).push(s);}
+  LAB._eraGrp={};LAB._eraGroups={};
+  for(const[k,g]of grp){if(g.length<2)continue;LAB._eraGroups[k]=g.map(s=>s.i);for(const s of g)LAB._eraGrp[s.i]=k;}
+  const bands=new Map();for(const s of l){const k=labDecade(s.year);if(!bands.has(k))bands.set(k,[]);bands.get(k).push(s);}
+  const keys=[...bands.keys()].sort((a,b)=>(a===0)-(b===0)||a-b);
+  const sz=s=>s.kind==='book'?10:s.n<3?12:s.n<6?14:s.n<12?17:20;
+  const node=s=>{const st=`--c:${c.c};--sz:${sz(s)}px;--p:${Math.round(100*s.read/s.n)}%`,tip=`${esc(s.name)}${s.author?' — '+esc(s.author):''} · ${s.year||'undated'} · ${s.read}/${s.n} read`;
+    return LAB.eraDots?`<button class="lx-pin st-${s.status}" data-si="${s.i}" style="${st}" title="${tip}" onclick="labOpenStar(${s.i})"><span class="lx-ndot"></span></button>`
+      :`<button class="lx-node st-${s.status}" data-si="${s.i}" style="${st}" title="${tip}" onclick="labOpenStar(${s.i})"><span class="lx-ndot"></span><span class="lx-nt"><b>${esc(s.name)}</b><span class="ms">${esc([(s.author||'').split(',')[0],s.year||''].filter(Boolean).join(' · '))}</span>${s.kind==='series'?labBeads(s,ctx,10):''}</span></button>`;};
+  const done=l.filter(s=>s.status==='done').length,i=cls.indexOf(c),prev=cls[(i-1+cls.length)%cls.length],next=cls[(i+1)%cls.length];
+  const fams=LAB_FAM_ORDER.filter(f=>cls.some(x=>x.fam===f));
+  const sel=`<select id="lx-eracl" aria-label="Cluster" onchange="LAB.eraCl=this.value;LAB.eraPicked=true;renderLabExplore()">${fams.map(f=>`<optgroup label="${esc(LAB_FAM[f].l)}">${cls.filter(x=>x.fam===f).map(x=>`<option value="${x.id}"${x.id===c.id?' selected':''}>${esc(x.l)} · ${by[x.id].length}</option>`).join('')}</optgroup>`).join('')}</select>`;
+  return`<div class="lx-erah" style="--c:${c.c}"><div class="lx-erapick"><button class="lx-step" onclick="LAB.eraCl='${prev.id}';LAB.eraPicked=true;renderLabExplore()" title="${esc(prev.l)}" aria-label="previous cluster">‹</button>${sel}<button class="lx-step" onclick="LAB.eraCl='${next.id}';LAB.eraPicked=true;renderLabExplore()" title="${esc(next.l)}" aria-label="next cluster">›</button></div><span class="ms">${l.length} star${l.length===1?'':'s'} · ${done} read through</span><div class="lx-seg"><button class="pchip${LAB.eraDots?'':' on'}" onclick="LAB.eraDots=false;renderLabExplore()">Names</button><button class="pchip${LAB.eraDots?' on':''}" onclick="LAB.eraDots=true;renderLabExplore()">Dots</button></div></div>
+    <div class="lx-legend"><span><i class="lx-k k-ndone" style="--c:${c.c}"></i>read through</span><span><i class="lx-k k-nstarted" style="--c:${c.c}"></i>under way</span><span><i class="lx-k k-nshelf" style="--c:${c.c}"></i>on the shelf</span><span><i class="lx-k k-nneed"></i>needed</span><span><i class="lx-k k-nunpub"></i>not out yet</span><span class="ms">size = books · point at a star to trace its universe (or author) through the eras</span></div>
+    <div class="lx-eras" id="lx-eras"><svg class="lx-elines" id="lx-elines" aria-hidden="true"></svg>${keys.map(k=>{const b=bands.get(k),d=b.filter(s=>s.status==='done').length;
+      return`<section class="lx-eband"><div class="lx-eband-h">${labDecadeLabel(k)} <span>· ${b.length} · ${d} read</span></div><div class="lx-enodes${LAB.eraDots?' dots':''}">${b.map(node).join('')}</div></section>`;}).join('')}</div>`;
+}
+function labErasMount(){
+  const box=document.getElementById('lx-eras');if(!box)return;
+  const show=e=>{const n=e.target.closest&&e.target.closest('[data-si]');if(!n)return;const k=LAB._eraGrp[n.dataset.si];labErasLines(k?LAB._eraGroups[k]:null);};
+  box.addEventListener('mouseover',show);box.addEventListener('focusin',show);
+  box.addEventListener('mouseleave',()=>labErasLines(null));
+}
+// the thread of the star pointed at: its universe's (or author's) series joined in order, the rest faded
+function labErasLines(chain){
+  const box=document.getElementById('lx-eras'),svg=document.getElementById('lx-elines');if(!box||!svg)return;
+  box.querySelectorAll('.lx-thr').forEach(n=>n.classList.remove('lx-thr'));
+  if(!chain||chain.length<2){svg.innerHTML='';box.classList.remove('threading');return;}
+  const r0=box.getBoundingClientRect(),f1=x=>x.toFixed(1),pts=[];
+  for(const si of chain){const n=box.querySelector(`[data-si="${si}"]`);if(!n)continue;n.classList.add('lx-thr');
+    const d=n.querySelector('.lx-ndot')||n,r=d.getBoundingClientRect();pts.push([r.left-r0.left+r.width/2,r.top-r0.top+r.height/2]);}
+  box.classList.add('threading');
+  svg.setAttribute('width',Math.ceil(r0.width));svg.setAttribute('height',Math.ceil(box.scrollHeight));
+  let d='';for(let j=1;j<pts.length;j++){const p=pts[j-1],q=pts[j],my=(p[1]+q[1])/2;
+    d+=Math.abs(q[1]-p[1])<6?`M${f1(p[0])},${f1(p[1])} Q${f1((p[0]+q[0])/2)},${f1(p[1]-26)} ${f1(q[0])},${f1(q[1])}`:`M${f1(p[0])},${f1(p[1])} C${f1(p[0])},${f1(my)} ${f1(q[0])},${f1(my)} ${f1(q[0])},${f1(q[1])}`;}
+  svg.innerHTML=`<path d="${d}" stroke="${LAB._eraC}"/>`;
+}
+
 const LAB_ST_ORDER={started:0,shelf:1,need:2,unpub:3,done:4};
 const LAB_ST_LABEL={done:'read through',started:'started',shelf:'on the shelf',need:'needed',unpub:'not out yet'};
 function labListHTML(stars){
