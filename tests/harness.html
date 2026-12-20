@@ -2029,7 +2029,7 @@ async function main(){
     res(name,Object.values(got).every(v=>v===true),Object.entries(got).map(([k,v])=>`${k} ${v===true?'ok':v}`).join('; '));
   });
 
-  // ── Test section (2026-12-19): one search, the panel, Explore four ways (sky · shelves · mosaic · eras) and the list, the awards wall
+  // ── Test section (2026-12-19/20): one search, the panel, Explore (sky · shelves · flow · eras) and the list, the awards wall
   await check('Test: one search names what each hit is and what it opens',async()=>{
     const name='Test: one search names what each hit is and what it opens';
     const W=w(),D=doc();W.setOwner('butthead');W.switchSection('test','labexplore');await new Promise(r=>setTimeout(r,500));
@@ -2052,34 +2052,51 @@ async function main(){
     res(name,open&&title===s.name&&rows.length===s.n&&inOrder&&len>1&&i1===(i0+1)%len&&!p.classList.contains('open'),
       `open ${open}, title “${title}” vs “${s.name}”, ${rows.length} rows of ${s.n}, numbered in order ${inOrder}, step ${i0}→${i1}`);
   });
-  await check('Test: sky, shelves, mosaic, eras and list each draw the stars',async()=>{
-    const name='Test: sky, shelves, mosaic, eras and list each draw the stars';
+  await check('Test: sky, shelves, flow, eras and list each draw the stars',async()=>{
+    const name='Test: sky, shelves, flow, eras and list each draw the stars';
     const W=w(),D=doc();W.labSet('scope','all');
-    const sc=W.labScoped(),n=sc.length,cls=[...new Set(sc.map(s=>s.cluster))];
+    const sc=W.labScoped(),n=sc.length,cls=[...new Set(sc.map(s=>s.cluster))],fams=[...new Set(sc.map(s=>s.fam))],books=sc.reduce((t,s)=>t+s.n,0);
     W.labSet('view','sky');await new Promise(r=>setTimeout(r,300));
-    const sky=D.querySelectorAll('#lx-svg .lx-c').length,lbl=D.querySelectorAll('#lx-lbl text').length;
+    const sky=D.querySelectorAll('#lx-svg .lx-c').length,cll=D.querySelectorAll('#lx-lbl .lx-cll').length,sl=D.querySelectorAll('#lx-lbl .lx-sl').length;
+    // a series' name shows on pointing at it, and not before
+    const L=W.eval('LAB._sky'),p=L.pts.slice().sort((a,b)=>b.r-a.r)[0],br=L.box.getBoundingClientRect(),kk=br.width/L.vb.w;
+    W.labSkyHover({pointerType:'mouse',clientX:br.left+(p.wx-L.vb.x)*kk,clientY:br.top+(p.wy-L.vb.y)*kk});
+    const tip=D.getElementById('lx-tip'),hov=tip.style.display==='block'&&tip.textContent.indexOf(p.s.name)===0;
     W.labSet('view','shelves');const cards=D.querySelectorAll('#lab-view .lx-card').length;
-    W.labSet('view','mosaic');await new Promise(r=>setTimeout(r,150));
-    const tiles=D.querySelectorAll('#lx-mosaic .lx-tcl').length;
-    const big=cls.slice().sort((a,b)=>sc.filter(s=>s.cluster===b).length-sc.filter(s=>s.cluster===a).length)[0];
-    W.labMz('cl',big);await new Promise(r=>setTimeout(r,150));
-    const inBig=sc.filter(s=>s.cluster===big),ser=inBig.filter(s=>s.kind==='series').length,solo=inBig.length-ser;
-    const sTiles=D.querySelectorAll('#lx-mosaic .lx-tile:not(.lx-tsolo)').length,soloT=D.querySelectorAll('#lx-mosaic .lx-tsolo').length;
-    W.labMz('top');
+    // a universe's series sit together, oldest first
+    const m=W.labModel(),grp=[...D.querySelectorAll('#lab-view .lx-grp')],yrs=g=>[...g.querySelectorAll('.lx-card')].map(c=>m.stars[+/labOpenStar\((\d+)/.exec(c.getAttribute('onclick'))[1]].year||9999);
+    const together=grp.length>0&&grp.every(g=>{const y=yrs(g);return y.length>1&&y.every((v,i)=>!i||y[i-1]<=v);});
+    W.labSet('view','flow');await new Promise(r=>setTimeout(r,200));
+    const F=W.eval('LAB._flow'),M=F.M,famN=M.cols[1].filter(x=>x.kind==='fam').length,clCol=M.cols.find(c=>c[0]&&c[0].kind==='cl');
+    const bands=D.querySelectorAll('#lx-fsvg .lx-fl').length,k=F.L.W<600?12:20;
+    const big=cls.slice().sort((a,b)=>sc.filter(s=>s.cluster===b).reduce((t,s)=>t+s.n,0)-sc.filter(s=>s.cluster===a).reduce((t,s)=>t+s.n,0))[0];
+    W.labFlowGo({kind:'cl',key:big});await new Promise(r=>setTimeout(r,150));
+    const M2=W.eval('LAB._flow').M,ser=sc.filter(s=>s.cluster===big&&s.kind==='series').length,starN=M2.cols[1].filter(x=>x.kind==='star').length;
+    const crumbs=(D.getElementById('lx-fcrumbs')||{}).textContent||'',bigL=W.eval(`LAB_CLI['${big}'].l`);
+    W.labFlowUp('lib');
     W.labSet('view','eras');await new Promise(r=>setTimeout(r,150));
     const eraCl=W.eval('LAB.eraCl'),want=sc.filter(s=>s.cluster===eraCl).length,nodes=D.querySelectorAll('#lx-eras .lx-node').length;
     W.labSet('view','list');const rows=D.querySelectorAll('#lab-view tbody tr').length,max=W.eval('LAB.listMax');
     W.labSet('view','sky');
-    res(name,n>0&&sky===n&&lbl>0&&cards===n&&tiles===cls.length&&sTiles===ser&&soloT===(solo?1:0)&&nodes===want&&rows===Math.min(n,max),
-      `${n} stars: sky ${sky} (${lbl} names), shelves ${cards}, mosaic ${tiles} of ${cls.length} clusters, ${big} opened: ${sTiles} of ${ser} series + ${soloT} standalones tile, eras ${nodes} of ${want} in ${eraCl}, list ${rows} (cap ${max})`);
+    res(name,n>0&&sky===n&&cll>0&&sl===0&&hov&&cards===n&&together&&M.total===books&&famN===fams.length&&(!clCol||clCol.length===cls.length)&&bands===M.links.length&&starN===Math.min(ser,k)&&crumbs.includes(bigL)&&nodes===want&&rows===Math.min(n,max),
+      `${n} stars: sky ${sky} (${cll} constellation names, ${sl} series names; pointing names “${p.s.name}” ${hov}), shelves ${cards} (${grp.length} universe groups, oldest first ${together}), flow ${M.total} of ${books} books in ${famN} families${clCol?` and ${clCol.length} of ${cls.length} clusters`:''}, ${bands} bands; ${bigL} opened: ${starN} series named of ${ser}; eras ${nodes} of ${want} in ${eraCl}, list ${rows} (cap ${max})`);
   });
-  await check('Test: the mosaic tiles its whole area, in proportion, without overlaps',async()=>{
-    const name='Test: the mosaic tiles its whole area, in proportion, without overlaps';
-    const W=w(),r=W.labSquarify([6,6,4,3,2,2,1,1,1].map((v,i)=>({v,i})),0,0,600,400);
-    const area=r.reduce((t,x)=>t+x.w*x.h,0),inside=r.every(x=>x.x>-1e-6&&x.y>-1e-6&&x.x+x.w<600+1e-6&&x.y+x.h<400+1e-6);
-    let over=0;for(let i=0;i<r.length;i++)for(let j=i+1;j<r.length;j++){const a=r[i],b=r[j],ox=Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x),oy=Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y);if(ox>1e-6&&oy>1e-6)over++;}
-    const prop=r.every(x=>Math.abs(x.w*x.h-x.v*240000/26)<1e-3);
-    res(name,r.length===9&&Math.abs(area-240000)<1e-3&&inside&&!over&&prop,`${r.length} tiles, area ${area.toFixed(1)} of 240000, inside ${inside}, overlaps ${over}, in proportion ${prop}`);
+  await check('Test: the flow keeps every book — each column sums to the whole, a node passes on what it takes in',async()=>{
+    const name='Test: the flow keeps every book — each column sums to the whole, a node passes on what it takes in';
+    const W=w(),sc=W.labScoped(),ctx={rdg:new Set(),td:W.eval('LOG.today()')},out=[];let ok=true;
+    for(const by of['books','series']){
+      const M=W.labFlowModel(sc,ctx,{root:{kind:'lib'},by,depth:2}),want=by==='books'?sc.reduce((t,s)=>t+s.n,0):sc.length;
+      const sums=M.cols.map(c=>c.reduce((t,x)=>t+x.v,0)),flat=M.cols.flat();
+      const pass=flat.every(x=>{const i=M.links.filter(l=>l.t===x).reduce((t,l)=>t+l.v,0),o=M.links.filter(l=>l.s===x).reduce((t,l)=>t+l.v,0);return(x.kind==='root'||i===x.v)&&(x.kind==='st'||o===x.v);});
+      const L=W.labFlowLayout(M,900,600);
+      let over=0;for(const c of M.cols)for(let i=1;i<c.length;i++)if(c[i].y<c[i-1].y+c[i-1].h-1e-6)over++;
+      const prop=flat.every(x=>Math.abs(x.h-x.v*L.k)<1e-6),inside=flat.every(x=>x.y>-1e-6&&x.y+x.h<600+1e-6);
+      // each band leaves and arrives inside its nodes
+      const within=M.links.every(l=>l.sy-l.w/2>=l.s.y-1e-6&&l.sy+l.w/2<=l.s.y+l.s.h+1e-6&&l.ty-l.w/2>=l.t.y-1e-6&&l.ty+l.w/2<=l.t.y+l.t.h+1e-6);
+      const good=M.total===want&&sums.every(v=>v===want)&&pass&&!over&&prop&&inside&&within;ok=ok&&good;
+      out.push(`${by}: ${want}, columns ${sums.join('/')}, passes on ${pass}, overlaps ${over}, in proportion ${prop}, inside ${inside}, bands inside their nodes ${within}`);
+    }
+    res(name,ok,out.join('; '));
   });
   await check('Test: clusters — family by register, a series sums its books',async()=>{
     const name='Test: clusters — family by register, a series sums its books';
@@ -2099,6 +2116,30 @@ async function main(){
     };
     const want={manga:'manga',ttrpg:'ttrpg',discworld:'comic',realms:'tiein',romantasy:'romantasy',dystopia:'dysto',other:'sfother',nonfic:'nfother',history:'history',mystery:'mystery'};
     res(name,Object.keys(want).every(k=>got[k]===want[k]),Object.keys(want).map(k=>`${k} ${got[k]}${got[k]===want[k]?'':' ≠ '+want[k]}`).join('; '));
+  });
+  await check('Test: clusters — the register’s series sub-genre decides, plot tags count half, a universe fills in',async()=>{
+    const name='Test: clusters — the register’s series sub-genre decides, plot tags count half, a universe fills in';
+    const W=w(),G=W.eval('G'),LAB=W.eval('LAB'),keepF=LAB.facets,keepR=G.allBookRows;
+    const bk=(o)=>Object.assign({title:'Qq',series:'Qq Saga',seq:'1',author:'Qq Author',type:'Fantasy',media:'Print',owner:'butthead',subGenre:'',universe:'',id:0},o);
+    const row=sub=>({type:'Series',title:'Qq Saga',count:2,read:0,owned:0,author:'Qq Author',genre:'Fantasy',subgenre:sub,universe:'',owner:'butthead',audio:0});
+    try{
+      LAB.facets=Object.assign({},keepF||{},{'qq-a':{s:['Assassins','Fantasy']},'qq-b':{s:['Mercenary troops','Fantasy']},'qq-c':{g:['High fantasy']}});
+      const two=o=>[bk(Object.assign({id:'qq-a'},o)),bk(Object.assign({id:'qq-b',seq:'2'},o))];
+      const got={plot:W.labClusterOfSeries(two())};
+      G.allBookRows=keepR.concat([row('Epic Fantasy')]);
+      got.epic=W.labClusterOfSeries(two());
+      got.shereen=W.labClusterOfSeries(two({owner:'goblin'}));
+      got.otherAuthor=W.labClusterOfSeries(two({owner:'goblin',author:'Someone Else'}));
+      G.allBookRows=keepR.concat([row('Grimdark Fantasy')]);
+      got.grim=W.labClusterOfSeries(two());
+      G.allBookRows=keepR;
+      got.broad=W.labClusterOfSeries([bk({id:'qq-c'})]);
+      got.starwars=W.labClusterOf(bk({type:'Scifi',universe:'Star Wars Legends'}));
+      const st=[{universe:'Qq World',cluster:'epic',fam:'fantasy',n:5},{universe:'Qq World',cluster:'fanother',fam:'fantasy',n:2},{universe:'Qq World',cluster:'sfother',fam:'scifi',n:1}];
+      W.labPeerFill(st);got.peer=st[1].cluster;got.peerOtherFam=st[2].cluster;
+      const want={plot:'fanother',epic:'epic',shereen:'epic',otherAuthor:'fanother',grim:'grim',broad:'epic',starwars:'tieinsf',peer:'epic',peerOtherFam:'sfother'};
+      res(name,Object.keys(want).every(k=>got[k]===want[k]),Object.keys(want).map(k=>`${k} ${got[k]}${got[k]===want[k]?'':' ≠ '+want[k]}`).join('; '));
+    }finally{LAB.facets=keepF;G.allBookRows=keepR;LAB.model=null;}
   });
   await check('Awards: Hugo and Nebula stay apart, and the wall shows both',async()=>{
     const name='Awards: Hugo and Nebula stay apart, and the wall shows both';

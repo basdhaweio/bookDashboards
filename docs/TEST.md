@@ -84,7 +84,7 @@ What each page shows:
 - Marks: read (filled) · owned (gold) · needed (coral ring) · not out yet
   (dashed).
 
-### Explore, four ways
+### Explore: Sky, Shelves, Flow, Eras
 
 John, of the first Map (2026-12-19): "just a long list of books/series for
 explore is just a wall of text that doesn't help - how did loreful do it?
@@ -102,13 +102,17 @@ give me several options for explore to see how we can rethink the UI."
 The first Map here put every series and standalone (1,126 for Com) on one
 page as text, decade by decade.
 
-Four options now sit over the same **stars**. A star is a series or a
-standalone book; under Both, a work both readers have is one star.
+The options sit over the same **stars**. A star is a series or a standalone
+book; under Both, a work both readers have is one star. Round 2 (2026-12-19)
+offered Sky, Shelves, Mosaic and Eras. John, 2026-12-20: "I like sky but the
+names of every series muddies it", Shelves "looks ok, except the sequencing
+and categorization", "drop mosaic but I like eras", and from the Mosaic, the
+"where did my money go" chart: the Flow below took its place.
 - Each option opens the same panel, and ‹ › walks the stars in the order
   shown.
 - The device remembers the option last picked.
-- `#explore/sky`, `#explore/shelves`, `#explore/mosaic`, `#explore/eras`
-  and `#explore/list` open one directly.
+- `#explore/sky`, `#explore/shelves`, `#explore/flow`, `#explore/eras` and
+  `#explore/list` open one directly.
 - The scope chips narrow every option to a family.
 
 #### Sky
@@ -123,8 +127,9 @@ The whole shelf as a night sky, one constellation per cluster.
     shortest links, so a constellation grows as the reading does.
   - A star under way carries a progress ring.
   - On the shelf is dim, needed is red, and not out yet is dashed.
-- **Names** come in where they fit: constellation names first, then a
-  trail's stars, then the read and the biggest. More appear on zooming in.
+- **Names:** only the constellations' (where they fit). A series' own name
+  shows when you point at its star, which gets a gold ring; a trail's stars
+  carry their step number. On a phone, a tap opens the star's page.
 - **Moving around:**
   - Drag to move; pinch, scroll or + − to zoom; ⤢ shows the whole sky.
   - A constellation's name flies there; a star opens its page.
@@ -138,21 +143,31 @@ A row of covers per cluster, grouped by family.
 - A **badge** says 3/7 (under way), ✓, need or soon.
 - A **bead per book**, in reading order: read · reading now · on the shelf ·
   needed · not out yet. Past ten books the beads become a bar.
-- Series under way come first and read-through ones last. See all wraps a
-  row.
+- **Order:** a universe's series sit together under its name, in order of
+  first publication (Farseer, Liveship, Tawny Man, Rain Wild, Fitz and the
+  Fool). The groups and the lone series go under way first, read through
+  last. See all wraps a row.
 
-#### Mosaic
+#### Flow
 
-The library as tiles sized by books, grouped by family. Each cluster fills
-from the bottom as it's read.
-- **Tapping a cluster** opens its series as tiles:
-  - read through is solid;
-  - under way is part-filled;
-  - on the shelf is pale;
-  - needed is striped;
-  - not out yet is outlined.
-- **Its standalones** share one tile, which opens into a mosaic of its own.
-- A family's header opens that family, and the breadcrumb goes back.
+John: "those graphs where on the left is a full bar of all of a count and it
+gets split into branches off to the right as further refinement gets put
+into place … a common financial graph of 'where did my money go'". That is a
+**Sankey diagram**.
+- **The bar:** the library, or the family the scope chip picks, is one bar on
+  the left. It splits into families, then clusters, and ends in what each
+  book is: read · reading now · on the shelf · needed · not out yet.
+- **Width** is books. The Series toggle counts series and standalones
+  instead, each by its state (read through, under way…).
+- **Opening a cluster** splits it into its biggest series (20; 12 on a
+  phone), "N more series" (a tap adds 20) and its standalones.
+- **Pointing** at a node or a band lights its flow and gives its numbers,
+  with a bar of read / reading / shelf / needed. A family or a cluster opens
+  on a tap, a series opens its page, the root goes back up, and so does the
+  breadcrumb.
+- **On a phone** it keeps one step between the bar and the end: families,
+  then a family's clusters, then a cluster's series. Each number sits under
+  its name.
 
 #### Eras
 
@@ -182,9 +197,11 @@ as 2015. Wikidata's curated year keeps those off the wrong decade here.
 
 On 2026-12-19 John had the register fixed (jerry
 `jobs/fix_1219_firstpub_genres.py`). The 42 years Wikidata contradicted
-now match it. Crucible (1998) was the register being right. Books Wikidata
-hasn't placed can still carry a stray: The Final Empire and The Alloy of
-Law say 2001.
+now match it. Crucible (1998) was the register being right. Four more
+turned up in Eras that night and were fixed too
+(`fix_1219_firstpub_more.py`): The Final Empire 2006, The Alloy of Law 2011,
+The Fall of Gondolin 2018, Shereen's The Blood of Olympus 2014. Books
+Wikidata hasn't placed can still carry a stray.
 
 ### Clusters
 
@@ -211,12 +228,25 @@ Some books belong to a cluster outright:
 Every other book is **scored** against its family's clusters, by the words
 its facets carry:
 - a Wikidata or Open Library genre or form counts 3;
-- the register's own genre and sub-genre count 4;
+- the register's own genre and sub-genre count 4. The sub-genre is the
+  book's and its **series'**: the register keeps it on the series (the
+  'Butthead Series' sheet). Until 2026-12-20 only the book's was read, and
+  that is blank almost everywhere. So Farseer sat in Grimdark on Open
+  Library's "Assassins" although the register says Epic Fantasy (John:
+  "realm of the elderlings is high fantasy not grimdark"). Reading it moved
+  49 series, every one to where the register already had it: First Law,
+  Malazan and A Song of Ice and Fire to Grimdark, Powder Mage to Historical
+  & gaslamp, Kushiel to Romantasy, Skyward to Space opera. Shereen's series
+  without a sub-genre borrow John's same-named series by the same author
+  (her Mistborn), never a namesake (her Villains is Schwab's, his the D&D
+  novels);
 - an Open Library subject heading or franchise counts 1;
 - a generic word counts half. These are marked `~` in `LAB_CL`: "High
   fantasy", "Fantasy, epic", wizards, dragons, "Interplanetary voyages",
   "Life on other planets". They sit on nearly every secondary world or
-  spaceship, so a specific word beside them decides.
+  spaceship, so a specific word beside them decides. Plot words count half
+  too: "Assassins", "Mercenary troops", "Magicians" sit on Farseer, Riyria
+  and Riftwar as much as on grimdark or urban fantasy.
 
 Words ending in `*` are stems ("dystopi*").
 
@@ -227,6 +257,20 @@ tie goes to the higher sum. One odd book can't swing a series: The Hobbit
 high fantasy. Weak but steady evidence still counts: Red Rising carries
 "Dystopia" once per book. The broad clusters (Epic & high, Space opera) sit
 last in their family, so they lose ties.
+
+Two fallbacks keep the "other"s small:
+- **Leaning broad:** when no cluster reaches 2 but what there is leans to
+  the broad cluster ("High fantasy" on one book of Licanius, "Fantasy, epic"
+  on The Faithful and the Fallen), the series goes there, not to "other".
+- **Its universe:** a series still in "other" takes the cluster most of its
+  universe's books (in its family) have. Riyria Revelations, Riyria
+  Chronicles and The Rise and Fall join Legends of the First Empire in Epic,
+  Dune 7 and the Caladan Trilogy join Dune, Arcanum Unbounded the Cosmere.
+
+A game world is matched by the start of its universe's name, so "Star Wars
+Legends" and "Star Wars Canon" reach Star Wars & shared universes.
+
+Under Both, the two fallbacks took Fantasy — other from 125 stars to 92.
 
 When the register's genre is Fantasy and **every** genre the sources give
 says science fiction, or the other way round, the sources decide the family.
@@ -269,6 +313,33 @@ Hugo and Nebula side by side, Best Novel or Best Novella, years down:
 
 The Nebula rows come from jerry's `fetch_awards.py`. Collecting › Awards has
 Hugo / Nebula chips of its own (docs/AWARDS.md).
+
+## Register fixes found here
+
+- **2026-12-19** (jerry `jobs/fix_1219_firstpub_genres.py`,
+  `fix_1219_firstpub_more.py`): the years and the eleven genres above.
+- **2026-12-20** (jerry `jobs/fix_1220_sequence_genres.py`), from John's
+  "Paolini's Inheritance has Murtagh and Eragon both as 1":
+  - **Numbers:**
+    - Murtagh is Inheritance 5.
+    - Old Man's War takes Goodreads' numbers: the novels 1–7, Questions for
+      a Soldier 1.5, The Sagan Diary 2.5, After the Coup 4.5. It had The Last
+      Colony 3 before The Ghost Brigades 5.
+    - Sandworms of Dune moves from Dune (as 2) to Dune 7 (2).
+    - The Return of the Dwarves Part 2 is 7, and Part 1 loses "Retrun".
+    - S.A.C Vol 6 is 6, Fantastic Voyage II 2, Doomsday Clock 2, Bastard's
+      Honor (Daindreth) 6, The Umbrella Academy: Plan B 5.
+    - Shereen's duplicate Lore Olympus Vol 11 (from a Book Notification
+      digest) is retired into her own row.
+    - Series of loose books all numbered 1 (the Firefly novels, Grand Tour,
+      Zelda) stay as they are.
+  - **Universe:** NK Jemisin's Inheritance trilogy no longer shares
+    Paolini's "Inheritance" universe.
+  - **Shereen's genres**, by the 2026-12-19 rule:
+    - Fantasy: Mistborn, Shades of Magic, The Bone Season, The Chosen and
+      the Beautiful, Threads of Power, Celestial Kingdom Short Stories.
+    - Scifi: Arc of a Scythe and The Lunar Chronicles, with their short
+      stories.
 
 ## Data
 
@@ -323,7 +394,10 @@ proposal, not built:
 
 - "Test: one search names what each hit is and what it opens"
 - "Test: a hit opens the panel and ‹ › walks the hits"
-- "Test: sky, shelves, mosaic, eras and list each draw the stars"
-- "Test: the mosaic tiles its whole area, in proportion, without overlaps"
+- "Test: sky, shelves, flow, eras and list each draw the stars"
+- "Test: the flow keeps every book — each column sums to the whole, a node
+  passes on what it takes in"
 - "Test: clusters — family by register, a series sums its books"
+- "Test: clusters — the register's series sub-genre decides, plot tags count
+  half, a universe fills in"
 - "Awards: Hugo and Nebula stay apart, and the wall shows both"
