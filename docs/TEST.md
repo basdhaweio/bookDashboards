@@ -164,7 +164,7 @@ The clusters (`LAB_CL` in index.html):
 | Science fiction | Space opera · Military SF · Dystopia & post-apocalypse · Cyberpunk & near future · Hard SF & first contact · Time travel & other worlds · Comic SF · Star Wars & shared universes |
 | Horror | Cosmic · Supernatural |
 | Other fiction | Mystery & thriller · Historical fiction · Romance · Classics · Literary & general |
-| Nonfiction | History · Science & nature · Mind, philosophy & belief · Lives & memoir · Society & ideas · Craft, games & art |
+| Nonfiction | History · Science & nature · Mind, philosophy & belief · Lives, memoir & travel · Society & ideas · Craft, games & art |
 
 Every family also has an "other". The clusters are suggestions only: the
 register's genre and sub-genre stay John's.
@@ -198,6 +198,41 @@ Hugo / Nebula chips of its own (docs/AWARDS.md).
     the two ids.
   - When the file isn't there, clusters lean on the register alone and the
     panel's About says so.
+
+## For discussion: one search in place of three
+
+John: "We can discuss how home, register, and log … can use the same search,
+but identifying what could open … I think that needs work." This is a
+proposal, not built:
+
+- **Where it lives:** one 🔍 in the header on every page. On a phone it opens
+  a full-screen search sheet, with 📷 Scan inside it. Home's box becomes this
+  search.
+- **What it finds,** grouped as on Test, each hit labelled with what it
+  opens:
+  - books;
+  - series;
+  - universes;
+  - authors;
+  - orders and boxes;
+  - the Plan;
+  - award entries not tracked;
+  - then **not in the register:** the Book Club list and Open Library /
+    Google Books / Apple Books, with ＋ Track and ＋ Track + Next up as on Home
+    today;
+  - an ISBN: the exact edition on file, else the outside lookup.
+- **What it opens:** a book or series page. That page carries every action
+  Home's rows carry now: ＋ Next up, ▶ Reading, ✓ Read, 📦 Got it, ✎.
+- **What goes:**
+  - Home's own box (it is this one).
+  - Register's box: Register stays the browse-every-series tiles.
+  - Log › Books' box: Log keeps the add form, ISBN and scan, and Track a whole
+    series.
+- **Open questions:**
+  - Should the outside sources be asked automatically as he types (Home
+    today), or only on "search outside" (Test today)?
+  - Should a hit open the panel, or jump to the tab where the thing lives?
+  - Header icon everywhere, or the box on Home only?
 
 ## Harness
 

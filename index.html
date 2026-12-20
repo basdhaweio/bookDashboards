@@ -10119,12 +10119,13 @@ function labCopies(b){return b&&b.copiesOf&&b.copiesOf.length?b.copiesOf:[b];}
 // heading or franchise 1; it takes 2 to leave the family's "other". A word
 // ending in * is a stem ("dystopi*" catches dystopia and dystopian). A
 // series takes the cluster most of its books have, "other" only when
-// nothing else. Suggestions only: the register's genre and sub-genre stay.
+// nothing else. A tie goes to the more specific cluster: the broad ones
+// (Epic & high, Space opera) sit last in their family. Suggestions only:
+// the register's genre and sub-genre stay.
 const LAB_FAM={fantasy:{l:'Fantasy',c:'#4a7ab5'},scifi:{l:'Science fiction',c:'#2a8a7e'},horror:{l:'Horror',c:'#7a5ab5'},
   fiction:{l:'Other fiction',c:'#b0802a'},nonfiction:{l:'Nonfiction',c:'#8a6a4a'},comics:{l:'Comics & manga',c:'#c4614a'},ttrpg:{l:'Tabletop RPG',c:'#6a7a5a'}};
 const LAB_FAM_ORDER=['fantasy','scifi','horror','fiction','nonfiction','comics','ttrpg'];
 const LAB_CL=[
-  ['epic','fantasy','Epic & high fantasy','#3f6fae','epic fantasy|fantasy, epic|high fantasy|heroic fantasy|epic|quests*|imaginary wars and battles|mythopoeia'],
   ['grim','fantasy','Grimdark & dark fantasy','#4a4f6e','grimdark|dark fantasy|fantasy, dark|low fantasy|military fantasy|fantasy, military|mercenar*|assassin*|gothic fantasy|fantasy, gothic'],
   ['sword','fantasy','Sword & sorcery','#7a6a4a','sword and sorcery|sword & sorcery|barbarian*'],
   ['urban','fantasy','Urban & paranormal','#5a6ab5','urban fantasy|fantasy, urban|contemporary fantasy|fantasy, contemporary|paranormal|vampire*|werewol*|private investigators|magicians'],
@@ -10133,17 +10134,18 @@ const LAB_CL=[
   ['histfan','fantasy','Historical & gaslamp fantasy','#8a5a3a','historical fantasy|fantasy, historical|alternative histor*|alternate histor*|gaslamp|flintlock|napoleonic|regency|steampunk'],
   ['romantasy','fantasy','Romantasy','#c45a8a','romantasy|fantasy romance|romance, fantasy|romantic fantasy|paranormal romance|romance|love stories|spicy'],
   ['litrpg','fantasy','LitRPG & progression','#4a9b8e','litrpg|gamelit|progression fantasy|role playing|video game*|virtual reality'],
-  ['yafan','fantasy','YA & coming of age','#6a9ad0','young adult*|juvenile fantasy|juvenile fiction|children*|coming of age|boarding school*|schools|teen*'],
+  ['yafan','fantasy','YA & coming of age','#6a9ad0','young adult*|juvenile*|children*|coming of age|coming-of-age*|bildungsroman|boarding school*|schools|teen*|hogwarts*'],
   ['tiein','fantasy','Shared worlds & tie-ins','#6a7a5a','forgotten realms|dragonlance|dungeons & dragons|dungeons and dragons|warhammer*|magic: the gathering|shadowrun|warcraft|pathfinder|eberron|ravenloft'],
+  ['epic','fantasy','Epic & high fantasy','#3f6fae','epic fantasy|heroic fantasy|mythopoeia|high fantasy~|fantasy, epic~|epic~|quests*~|imaginary wars and battles~'],
   ['fanother','fantasy','Fantasy — other','#8aa0c0',''],
-  ['opera','scifi','Space opera','#1f7a6e','space opera|science fiction, space opera|galactic empire*|interstellar*|space colonies|space ships|spaceships|interplanetary voyages'],
   ['milsf','scifi','Military SF','#3a5a4a','military science fiction|science fiction, military|space warfare|soldiers|military|marines'],
-  ['dysto','scifi','Dystopia & post-apocalypse','#8a6a2a','dystopi*|post-apocalyptic|apocalyptic|end of the world|pandemic*|survival|zombie*|science fiction, apocalyptic|totalitarian*'],
-  ['cyber','scifi','Cyberpunk & near future','#2a6a9a','cyberpunk|artificial intelligence|androids|robots|hackers|virtual reality|biopunk|near future|techno-thriller*|cyborgs|computers'],
-  ['contact','scifi','Hard SF & first contact','#2a9a8a','hard science fiction|first contact|alien contact|extraterrestrial*|life on other planets|aliens|space exploration|human-alien encounters|mars \\(planet\\)|colonization|science fiction, hard science fiction|science fiction, alien contact'],
+  ['dysto','scifi','Dystopia & post-apocalypse','#8a6a2a','dystopi*|post-apocalyptic|apocalyptic|end of the world|pandemic*|survival|zombie*|science fiction, apocalyptic|totalitarian*|overpopulation|climate fiction|science fiction, dystopian'],
+  ['cyber','scifi','Cyberpunk & near future','#2a6a9a','cyberpunk|artificial intelligence|androids|robots|hackers|virtual reality|biopunk|near future|techno-thriller*|cyborgs|computers|human-computer interaction|genetic engineering|sprawl trilogy|science fiction, cyberpunk|transhuman*'],
+  ['contact','scifi','Hard SF & first contact','#2a9a8a','hard science fiction|first contact|alien contact|human-alien encounters|science fiction, hard science fiction|science fiction, alien contact|space exploration|extraterrestrial*~|life on other planets~|aliens~|mars \\(planet\\)~|colonization~'],
   ['time','scifi','Time travel & other worlds','#6a5ab0','time travel|alternative histor*|alternate histor*|parallel universe*|multiverse|science fiction, time travel'],
   ['comicsf','scifi','Comic SF','#c9a84c','humorous*|humor|satir*|comedy|parod*|science fiction, humorous'],
   ['tieinsf','scifi','Star Wars & shared universes','#5a7a6a','star wars|star trek|warhammer 40*|halo|mass effect|doctor who|battletech'],
+  ['opera','scifi','Space opera','#1f7a6e','space opera|science fiction, space opera|galactic empire*|planetary romance|psychohistory|space western|interstellar*~|space colonies~|space ships~|spaceships~|interplanetary voyages~|space flight~'],
   ['sfother','scifi','Sci-fi — other','#8abab0',''],
   ['cosmic','horror','Cosmic horror','#4a3a6a','cosmic horror|lovecraft*|cthulhu|weird fiction|eldritch'],
   ['supernat','horror','Supernatural horror','#8a5ab5','ghost*|haunted*|demon*|possession|vampire*|occult*|supernatural|witch*'],
@@ -10154,10 +10156,10 @@ const LAB_CL=[
   ['classic','fiction','Classics','#7a6a5a','classic*|classics'],
   ['literary','fiction','Literary & general','#c8a060',''],
   ['history','nonfiction','History','#7a5a3a','history|histories|world war*|wars|civil war|military history|civilization|ancient|medieval|empire*'],
-  ['science','nonfiction','Science & nature','#3a7a5a','science|sciences|physics|biology|evolution|astronom*|cosmolog*|mathemati*|nature|medicine|neuro*|brain|quantum*|chemistry|ecology|universe'],
+  ['science','nonfiction','Science & nature','#3a7a5a','science|sciences|popular science|physics|biology|evolution|astronom*|cosmolog*|mathemati*|nature|medicine|medical|neuro*|brain|quantum*|chemistry|ecology|universe|genetics|technology|artificial intelligence|human evolution'],
   ['mind','nonfiction','Mind, philosophy & belief','#6a5a8a','philosoph*|psycholog*|religion*|mytholog*|spiritual*|mystic*|ethic*|buddhis*|christian*|stoic*|meditation|consciousness'],
-  ['lives','nonfiction','Lives & memoir','#9a6a4a','biograph*|autobiograph*|memoir*'],
-  ['society','nonfiction','Society & ideas','#5a6a7a','econom*|politic*|sociolog*|social*|culture|language*|linguistic*|sex|sexual*|relationship*|business|self-help|communication'],
+  ['lives','nonfiction','Lives, memoir & travel','#9a6a4a','biograph*|autobiograph*|memoir*|travel*|voyages and travels'],
+  ['society','nonfiction','Society & ideas','#5a6a7a','econom*|politic*|sociolog*|social*|culture|language*|linguistic*|sex|sexual*|relationship*|business|self-help|communication|race relations|interpersonal relations|famil*|humor|essays'],
   ['craft','nonfiction','Craft, games & art','#a07a4a','art|arts|drawing|writing|authorship|games|game design|role playing games|cook*|music|film*|design'],
   ['nfother','nonfiction','Nonfiction — other','#c0aa90',''],
   ['superhero','comics','Superhero comics','#c4614a',''],
@@ -10166,9 +10168,14 @@ const LAB_CL=[
   ['ttrpg','ttrpg','Tabletop RPG','#6a7a5a',''],
 ];
 const LAB_CLI={},LAB_CLX={},LAB_OTHER={fantasy:'fanother',scifi:'sfother',horror:'horother',fiction:'literary',nonfiction:'nfother',comics:'comics',ttrpg:'ttrpg'};
+// a word ending in ~ is generic and counts half ("High fantasy" and
+// Open Library's "Fantasy, epic" sit on nearly every secondary world, so a
+// "Dark fantasy" beside them decides)
+const labRe=ws=>ws.length?new RegExp(ws.map(k=>k.endsWith('*')?'\\b'+k.slice(0,-1)+'\\w*':'\\b'+k+'\\b').join('|'),'i'):null;
 LAB_CL.forEach(([id,fam,l,c,kw],i)=>{
-  const re=kw?new RegExp(kw.split('|').map(k=>k.endsWith('*')?'\\b'+k.slice(0,-1)+'\\w*':'\\b'+k+'\\b').join('|'),'i'):null;
-  LAB_CLI[id]={id,fam,l,c,re,i};(LAB_CLX[fam]=LAB_CLX[fam]||[]).push(LAB_CLI[id]);});
+  const ws=kw?kw.split('|'):[];
+  const re=labRe(ws.filter(k=>!k.endsWith('~'))),gen=labRe(ws.filter(k=>k.endsWith('~')).map(k=>k.slice(0,-1)));
+  LAB_CLI[id]={id,fam,l,c,re,gen,i};(LAB_CLX[fam]=LAB_CLX[fam]||[]).push(LAB_CLI[id]);});
 const LAB_TIEIN=new Set(['forgottenrealms','dragonlance','shadowrun','warhammer','warhammerfantasy','magicthegathering','pathfinder','eberron','ravenloft','greyhawk','worldofwarcraft','dungeonsdragons']);
 const LAB_TIEIN_SF=new Set(['starwars','startrek','warhammer40k','warhammer40000','halo','masseffect','battletech','doctorwho']);
 const LAB_DISCWORLD=/^(city watch|rincewind|witches|death|tiffany aching|industrial revolution|moist von lipwig)$/i;
@@ -10185,34 +10192,52 @@ function labFamily(b){
 // One book's evidence: its family, and either a cluster it belongs to
 // outright (TTRPG, manga, a game-world tie-in, Discworld) or a score per
 // cluster from its facets.
+// The register says Fantasy and every genre the sources give says science
+// fiction (or the other way round): the sources win here, and the page says
+// so (2026-12-19: The Poppy War and Empire of the Vampire are filed as
+// Scifi; Wikidata calls them high fantasy, grimdark, dark fantasy).
+const LAB_HINT={fantasy:/\b(fantasy|grimdark|sword and sorcery|fairy tale|mythopoeia|wuxia)\b/i,scifi:/\b(science fiction|science fantasy|space opera|cyberpunk|dystopian|post-apocalyptic|hard science fiction|time travel|space western)\b/i};
+function labFamSlip(b){
+  const fam=labFamily(b);if(fam!=='fantasy'&&fam!=='scifi')return null;
+  const g=labF(b).g||[],other=fam==='fantasy'?'scifi':'fantasy';
+  if(!g.length||g.some(x=>LAB_HINT[fam].test(x))||!g.every(x=>LAB_HINT[other].test(x)))return null;
+  return other;
+}
 function labScore(b){
-  const fam=labFamily(b);
+  const fam=labFamSlip(b)||labFamily(b);
   if(fam==='ttrpg')return{fam,direct:'ttrpg'};
   if(fam==='comics')return{fam,direct:b.media==='Manga'?'manga':(thNk(b.type)==='superhero'?'superhero':'comics')};
   const uni=thNk(b.universe);
-  if(fam==='fantasy'&&(uni==='discworld'||LAB_DISCWORLD.test((b.subGenre||'').trim())))return{fam,direct:'comic'};
+  if(uni==='discworld'||thNk(b.series)==='discworld'||(fam==='fantasy'&&LAB_DISCWORLD.test((b.subGenre||'').trim())))return{fam:'fantasy',direct:'comic'};
   if(fam==='fantasy'&&LAB_TIEIN.has(uni))return{fam,direct:'tiein'};
   if(fam==='scifi'&&LAB_TIEIN_SF.has(uni))return{fam,direct:'tieinsf'};
-  const f=labF(b),strong=[...(f.g||[]),...(f.f||[])],weak=[...(f.s||[]),...(f.fr||[])],reg=(b.subGenre||'').split(',').map(x=>x.trim()).filter(Boolean);
+  const f=labF(b),strong=[...(f.g||[]),...(f.f||[])],weak=[...(f.s||[]),...(f.fr||[])],reg=[b.type||'',...(b.subGenre||'').split(',')].map(x=>x.trim()).filter(Boolean);
   const sc={};
+  const w=(c,x,full)=>c.re&&c.re.test(x)?full:c.gen&&c.gen.test(x)?full/2:0;
   for(const c of LAB_CLX[fam]||[]){
-    if(!c.re)continue;
-    let v=0;for(const x of strong)if(c.re.test(x))v+=3;for(const x of reg)if(c.re.test(x))v+=4;for(const x of weak)if(c.re.test(x))v+=1;
+    if(!c.re&&!c.gen)continue;
+    let v=0;for(const x of strong)v+=w(c,x,3);for(const x of reg)v+=w(c,x,4);for(const x of weak)v+=w(c,x,1);
     if(v)sc[c.id]=v;
   }
   return{fam,sc};
 }
-function labPick(fam,sc){let best=null,bs=0;for(const c of LAB_CLX[fam]||[]){const v=sc[c.id]||0;if(v>bs){bs=v;best=c.id;}}return bs>=2?best:LAB_OTHER[fam];}
+function labPick(fam,sc,min){let best=null,bs=0;for(const c of LAB_CLX[fam]||[]){const v=sc[c.id]||0;if(v>bs){bs=v;best=c.id;}}return bs>=(min==null?2:min)&&best?best:LAB_OTHER[fam];}
 function labClusterOf(b){const r=labScore(b);return r.direct||labPick(r.fam,r.sc||{});}
 // A series: its most common family; a cluster held outright when half its
-// books say so, else the scores summed over its books
+// books say so; else its books VOTE, each for its own best cluster on any
+// signal at all — one odd book can't swing it (The Hobbit, juvenile
+// fantasy, sits in Lord of the Rings; the other three say high fantasy) —
+// and the winner must reach 2 summed over the series (Red Rising:
+// "Dystopia" once per book, three books)
 function labClusterOfSeries(books){
   const rs=books.map(labScore),fc={};rs.forEach(r=>fc[r.fam]=(fc[r.fam]||0)+1);
   const fam=Object.keys(fc).sort((a,b)=>fc[b]-fc[a]||LAB_FAM_ORDER.indexOf(a)-LAB_FAM_ORDER.indexOf(b))[0];
   const dir=rs.filter(r=>r.fam===fam&&r.direct).map(r=>r.direct);
   if(dir.length*2>=rs.length){const dc={};dir.forEach(d=>dc[d]=(dc[d]||0)+1);return Object.keys(dc).sort((a,b)=>dc[b]-dc[a])[0];}
   const sum={};rs.filter(r=>r.fam===fam&&r.sc).forEach(r=>{for(const k in r.sc)sum[k]=(sum[k]||0)+r.sc[k];});
-  return labPick(fam,sum);
+  const votes={};rs.filter(r=>r.fam===fam&&r.sc).forEach(r=>{const p=labPick(fam,r.sc,0.5);if(!labIsOther(p))votes[p]=(votes[p]||0)+1;});
+  const top=Object.keys(votes).sort((a,b)=>votes[b]-votes[a]||(sum[b]||0)-(sum[a]||0))[0];
+  return top&&(sum[top]||0)>=2?top:LAB_OTHER[fam];
 }
 const labIsOther=id=>Object.values(LAB_OTHER).includes(id)&&!['comics','ttrpg'].includes(id);
 
@@ -10583,7 +10608,7 @@ function labBookHTML(b){
     <div class="lab-pt">${esc(b.title)}</div>
     <div class="lab-ps">${real&&s?`<button class="lab-link" onclick="labGo('series',${s.i})">${esc(seriesLabel(b))}</button>${b.seq?' #'+esc(b.seq):''} · `:''}${authors.map(p=>`<button class="lab-link" data-p="${esc(p)}" onclick="labGo('author',this.dataset.p)">${esc(p)}</button>`).join(', ')||'<span class="ms">no author</span>'}</div>
     <div class="lab-ps">${[yr?'first published '+yr:'',b.pages||f.pg?(b.pages||f.pg)+' pages':'',b.media||'',b.type||'',b.subGenre||''].filter(Boolean).map(esc).join(' · ')}</div>
-    <div class="lab-chips">${cl?`<span class="lab-chip cl" style="--c:${cl.c}">${esc(cl.l)}</span>`:''}${b.universe?`<button class="lab-chip" data-u="${esc(b.universe)}" onclick="labGo('universe',this.dataset.u)" style="cursor:pointer">🌌 ${esc(b.universe)}</button>`:''}</div></div></div>`;
+    <div class="lab-chips">${cl?`<span class="lab-chip cl" style="--c:${cl.c}">${esc(cl.l)}</span>`:''}${labFamSlip(b)?`<span class="lab-chip" title="the register's genre and every genre Open Library / Wikidata give disagree — the cluster follows the sources">register says ${esc(b.type)} · sources say ${esc(LAB_FAM[labFamSlip(b)].l)}</span>`:''}${b.universe?`<button class="lab-chip" data-u="${esc(b.universe)}" onclick="labGo('universe',this.dataset.u)" style="cursor:pointer">🌌 ${esc(b.universe)}</button>`:''}</div></div></div>`;
   const copies=labCopies(b);
   const who=copies.map((c,ci)=>`<div class="lab-who"><span class="badge ${(c.owner||'butthead')==='goblin'?'b-purple':'b-teal'}">${esc(OWNER_LABEL[c.owner||'butthead']||c.owner)}</span> ${labBookState(c).html}</div>${labActs(c,ci)}`).join('');
   const k=thNk(b.title)+'|'+o,ed=(G.editionOf||{})[k]||[],inC=(G.inCopy||{})[k]||[];
@@ -10627,7 +10652,7 @@ function labSeriesHTML(s){
   const au=[...new Set(s.books.flatMap(b=>peopleOf(b.author)))];
   return`<div class="lab-pt">${esc(s.name)}</div>
     <div class="lab-ps">${au.map(p=>`<button class="lab-link" data-p="${esc(p)}" onclick="labGo('author',this.dataset.p)">${esc(p)}</button>`).join(', ')}${OWNER==='all'?` · <span class="badge ${s.owner==='goblin'?'b-purple':'b-teal'}">${esc(OWNER_LABEL[s.owner]||s.owner)}</span>`:''} · ${esc(span)}</div>
-    <div class="lab-chips"><span class="lab-chip cl" style="--c:${cl.c}">${esc(cl.l)}</span>${s.universe?`<button class="lab-chip" data-u="${esc(s.universe)}" onclick="labGo('universe',this.dataset.u)" style="cursor:pointer">🌌 ${esc(s.universe)}${others?' · '+others+' other series':''}</button>`:''}</div>
+    <div class="lab-chips"><span class="lab-chip cl" style="--c:${cl.c}">${esc(cl.l)}</span>${s.books.some(labFamSlip)?`<span class="lab-chip" title="the register's genre and every genre Open Library / Wikidata give disagree — the cluster follows the sources; fix the register's genre if they're right">register says ${esc(s.books[0].type)} · sources say ${esc(LAB_FAM[labFamSlip(s.books.find(labFamSlip))].l)}</span>`:''}${s.universe?`<button class="lab-chip" data-u="${esc(s.universe)}" onclick="labGo('universe',this.dataset.u)" style="cursor:pointer">🌌 ${esc(s.universe)}${others?' · '+others+' other series':''}</button>`:''}</div>
     <div class="rg-bar" style="margin:10px 0 4px"><span class="rg-read" style="width:${pctN(s.read,s.n)}%"></span><span class="rg-own" style="width:${pctN(Math.max(0,s.owned-s.read),s.n)}%"></span></div>
     <div class="ms">${s.n} tracked · ${s.read} read · ${s.owned} owned · ${s.need} needed${s.unpub?' · '+s.unpub+' not out yet':''}</div>
     ${reading.length?`<div class="lab-next">Reading now: <b>${reading.map(b=>esc(b.title)+(b.seq?' #'+esc(b.seq):'')).join(', ')}</b>${next?` · then <b>${esc(next.title)}</b>${next.seq?' #'+esc(next.seq):''} (${next.owned?'on the shelf':'not owned yet'})`:''}</div>`

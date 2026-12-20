@@ -1566,8 +1566,9 @@ async function main(){
     const name='Collecting › Awards: Hugo rosters render with register status and track actions';
     const W=w(),D=doc(),tick=ms=>new Promise(r=>setTimeout(r,ms));
     const tab=tget('Awards');if(!tab||tab.length<2){res(name,true,'no Awards tab in this bundle yet');return;}
-    await go('col-awards','collecting');
-    const novels=D.querySelectorAll('#aw-list .log-item').length,expect=tab.slice(1).filter(r=>r[1]==='novel').length;
+    await go('col-awards','collecting');W.awFilter('award','hugo');await tick(100);
+    // the Hugo list only: the bundle carries the Nebulas too since 2026-12-19
+    const novels=D.querySelectorAll('#aw-list .log-item').length,expect=tab.slice(1).filter(r=>r[1]==='novel'&&(r[0]||'hugo')==='hugo').length;
     const winners=D.querySelectorAll('#aw-list .badge.b-gold').length,read=D.querySelectorAll('#aw-list .badge.b-teal').length;
     const trackBooks=D.querySelectorAll('#aw-list button[onclick^="awTrackBook"]').length,trackSeries=D.querySelectorAll('#aw-list button[onclick^="LOG.awardTrackSeries"]').length;
     W.awFilter('cat','novella');await tick(150);const novellas=D.querySelectorAll('#aw-list .log-item').length;
@@ -2073,9 +2074,11 @@ async function main(){
       romantasy:W.labClusterOf(bk({subGenre:'Romantasy'})),
       dystopia:W.labClusterOfSeries([bk({type:'Scifi',subGenre:'Dystopia'}),bk({type:'Scifi',seq:'2'})]),
       other:W.labClusterOf(bk({type:'Scifi'})),
-      nonfic:W.labClusterOf(bk({type:'History'})),
+      nonfic:W.labClusterOf(bk({type:'Nonfiction'})),
+      history:W.labClusterOf(bk({type:'History'})),
+      mystery:W.labClusterOf(bk({type:'Mystery'})),
     };
-    const want={manga:'manga',ttrpg:'ttrpg',discworld:'comic',realms:'tiein',romantasy:'romantasy',dystopia:'dysto',other:'sfother',nonfic:'nfother'};
+    const want={manga:'manga',ttrpg:'ttrpg',discworld:'comic',realms:'tiein',romantasy:'romantasy',dystopia:'dysto',other:'sfother',nonfic:'nfother',history:'history',mystery:'mystery'};
     res(name,Object.keys(want).every(k=>got[k]===want[k]),Object.keys(want).map(k=>`${k} ${got[k]}${got[k]===want[k]?'':' ≠ '+want[k]}`).join('; '));
   });
   await check('Awards: Hugo and Nebula stay apart, and the wall shows both',async()=>{
