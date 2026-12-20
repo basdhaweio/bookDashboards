@@ -2071,7 +2071,9 @@ async function main(){
     const bands=D.querySelectorAll('#lx-fsvg .lx-fl').length,k=F.L.W<600?12:20;
     const big=cls.slice().sort((a,b)=>sc.filter(s=>s.cluster===b).reduce((t,s)=>t+s.n,0)-sc.filter(s=>s.cluster===a).reduce((t,s)=>t+s.n,0))[0];
     W.labFlowGo({kind:'cl',key:big});await new Promise(r=>setTimeout(r,150));
-    const M2=W.eval('LAB._flow').M,ser=sc.filter(s=>s.cluster===big&&s.kind==='series').length,starN=M2.cols[1].filter(x=>x.kind==='star').length;
+    // a universe's series travel together; the biggest universes and series get a band each
+    const M2=W.eval('LAB._flow').M,nk=W.eval('thNk'),gk=s=>s.universe?'u|'+nk(s.universe):s.kind==='book'?'solo':'s|'+s.i,grps=new Set(sc.filter(s=>s.cluster===big).map(gk));grps.delete('solo');
+    const ser=grps.size,starN=M2.cols[1].filter(x=>x.kind==='star'||x.kind==='uni').length;
     const crumbs=(D.getElementById('lx-fcrumbs')||{}).textContent||'',bigL=W.eval(`LAB_CLI['${big}'].l`);
     W.labFlowUp('lib');
     W.labSet('view','eras');await new Promise(r=>setTimeout(r,150));
@@ -2079,7 +2081,7 @@ async function main(){
     W.labSet('view','list');const rows=D.querySelectorAll('#lab-view tbody tr').length,max=W.eval('LAB.listMax');
     W.labSet('view','sky');
     res(name,n>0&&sky===n&&cll>0&&sl===0&&hov&&cards===n&&together&&M.total===books&&famN===fams.length&&(!clCol||clCol.length===cls.length)&&bands===M.links.length&&starN===Math.min(ser,k)&&crumbs.includes(bigL)&&nodes===want&&rows===Math.min(n,max),
-      `${n} stars: sky ${sky} (${cll} constellation names, ${sl} series names; pointing names “${p.s.name}” ${hov}), shelves ${cards} (${grp.length} universe groups, oldest first ${together}), flow ${M.total} of ${books} books in ${famN} families${clCol?` and ${clCol.length} of ${cls.length} clusters`:''}, ${bands} bands; ${bigL} opened: ${starN} series named of ${ser}; eras ${nodes} of ${want} in ${eraCl}, list ${rows} (cap ${max})`);
+      `${n} stars: sky ${sky} (${cll} constellation names, ${sl} series names; pointing names “${p.s.name}” ${hov}), shelves ${cards} (${grp.length} universe groups, oldest first ${together}), flow ${M.total} of ${books} books in ${famN} families${clCol?` and ${clCol.length} of ${cls.length} clusters`:''}, ${bands} bands; ${bigL} opened: ${starN} universes and series named of ${ser}; eras ${nodes} of ${want} in ${eraCl}, list ${rows} (cap ${max})`);
   });
   await check('Test: the flow keeps every book — each column sums to the whole, a node passes on what it takes in',async()=>{
     const name='Test: the flow keeps every book — each column sums to the whole, a node passes on what it takes in';

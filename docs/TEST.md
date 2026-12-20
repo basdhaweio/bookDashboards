@@ -159,8 +159,11 @@ into place … a common financial graph of 'where did my money go'". That is a
   book is: read · reading now · on the shelf · needed · not out yet.
 - **Width** is books. The Series toggle counts series and standalones
   instead, each by its state (read through, under way…).
-- **Opening a cluster** splits it into its biggest series (20; 12 on a
-  phone), "N more series" (a tap adds 20) and its standalones.
+- **Opening a cluster** splits it into its biggest universes and series. A
+  universe's series travel together (Shannara, the Cosmere, Realm of the
+  Elderlings), so twenty bands (twelve on a phone) cover most of a cluster.
+  The rest are "N more series" (a tap adds 20) and the standalones. A
+  universe or a series opens its page.
 - **Pointing** at a node or a band lights its flow and gives its numbers,
   with a bar of read / reading / shelf / needed. A family or a cluster opens
   on a tap, a series opens its page, the root goes back up, and so does the

@@ -10769,9 +10769,11 @@ function labShToggle(id){if(LAB.shOpen.has(id))LAB.shOpen.delete(id);else LAB.sh
 // ── Flow ──────────────────────────────────────────────────────────────────
 // A Sankey ("where did my money go"): the library — or a family, or a cluster —
 // as one bar on the left, splitting rightwards into families, clusters and the
-// biggest series, and ending in what each book is: read, reading now, on the
-// shelf, needed, not out yet. Width is books (or series, on the toggle). A
-// family or a cluster opens on its own; a series opens its page.
+// biggest universes and series (a universe's series travel together: Shannara,
+// the Cosmere, Realm of the Elderlings), and ending in what each book is: read,
+// reading now, on the shelf, needed, not out yet. Width is books (or series, on
+// the toggle). A family or a cluster opens on its own; a universe or a series
+// opens its page.
 const LAB_FST=[['r','Read','Read through'],['n','Reading now','Under way'],['o','On the shelf','On the shelf'],['x','Needed','Needed'],['u','Not out yet','Not out yet']];
 const LAB_FST_OF={done:'r',started:'n',shelf:'o',need:'x',unpub:'u'};
 const labPct=(a,b)=>!b?'—':a&&a<b/100?'<1%':Math.round(100*a/b)+'%';
@@ -10782,17 +10784,20 @@ function labFlowModel(stars,ctx,opt){
   const pool=root.kind==='lib'?stars:stars.filter(s=>root.kind==='fam'?s.fam===root.id:s.cluster===root.id);
   // the steps below the root, as many as the width allows; series only when counting books
   const dims=(root.kind==='lib'?['fam','cl']:root.kind==='fam'?['cl','star']:['star']).filter(d=>!(ser&&d==='star')).slice(0,opt.depth||2);
-  const top=new Set();
-  if(dims.includes('star'))pool.filter(s=>s.kind==='series').sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name)).slice(0,(opt.k||16)+(opt.more||0)).forEach(s=>top.add(s.i));
+  // the biggest universes and series get a node each, the rest go to "more"
+  const gkey=s=>s.universe?'u|'+thNk(s.universe):s.kind==='book'?'solo':'s|'+s.i,top=new Set();
+  if(dims.includes('star')){const gv=new Map();for(const s of pool){const k=gkey(s);if(k!=='solo')gv.set(k,(gv.get(k)||0)+s.n);}
+    [...gv.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,(opt.k||16)+(opt.more||0)).forEach(([k])=>top.add(k));}
   const nodes=new Map(),links=new Map();
   const R={id:'root',col:0,kind:'root',key:root.id||'',v:0,st:z(),n:new Set(),
     label:root.kind==='lib'?'Your library':root.kind==='fam'?LAB_FAM[root.id].l:LAB_CLI[root.id].l,c:root.kind==='lib'?'#8a8f9c':root.kind==='fam'?LAB_FAM[root.id].c:LAB_CLI[root.id].c};
   nodes.set('root',R);
   const meta=(d,s)=>d==='fam'?['f|'+s.fam,{kind:'fam',key:s.fam,label:LAB_FAM[s.fam].l,c:LAB_FAM[s.fam].c}]
     :d==='cl'?['c|'+s.cluster,{kind:'cl',key:s.cluster,label:LAB_CLI[s.cluster].l,c:LAB_CLI[s.cluster].c}]
-    :s.kind==='book'?['solo',{kind:'solo',key:'',label:'Standalones',c:'#9aa0ab'}]
-    :top.has(s.i)?['s|'+s.i,{kind:'star',key:s.i,label:s.name,c:LAB_CLI[s.cluster].c,cl:s.cluster}]
-    :['more',{kind:'more',key:'',label:'More series',c:'#9aa0ab'}];
+    :(g=>g==='solo'?['solo',{kind:'solo',key:'',label:'Standalones',c:'#9aa0ab'}]
+      :!top.has(g)?['more',{kind:'more',key:'',label:'More series',c:'#9aa0ab'}]
+      :g[0]==='u'?[g,{kind:'uni',key:s.universe,label:s.universe,c:LAB_CLI[s.cluster].c,cl:s.cluster}]
+      :[g,{kind:'star',key:s.i,label:s.name,c:LAB_CLI[s.cluster].c,cl:s.cluster}])(gkey(s));
   const step=(a,b,v)=>{const k=a.id+'>'+b.id;let l=links.get(k);if(!l)links.set(k,l={s:a,t:b,v:0});l.v+=v;};
   const add=(s,k,v)=>{
     let prev=R;R.v+=v;R.st[k]+=v;R.n.add(s.i);
@@ -10806,7 +10811,7 @@ function labFlowModel(stars,ctx,opt){
   // families in their order, clusters by family (the "other" last), series by
   // their cluster, then "more" and the standalones; the states in theirs
   const famI=f=>LAB_FAM_ORDER.indexOf(f),clI=id=>famI(LAB_CLI[id].fam)*100+(labIsOther(id)?99:0);
-  const ord={fam:n=>famI(n.key),cl:n=>clI(n.key),star:n=>clI(n.cl),more:()=>1e6,solo:()=>1e6+1,st:n=>'rnoxu'.indexOf(n.key)};
+  const ord={fam:n=>famI(n.key),cl:n=>clI(n.key),star:n=>clI(n.cl),uni:n=>clI(n.cl),more:()=>1e6,solo:()=>1e6+1,st:n=>'rnoxu'.indexOf(n.key)};
   const cols=[];
   for(const n of nodes.values()){(cols[n.col]=cols[n.col]||[]).push(n);
     if(n.kind==='more')n.label=`${fmt(n.n.size)} more series`;else if(n.kind==='solo')n.label=`${fmt(n.n.size)} standalone${n.n.size===1?'':'s'}`;}
@@ -10844,7 +10849,7 @@ function labFlowDraw(){
   const top=12,L=labFlowLayout(M,W,H-2*top),f1=x=>x.toFixed(1),nodes=M.cols.flat();
   nodes.forEach((n,i)=>n.ix=i);
   LAB._flow={M,L,top};LAB._mapOrder=nodes.filter(n=>n.kind==='star').map(n=>n.key);
-  const go=n=>n.kind==='fam'||n.kind==='cl'||n.kind==='star'||n.kind==='more'||(n.kind==='root'&&root.kind!=='lib');
+  const go=n=>n.kind==='fam'||n.kind==='cl'||n.kind==='star'||n.kind==='uni'||n.kind==='more'||(n.kind==='root'&&root.kind!=='lib');
   const paths=M.links.map((l,i)=>{const x0=l.s.x+L.nw,x1=l.t.x,xm=(x0+x1)/2,a=f1(l.sy+top),b=f1(l.ty+top);
     return`<path class="lx-fl${l.t.kind==='st'?' s-'+l.t.key:''}" data-l="${i}" d="M${f1(x0)} ${a}C${f1(xm)} ${a} ${f1(xm)} ${b} ${f1(x1)} ${b}"${l.t.kind==='st'?'':` stroke="${l.s.kind==='root'?l.t.c:l.s.c}"`} stroke-width="${f1(Math.max(.8,l.w))}"/>`;}).join('');
   const rects=nodes.map(n=>`<rect class="lx-fn${n.kind==='st'?' s-'+n.key:''}${go(n)?' go':''}" data-n="${n.ix}" x="${f1(n.x)}" y="${f1(n.y+top)}" width="${L.nw}" height="${f1(Math.max(1,n.h))}"${n.kind==='st'?'':` fill="${n.c}"`}${go(n)?` tabindex="0" role="button" aria-label="${esc(n.label)}, ${fmt(n.v)} ${M.unit}"`:''}/>`).join('');
@@ -10886,7 +10891,7 @@ function labFlowDraw(){
 function labFlowTip(n,M){
   const st=n.st,seg=LAB_FST.filter(([k])=>st[k]);
   const bar=n.kind==='st'?'':`<span class="lx-bar">${seg.map(([k])=>`<i class="b-${k}" style="flex:${st[k]}"></i>`).join('')}</span><span>${seg.map(([k,b,s])=>fmt(st[k])+' '+(M.ser?s:b).toLowerCase()).join(' · ')}</span>`;
-  const hint=n.kind==='fam'||n.kind==='cl'?'tap to open it':n.kind==='star'?'tap for its page':n.kind==='more'?'tap for more series':n.kind==='root'&&M.rootKind!=='lib'?'tap to go back up':'';
+  const hint=n.kind==='fam'||n.kind==='cl'?'tap to open it':n.kind==='star'||n.kind==='uni'?'tap for its page':n.kind==='more'?'tap for more series':n.kind==='root'&&M.rootKind!=='lib'?'tap to go back up':'';
   return`${esc(n.label)}<span>${fmt(n.v)} ${M.unit}${n.kind==='root'?'':' · '+labPct(n.v,M.total)}${M.ser||n.kind==='st'||n.kind==='star'?'':` · ${fmt(n.n.size)} series & standalones`}</span>${bar}${hint?`<span>${hint}</span>`:''}`;
 }
 // redrawing the whole Explore empties it for a moment, and the page would jump to its top
@@ -10896,7 +10901,11 @@ function labFlowGo(n){
   if(n.kind==='root'){labFlowUp(f.cl?'fam':'lib');return;}
   if(n.kind==='fam'){labKeepY(()=>labSet('scope',n.key));return;}
   if(n.kind==='cl'){f.cl=n.key;f.more=0;labKeepY(renderLabExplore);return;}
-  if(n.kind==='star'){labOpenStar(n.key,'cluster');return;}
+  // a universe or a series opens its page; ‹ › walks the column's
+  if(n.kind==='star'||n.kind==='uni'){
+    const F=LAB._flow,col=F?F.M.cols[n.col].filter(x=>x.kind==='star'||x.kind==='uni'):[n],m=labModel();
+    const ents=col.map(x=>x.kind==='uni'?{kind:'universe',u:x.key}:(s=>s.kind==='book'?{kind:'book',b:s.books[0]}:{kind:'series',s})(m.stars[x.key]));
+    const at=Math.max(0,col.indexOf(n));labOpen(ents[at],ents,at);return;}
   if(n.kind==='more'){f.more+=20;labFlowDraw();}
 }
 function labFlowUp(to){
