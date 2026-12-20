@@ -145,14 +145,31 @@ Some books belong to a cluster outright:
 Every other book is **scored** against its family's clusters, by the words
 its facets carry:
 - a Wikidata or Open Library genre or form counts 3;
-- the register's own sub-genre counts 4;
-- an Open Library subject heading or franchise counts 1.
+- the register's own genre and sub-genre count 4;
+- an Open Library subject heading or franchise counts 1;
+- a generic word counts half. These are marked `~` in `LAB_CL`: "High
+  fantasy", "Fantasy, epic", wizards, dragons, "Interplanetary voyages",
+  "Life on other planets". They sit on nearly every secondary world or
+  spaceship, so a specific word beside them decides.
 
 Words ending in `*` are stems ("dystopi*").
 
-A **series sums its books' scores**. A single "Dystopia" heading on one
-book is weak; three books carrying it is not. It takes 2 to leave the
-family's "other". This is how Red Rising lands in Dystopia & post-apocalypse
+A **series' books vote**: each votes for its best cluster on any signal at
+all. Only clusters that reach 2 summed over the whole series can win, and a
+tie goes to the higher sum. One odd book can't swing a series: The Hobbit
+(juvenile fantasy) sits in Lord of the Rings, whose other three books say
+high fantasy. Weak but steady evidence still counts: Red Rising carries
+"Dystopia" once per book. The broad clusters (Epic & high, Space opera) sit
+last in their family, so they lose ties.
+
+When the register's genre is Fantasy and **every** genre the sources give
+says science fiction, or the other way round, the sources decide the family.
+The page then says "register says Scifi · sources say Fantasy", so the
+register can be fixed if they're right. "Science fantasy" counts for both
+sides. On 2026-12-19 that flagged The Poppy War, Empire of the Vampire,
+Dandelion Dynasty, Dead Djinn, Ile-Rien, Tyrant Philosophers, Between Earth
+and Sky, After the War, The Martian Chronicles and Discworld (filed as
+Scifi), and the Locked Tomb (filed as Fantasy). This is how Red Rising lands in Dystopia & post-apocalypse
 rather than grimdark: John doesn't count it as grimdark, and Loreful itself
 calls it "usually sold as dystopian adventure".
 
@@ -160,7 +177,7 @@ The clusters (`LAB_CL` in index.html):
 
 | Family | Clusters |
 | --- | --- |
-| Fantasy | Epic & high · Grimdark & dark · Sword & sorcery · Urban & paranormal · Comic & cozy · Myth, fairy tale & retelling · Historical & gaslamp · Romantasy · LitRPG & progression · YA & coming of age · Shared worlds & tie-ins |
+| Fantasy | Epic & high · Grimdark & dark · Rogues, thieves & heists · Sword & sorcery · Urban & paranormal · Comic & cozy · Myth, fairy tale & retelling · Historical & gaslamp · Romantasy · LitRPG & progression · YA & coming of age · Shared worlds & tie-ins |
 | Science fiction | Space opera · Military SF · Dystopia & post-apocalypse · Cyberpunk & near future · Hard SF & first contact · Time travel & other worlds · Comic SF · Star Wars & shared universes |
 | Horror | Cosmic · Supernatural |
 | Other fiction | Mystery & thriller · Historical fiction · Romance · Classics · Literary & general |

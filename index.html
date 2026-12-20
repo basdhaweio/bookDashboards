@@ -10127,6 +10127,7 @@ const LAB_FAM={fantasy:{l:'Fantasy',c:'#4a7ab5'},scifi:{l:'Science fiction',c:'#
 const LAB_FAM_ORDER=['fantasy','scifi','horror','fiction','nonfiction','comics','ttrpg'];
 const LAB_CL=[
   ['grim','fantasy','Grimdark & dark fantasy','#4a4f6e','grimdark|dark fantasy|fantasy, dark|low fantasy|military fantasy|fantasy, military|mercenar*|assassin*|gothic fantasy|fantasy, gothic'],
+  ['rogue','fantasy','Rogues, thieves & heists','#8a6a3a','thieves|thief|swindlers*|robbers*|brigands*|gangsters|heist*|con artists|rogues|outlaws|caper*'],
   ['sword','fantasy','Sword & sorcery','#7a6a4a','sword and sorcery|sword & sorcery|barbarian*'],
   ['urban','fantasy','Urban & paranormal','#5a6ab5','urban fantasy|fantasy, urban|contemporary fantasy|fantasy, contemporary|paranormal|vampire*|werewol*|private investigators|magicians'],
   ['comic','fantasy','Comic & cozy fantasy','#c9a84c','humorous*|humor|comic fantasy|fantasy, humorous|satir*|cozy|discworld|parod*|comedy'],
@@ -10136,7 +10137,7 @@ const LAB_CL=[
   ['litrpg','fantasy','LitRPG & progression','#4a9b8e','litrpg|gamelit|progression fantasy|role playing|video game*|virtual reality'],
   ['yafan','fantasy','YA & coming of age','#6a9ad0','young adult*|juvenile*|children*|coming of age|coming-of-age*|bildungsroman|boarding school*|schools|teen*|hogwarts*'],
   ['tiein','fantasy','Shared worlds & tie-ins','#6a7a5a','forgotten realms|dragonlance|dungeons & dragons|dungeons and dragons|warhammer*|magic: the gathering|shadowrun|warcraft|pathfinder|eberron|ravenloft'],
-  ['epic','fantasy','Epic & high fantasy','#3f6fae','epic fantasy|heroic fantasy|mythopoeia|high fantasy~|fantasy, epic~|epic~|quests*~|imaginary wars and battles~'],
+  ['epic','fantasy','Epic & high fantasy','#3f6fae','epic fantasy|heroic fantasy|mythopoeia|high fantasy~|fantasy, epic~|epic~|quests*~|imaginary wars and battles~|imaginary places~|wizards~|dragons~|elves~|dwarfs~|kings and rulers~|good and evil~|knights and knighthood~|prophec*~'],
   ['fanother','fantasy','Fantasy — other','#8aa0c0',''],
   ['milsf','scifi','Military SF','#3a5a4a','military science fiction|science fiction, military|space warfare|soldiers|military|marines'],
   ['dysto','scifi','Dystopia & post-apocalypse','#8a6a2a','dystopi*|post-apocalyptic|apocalyptic|end of the world|pandemic*|survival|zombie*|science fiction, apocalyptic|totalitarian*|overpopulation|climate fiction|science fiction, dystopian'],
@@ -10227,7 +10228,7 @@ function labClusterOf(b){const r=labScore(b);return r.direct||labPick(r.fam,r.sc
 // books say so; else its books VOTE, each for its own best cluster on any
 // signal at all — one odd book can't swing it (The Hobbit, juvenile
 // fantasy, sits in Lord of the Rings; the other three say high fantasy) —
-// and the winner must reach 2 summed over the series (Red Rising:
+// among the clusters that reach 2 summed over the series (Red Rising:
 // "Dystopia" once per book, three books)
 function labClusterOfSeries(books){
   const rs=books.map(labScore),fc={};rs.forEach(r=>fc[r.fam]=(fc[r.fam]||0)+1);
@@ -10236,8 +10237,8 @@ function labClusterOfSeries(books){
   if(dir.length*2>=rs.length){const dc={};dir.forEach(d=>dc[d]=(dc[d]||0)+1);return Object.keys(dc).sort((a,b)=>dc[b]-dc[a])[0];}
   const sum={};rs.filter(r=>r.fam===fam&&r.sc).forEach(r=>{for(const k in r.sc)sum[k]=(sum[k]||0)+r.sc[k];});
   const votes={};rs.filter(r=>r.fam===fam&&r.sc).forEach(r=>{const p=labPick(fam,r.sc,0.5);if(!labIsOther(p))votes[p]=(votes[p]||0)+1;});
-  const top=Object.keys(votes).sort((a,b)=>votes[b]-votes[a]||(sum[b]||0)-(sum[a]||0))[0];
-  return top&&(sum[top]||0)>=2?top:LAB_OTHER[fam];
+  const top=Object.keys(votes).filter(k=>(sum[k]||0)>=2).sort((a,b)=>votes[b]-votes[a]||(sum[b]||0)-(sum[a]||0))[0];
+  return top||LAB_OTHER[fam];
 }
 const labIsOther=id=>Object.values(LAB_OTHER).includes(id)&&!['comics','ttrpg'].includes(id);
 
@@ -10316,7 +10317,7 @@ function renderLabExplore(){
   bar.innerHTML=`<div class="lab-bar">${[['map','Map'],['overview','Overview'],['list','List']].map(([v,l])=>chip('view',v,l,LAB.view===v)).join('')}<span class="sep">·</span>${chip('scope','all','All',LAB.scope==='all')}${fams.map(f=>chip('scope',f,LAB_FAM[f].l,LAB.scope===f)).join('')}</div>
     ${LAB.view==='map'?`<div class="lab-bar"><label class="ms" for="lab-trail">Trail</label><select id="lab-trail" onchange="labSet('trail',this.value)"><option value="">none — every star lit</option>${trails.map(t=>`<option value="${esc(t.id)}"${LAB.trail===t.id?' selected':''}>${esc(t.label)}</option>`).join('')}</select></div>`:''}`;
   const fc=LAB.fCounts;
-  note.innerHTML=(LAB.fBusy?'Loading the open metadata… ':'')+(fc?`Clusters and the panel's About read the open metadata: ${fmt(fc.with_facets)} of ${fmt(fc.active)} books carry some (Open Library ${fmt(fc.openlibrary)}, Wikidata ${fmt(fc.wikidata)}), as of ${esc((LAB.fAt||'').slice(0,10))}. `:LAB.fTried&&!LAB.facets?'No open metadata yet (data/facets.json) — clusters lean on the register alone. ':'')
+  note.innerHTML=(LAB.fBusy?'Loading the open metadata… ':'')+(fc?`Clusters and the panel's About read the open metadata: ${fmt(fc.with_facets)} of ${fmt(fc.active)} books carry some (Open Library ${fmt(fc.openlibrary)}, Wikidata ${fmt(fc.wikidata)}), as of ${esc(LAB.fAt?new Date(LAB.fAt).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'')}. `:LAB.fTried&&!LAB.facets?'No open metadata yet (data/facets.json) — clusters lean on the register alone. ':'')
     +'Tap any star, row or dot for its page at the right; ‹ › walks the list it came from.';
   const scoped=labScoped();
   try{
