@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-21T08:51:11+00:00",
+ "generated_at": "2026-12-22T04:36:29+00:00",
  "owner": "butthead",
  "site": "https://basdhaweio.github.io/bookDashboards/",
  "reading_now": [
@@ -110,12 +110,6 @@
  ],
  "next_up": [
   {
-   "title": "Iron Gold",
-   "series": "Red Rising",
-   "seq": "4",
-   "owned": true
-  },
-  {
    "title": "There Are No Giant Crabs in This Novel",
    "series": "John and Dave",
    "seq": "5",
@@ -143,6 +137,12 @@
    "title": "Kaiju No 8 Vol 15",
    "series": "Kaiju No 8",
    "seq": "15",
+   "owned": true
+  },
+  {
+   "title": "Evangelion Shinji Raising Vol 4",
+   "series": "Evangelion Shinji Raising",
+   "seq": "4",
    "owned": true
   }
  ],
@@ -234,12 +234,12 @@
  },
  "year": {
   "year": 2026,
-  "read": 76,
+  "read": 77,
   "target": 155,
   "pace": 151,
-  "last_year_by_now": 152,
+  "last_year_by_now": 153,
   "last_year_total": 154,
-  "this_month": 9,
+  "this_month": 10,
   "bought": 214
  },
  "proposals": {
