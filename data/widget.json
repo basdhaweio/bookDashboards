@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-26T08:50:27+00:00",
+ "generated_at": "2026-12-26T20:04:29+00:00",
  "owner": "butthead",
  "site": "https://basdhaweio.github.io/bookDashboards/",
  "reading_now": [
@@ -116,12 +116,6 @@
    "owned": true
   },
   {
-   "title": "Engines of Reason",
-   "series": "Elder Race",
-   "seq": "2",
-   "owned": true
-  },
-  {
    "title": "They Cry",
    "series": "Black Company: A Pitiless Rain",
    "seq": "2",
@@ -234,12 +228,12 @@
  },
  "year": {
   "year": 2026,
-  "read": 77,
+  "read": 78,
   "target": 155,
   "pace": 153,
   "last_year_by_now": 154,
   "last_year_total": 154,
-  "this_month": 10,
+  "this_month": 11,
   "bought": 214
  },
  "proposals": {
