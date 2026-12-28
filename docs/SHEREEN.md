@@ -35,10 +35,13 @@ on the device (`library-device-reader`), like its inbox token.
   inbox (below) inside the installed app, not in Safari.
 - **Android (Chrome):** open the link, ⋮ › **Add to Home screen** (or
   **Install app**).
-- **Android, the Library app** (android/README.md): install the same APK and
-  pick Shereen under Log › Metadata › This phone opens on. Its home-screen
-  widget shows John's numbers (`data/widget.json` is his), so leave the widget
-  off.
+- **Android, her own app** (2026-12-28, John: the link "doesn't go to download
+  the apk it just opens the dashboard"): **Shereen's Library**, an APK built
+  by CI beside John's. It has her name and a purple icon, opens on her, and
+  has no widget (`data/widget.json` is John's numbers). Open on her phone,
+  allow installs from that source once:
+  https://github.com/basdhaweio/bookDashboards/releases/download/android-latest/shereen-library.apk
+  (android/README.md).
 
 ## Saving from her phone
 

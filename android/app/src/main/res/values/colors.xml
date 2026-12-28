@@ -3,6 +3,8 @@
     <!-- the dashboard's palette (index.html :root); night values in values-night -->
     <color name="library_bg">#F6F2EA</color>
     <color name="library_teal">#2F8F8A</color>
+    <!-- the launcher icon's tile (Shereen's Library: her purple, src/shereen) -->
+    <color name="launcher_bg">#2F8F8A</color>
     <color name="widget_bg">#F2F6F2EA</color>
     <color name="widget_text">#3B3733</color>
     <color name="widget_muted">#8A837A</color>

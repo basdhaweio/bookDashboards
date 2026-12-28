@@ -11,6 +11,15 @@ that source once):
 
 https://github.com/basdhaweio/bookDashboards/releases/download/android-latest/library.apk
 
+**Shereen's Library** (2026-12-28), her own app from the same source — the
+`shereen` flavour: her name and a purple icon, the page opened on her
+(`…/?reader=shereen`: her register, her name instead of the Both / Com /
+Shereen switch, Collecting, Book Club and Test out of the bar; docs/SHEREEN.md)
+and no widget, whose data is John's. Its own id (`io.basdhaweio.library.shereen`),
+so it never replaces John's app:
+
+https://github.com/basdhaweio/bookDashboards/releases/download/android-latest/shereen-library.apk
+
 Debug builds are signed with the committed `app/debug.keystore` (the standard
 well-known debug key, same file as weatherTerminal), so a newer APK installs over
 an older one. Native changes (widget layout, permissions) need a new APK; dashboard

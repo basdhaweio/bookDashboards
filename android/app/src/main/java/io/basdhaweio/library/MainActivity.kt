@@ -26,6 +26,8 @@ import androidx.core.view.WindowInsetsCompat
 // The Library is the published dashboard, loaded live so pushes reach the
 // app without an APK update. The widget's buttons open this activity with a
 // URL such as …/#scan; the page's hash actions do the rest (docs/WIDGET.md).
+// Where it opens is R.string.start_url: the page itself, or for Shereen's
+// Library the page opened on her, …/?reader=shereen (src/shereen, 2026-12-28).
 const val LIVE_HOST = "basdhaweio.github.io"
 const val LIVE_URL = "https://$LIVE_HOST/bookDashboards/"
 
@@ -37,6 +39,7 @@ class MainActivity : ComponentActivity() {
     private var pageReady = false
     private var bottomInsetCss = 0   // system-bar height in CSS px, handed to the page
     private var pendingCamera: PermissionRequest? = null
+    private val startUrl by lazy { getString(R.string.start_url) }
 
     private val cameraPermission = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -179,8 +182,8 @@ class MainActivity : ComponentActivity() {
 
     // A widget tap carries the page URL as the intent data; anything off-site is ignored.
     private fun targetUrl(intent: Intent?): String {
-        val data = intent?.data?.toString() ?: return LIVE_URL
-        return if (data.startsWith(LIVE_URL)) data else LIVE_URL
+        val data = intent?.data?.toString() ?: return startUrl
+        return if (data.startsWith(LIVE_URL)) data else startUrl
     }
 
     // The page reads --app-inset-bottom for its fixed menu bar's padding.
@@ -211,7 +214,7 @@ class MainActivity : ComponentActivity() {
             <body style="font-family:sans-serif;background:$BG;color:#3b3733;padding:32px 20px;text-align:center">
             <h2 style="font-weight:600">The Library is unreachable</h2>
             <p style="color:#8a837a">No connection, or GitHub Pages is having a moment.</p>
-            <p><a href="$LIVE_URL" style="display:inline-block;padding:10px 18px;border-radius:8px;background:#2f8f8a;color:#fff;text-decoration:none">Try again</a></p>
+            <p><a href="$startUrl" style="display:inline-block;padding:10px 18px;border-radius:8px;background:#2f8f8a;color:#fff;text-decoration:none">Try again</a></p>
             </body>
         """.trimIndent()
         view.loadDataWithBaseURL(LIVE_URL, html, "text/html", "utf-8", null)

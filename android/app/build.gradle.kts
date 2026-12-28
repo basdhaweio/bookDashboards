@@ -28,6 +28,22 @@ android {
         }
     }
 
+    // Two readers' apps from one source (2026-12-28; John: Shereen's link "doesn't go to
+    // download the apk it just opens the dashboard"). "library" is John's app exactly as before
+    // (same id, so it updates in place). "shereen" is Shereen's Library: her name, a purple icon,
+    // the page opened on her (?reader=shereen) and no widget, whose data is John's. Its
+    // resources live in src/shereen/. CI publishes library.apk and shereen-library.apk.
+    flavorDimensions += "reader"
+    productFlavors {
+        create("library") {
+            dimension = "reader"
+        }
+        create("shereen") {
+            dimension = "reader"
+            applicationIdSuffix = ".shereen"
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true

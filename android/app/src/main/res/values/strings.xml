@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Library</string>
+    <!-- where the app opens; Shereen's Library opens the page on her (src/shereen) -->
+    <string name="start_url" translatable="false">https://basdhaweio.github.io/bookDashboards/</string>
     <string name="widget_label">Library</string>
     <string name="widget_description">Reading progress, what\'s on order, and quick Scan / Add / Order / Read.</string>
     <string name="chart">Chart</string>

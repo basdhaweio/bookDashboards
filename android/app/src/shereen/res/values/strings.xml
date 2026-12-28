@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Shereen’s Library</string>
+    <!-- the page opened on Shereen: her name, her register, John's sections out of the bar -->
+    <string name="start_url" translatable="false">https://basdhaweio.github.io/bookDashboards/?reader=shereen</string>
+</resources>

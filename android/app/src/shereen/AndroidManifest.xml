@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shereen's Library: the same app without the home-screen widget, whose data
+     (data/widget.json) is John's. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <application>
+        <receiver android:name="io.basdhaweio.library.LibraryWidget" tools:node="remove" />
+    </application>
+</manifest>

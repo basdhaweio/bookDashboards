@@ -1,8 +1,10 @@
 name: Android Build
 
-# Same pattern as weatherTerminal: CI builds the debug APK on every push that
-# touches the app and keeps the newest one at a fixed, phone-friendly URL:
+# Same pattern as weatherTerminal: CI builds the debug APKs on every push that
+# touches the app and keeps the newest ones at fixed, phone-friendly URLs:
 #   https://github.com/basdhaweio/bookDashboards/releases/download/android-latest/library.apk
+#   https://github.com/basdhaweio/bookDashboards/releases/download/android-latest/shereen-library.apk
+# (Shereen's Library: the "shereen" flavour, opened on her — android/README.md)
 # Data commits from jerry (data/**) never trigger this.
 on:
   push:
@@ -28,22 +30,23 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Build debug APK
+      - name: Build debug APKs (John's Library and Shereen's)
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
 
-      - name: Upload APK
+      - name: Upload APKs
         uses: actions/upload-artifact@v4
         with:
-          name: library-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: library-debug-apks
+          path: android/app/build/outputs/apk/*/debug/*.apk
 
       - name: Publish APK to rolling release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk library.apk
+          cp android/app/build/outputs/apk/library/debug/app-library-debug.apk library.apk
+          cp android/app/build/outputs/apk/shereen/debug/app-shereen-debug.apk shereen-library.apk
           gh release create android-latest --title "Library (latest Android build)" \
-            --notes "Rolling debug build, replaced automatically by CI on every push to android/." \
+            --notes "Rolling debug builds, replaced automatically by CI on every push to android/: library.apk (John's) and shereen-library.apk (Shereen's Library)." \
             || true
-          gh release upload android-latest library.apk --clobber
+          gh release upload android-latest library.apk shereen-library.apk --clobber
