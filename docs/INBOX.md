@@ -409,7 +409,23 @@ jerry before relying on ✎; a plain approve (no `set`) is byte-compatible
 with the old shape.
 
 ### `track_series`
-Start tracking a whole series — the Books tab's 🔍 action.
+Start tracking a whole series — the Books tab's 🔍 action, and the Home
+search's **📚 A series? Find every book in “…”** (2026-12-27). John: "I tried
+to search for a new series and it got the book but not the series". No
+source had said which series Land of the Living and the Dead belongs to, and
+a direct add only takes a Wikidata series the register already has, so it went
+in as a standalone. The Home form takes the words typed as the series, title
+cased, and the author most of the listings share. It sends the request for
+the reader picked under Both.
+
+The Home search also keeps the books a source matched by a series' name even
+when their titles don't hold the words. Apple Books answers "gael song" with
+all three Gael Song books. Two unrelated titles happened to hold "gael" and
+"song", and the rule that a listing must hold every word typed had dropped
+the series. Such listings are kept when two or more share an author, and
+marked "the source matched it to …". Their series stays blank (Apple's list
+held the author's other series too), and the ＋ Track form says how to name
+it.
 ```json
 {"series": "Gods of the Ragnarok Era", "author": "Matt Larkin"}
 ```

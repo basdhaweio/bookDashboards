@@ -450,8 +450,13 @@ input[type=range]{flex:1;accent-color:var(--gold2);}
 .pc-sort{margin-left:auto;font-family:var(--font-m);font-size:11px;padding:5px 8px;border-radius:14px;border:1px solid var(--border2);background:var(--bg2);color:var(--text2);}
 @media(max-width:780px){.pc-acts .log-act{flex:1;}.pc-sort{margin-left:0;}.pc-f{grid-template-columns:70px minmax(0,1fr);}}
 .log-badge-data{display:inline-block;font-family:var(--font-m);font-size:9px;padding:2px 6px;border-radius:3px;background:var(--coral-bg);color:var(--coral);border:1px solid var(--coral);margin-left:6px;}
-#log-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:var(--text);color:var(--bg);font-family:var(--font-m);font-size:12px;padding:11px 18px;border-radius:10px;box-shadow:var(--shadow2);transition:transform 0.25s;z-index:99;max-width:90vw;}
-#log-toast.show{transform:translateX(-50%) translateY(0);}
+/* A message is only a message: taps go through it, and when it hides it is gone, not
+   slid half off the screen (on a phone the bottom bar sits where it slid to). John,
+   2026-12-27: "I tried to update something but the error blocked the menu". Its width is its
+   words (to 90% of the screen): left:50% alone left it half the screen, so an error stood
+   four lines tall. */
+#log-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(14px);opacity:0;visibility:hidden;pointer-events:none;background:var(--text);color:var(--bg);font-family:var(--font-m);font-size:12px;padding:11px 18px;border-radius:10px;box-shadow:var(--shadow2);transition:transform .25s,opacity .25s,visibility 0s linear .25s;z-index:99;width:max-content;max-width:90vw;box-sizing:border-box;}
+#log-toast.show{transform:translateX(-50%) translateY(0);opacity:1;visibility:visible;transition:transform .25s,opacity .25s;}
 /* Newer data published while the page was away (freshAct, 2026-12-13): a refresh the reader picks, not one that loses their place */
 #fresh-chip{position:fixed;right:14px;bottom:24px;z-index:98;display:none;align-items:center;gap:6px;background:var(--bg2);color:var(--text);border:1px solid var(--border2);border-radius:999px;padding:5px 6px 5px 14px;font-family:var(--font-m);font-size:11px;box-shadow:var(--shadow2);}
 #fresh-chip.show{display:flex;}
@@ -489,6 +494,8 @@ input[type=range]{flex:1;accent-color:var(--gold2);}
   .sec-nav{position:fixed;left:0;right:0;bottom:0;z-index:60;padding:0 env(safe-area-inset-right) max(env(safe-area-inset-bottom),var(--app-inset-bottom,0px)) env(safe-area-inset-left);border-bottom:none;border-top:1px solid var(--border);box-shadow:0 -2px 12px rgba(0,0,0,.08);}
   .sec-nav button{flex:1 1 0;min-width:0;font-size:0.66rem;letter-spacing:0;padding:0.42rem 0.15rem 0.38rem;margin:0;border-bottom:none;border-top:3px solid transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .sec-nav button.active{border-top-color:var(--gold2);}
+  /* a message and the Refresh chip ride above the bar, never on it (2026-12-27) */
+  #log-toast,#fresh-chip{bottom:calc(46px + max(env(safe-area-inset-bottom),var(--app-inset-bottom,0px)) + 12px);}
   .sec-nav button.bc-btn{margin-left:0;}
   .sec-nav .bc-x{display:none;}
   /* seven tabs on a phone: Home is its icon and the tabs size to their labels (2026-10-24) */
@@ -4841,25 +4848,31 @@ function homeFindRender(){
   const has=(o,t)=>have.has(o+'|'+hfNk(t))||have.has(o+'|'+hfNk(aliasTitle(t,o)));
   const added=new Set(LOG.pendingOf('add_book').map(e=>{const p=e.payload||{};return(p.owner||e.by||'butthead')+'|'+hfNk(p.title);}));
   // a listing must hold every word typed (a number may be its volume) —
-  // unless that leaves nothing, when the sources' own guesses stand
+  // unless that leaves nothing, when the sources' own guesses stand. A source
+  // that answers a series' name with books that never carry it keeps them too,
+  // when two or more share an author: Apple Books gave all three Gael Song
+  // books for "gael song", but two other titles happened to hold "gael" and
+  // "song", and the word rule had dropped the series (2026-12-27).
   const num=w=>/^\d+(\.\d+)?$/.test(w);
   const holds=it=>words.every(w=>[it.title,it.series,it.author].join(' ').toLowerCase().replace(/&/g,' and ').includes(w)||(num(w)&&parseFloat(it.seq)===parseFloat(w)));
-  const webHeld=web.filter(holds);
+  const webHeld=web.filter(holds),rest=web.filter(it=>!holds(it)),byA={};
+  for(const it of rest){const a=hfSur(it.author);if(a)byA[a]=(byA[a]||0)+1;}
+  const topA=Object.keys(byA).sort((a,b)=>byA[b]-byA[a])[0],kin=new Set(topA&&byA[topA]>=2?rest.filter(it=>hfSur(it.author)===topA):[]);
   // the title typed, word for word, leads ("nettle and bone": Nettle & Bone before its sneak peek)
   const qn=hfNk(q.replace(/&/g,' and ')),rk=it=>{const t=hfNk((it.title||'').replace(/&/g,' and '));return t===qn?0:t.startsWith(qn)?1:2;};
-  const webRanked=(webHeld.length?webHeld:web).map((x,i)=>[x,i]).sort((a,b)=>rk(a[0])-rk(b[0])||a[1]-b[1]).map(a=>a[0]);
+  const webRanked=(webHeld.length?webHeld:web).map((x,i)=>[x,i]).sort((a,b)=>rk(a[0])-rk(b[0])||a[1]-b[1]).map(a=>a[0]).concat(webHeld.length?[...kin]:[]);
   const seen=new Set();hfOut=[];
   for(const it of[...bc,...webRanked]){
     // a book either reader here has is listed above, not offered again
     if(owners.some(o=>has(o,hfShape(it,o).title)))continue;
     const o=owners[0];
     const s=hfShape(it,o),k=o+'|'+hfNk(s.title);if(seen.has(k))continue;seen.add(k);
-    s.added=owners.some(p=>added.has(p+'|'+hfNk(hfShape(it,p).title)));s.other=['butthead','goblin'].find(p=>p!==o&&has(p,s.title))||'';
+    s.added=owners.some(p=>added.has(p+'|'+hfNk(hfShape(it,p).title)));s.other=['butthead','goblin'].find(p=>p!==o&&has(p,s.title))||'';s.kin=kin.has(it);
     hfOut.push(s);if(hfOut.length>=12)break;
   }
   const outRow=(x,i)=>`<div class="hf-item"><div class="hf-hd">${x.cover?`<div class="ct" style="width:36px;height:54px"><img loading="lazy" alt="" referrerpolicy="no-referrer" src="${esc(x.cover)}" onerror="this.style.visibility='hidden'"></div>`:coverTile(x.title,x.owner,'',x.isbn||null,36,x.series)}
       <div class="home-row-i"><div class="hf-t">${esc(x.title)}</div><div class="home-row-s">${esc([x.series?x.series+(x.seq?' #'+x.seq:''):'',x.author,x.when].filter(Boolean).join(' · '))}</div>
-      <div class="hf-st"><span class="hf-src">${esc(x.src)}</span>${x.other?`<span class="badge ${x.other==='goblin'?'b-purple':'b-teal'}">${who(x.other)} has it</span>`:''}</div></div></div>
+      <div class="hf-st"><span class="hf-src">${esc(x.src)}${x.kin?' · the source matched it to “'+esc(q)+'”':''}</span>${x.other?`<span class="badge ${x.other==='goblin'?'b-purple':'b-teal'}">${who(x.other)} has it</span>`:''}</div></div></div>
     <div class="hf-acts">${x.added?'<span class="badge b-teal">＋ added · pending</span>':`<button class="log-act primary" onclick="homeFindTrack(${i},false)">＋ Track</button><button class="log-act" onclick="homeFindTrack(${i},true)">＋ Track + Next up</button>`}</div>
     <div class="hf-x" id="hf-y-${i}" style="display:none"></div></div>`;
   const regHd=all.length?`<div class="hf-sec">In the register${both?'':' · '+who(owners[0])}${all.length>hfReg.length?' · '+hfReg.length+' of '+all.length:''}</div>`:`<div class="hf-sec">Nothing in the register${both?'':' · '+who(owners[0])} matches</div>`;
@@ -4868,7 +4881,41 @@ function homeFindRender(){
     +(all.length>hfReg.length?`<button class="log-ghost" style="margin-bottom:8px" onclick="hfMore=true;homeFindRender()">${hfMore?'Only the first 60 — add a word to narrow it':'Show all '+all.length}</button>`:'')
     +(hfOut.length?`<div class="hf-sec">Not in the register yet</div>`+hfOut.map(outRow).join(''):'')
     +webLine
-    +`<button class="log-ghost hf-manual" onclick="homeFindTrack(-1,false)">＋ Not listed? Track “${esc(q)}” by hand</button><div class="hf-x" id="hf-y--1" style="display:none"></div>`;
+    +`<button class="log-ghost hf-manual" onclick="homeFindTrack(-1,false)">＋ Not listed? Track “${esc(q)}” by hand</button><div class="hf-x" id="hf-y--1" style="display:none"></div>`
+    +`<button class="log-ghost hf-manual" onclick="homeFindSeries()">📚 A series? Find every book in “${esc(q)}”</button><div class="hf-x" id="hf-z" style="display:none"></div>`;
+}
+// a person's surname, the first-named when there are several
+function hfSur(a){return((a||'').split(/,|&|\band\b/)[0].trim().split(/\s+/).pop()||'').toLowerCase();}
+// 📚 A whole series from the Home box — Log › Books' "Track a whole series"
+// (John, 2026-12-27: "I tried to search for a new series and it got the book
+// but not the series": no source said which series Land of the Living and the
+// Dead belongs to, and the box had no way to ask for a series). jerry finds
+// the books — Wikidata's roster, else a Google Books sweep — and parks each on
+// the Proposed tab to Add or Drop; when nothing turns up, a card there takes a
+// pasted list. The author is the one most of the listings share.
+function hfGuessAuthor(){
+  const c={},nm={};
+  for(const it of hfOut){const a=(it.author||'').split(/,|&|\band\b/)[0].trim();if(!a)continue;const k=a.toLowerCase();c[k]=(c[k]||0)+1;nm[k]=a;}
+  const k=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];return k&&c[k]>=2?nm[k]:'';
+}
+function homeFindSeries(){
+  const el=document.getElementById('hf-z');if(!el)return;
+  if(hfOpen==='z'){hfOpen='';hfCloseAll();return;}
+  hfCloseAll();hfOpen='z';el.style.display='';
+  const owners=hfOwners(),name=/[A-Z]/.test(hfQ)?hfQ:hfQ.replace(/(^|\s)(\w)/g,(m,a,b)=>a+b.toUpperCase());
+  el.innerHTML=`<div class="log-frow"><label>Series</label><input id="hf-zs" value="${esc(name)}"></div>
+    <div class="log-frow"><label>Author</label><input id="hf-za" list="hf-dl-people" value="${esc(hfGuessAuthor())}" placeholder="makes the lookup far surer" autocomplete="off"></div>
+    ${owners.length>1?`<div class="log-frow"><label>Whose</label><select id="hf-zo">${owners.map(o=>`<option value="${o}">${esc(OWNER_LABEL[o]||o)}</option>`).join('')}</select></div>`:''}
+    <div id="hf-lists"></div>
+    <button class="log-act primary" onclick="homeFindSeriesGo()">📚 Find every book in it</button>
+    <div class="ms" style="margin-top:6px">jerry looks the series up and puts each book on the Proposed tab to Add or Drop — nothing enters the register without you. If it finds nothing, a card there takes a pasted list.</div>`;
+  hfTrackLists();
+}
+async function homeFindSeriesGo(){
+  const v=id=>((document.getElementById(id)||{}).value||'').trim();
+  const s=v('hf-zs'),a=v('hf-za'),o=v('hf-zo')||hfOwners()[0];
+  if(!s)return toast('Name the series first',true);
+  if(await LOG.trackSeriesReq(s,a,o)){toast('Looking for every book in “'+s+'” — they land on the Proposed tab in about 15 minutes');hfOpen='';hfCloseAll();}
 }
 function hfCloseAll(){document.querySelectorAll('#home-res .hf-x').forEach(e=>{e.style.display='none';e.innerHTML='';});}
 async function homeFindQueue(i){
@@ -4915,7 +4962,7 @@ function homeFindTrack(i,queue){
     <div class="log-frow" id="hf-q-row"><label>Next up</label><label class="ms"><input type="checkbox" id="hf-q"${queue?' checked':''} onchange="hfTrackLabel()"> put it on the TBR’s Next up</label></div>
     <div id="hf-lists"></div>
     <button class="log-act primary" id="hf-go" onclick="homeFindTrackGo(${i})"></button>
-    <div class="ms" style="margin-top:6px">Goes straight into the register. A series you already have lends it its media and genre; ✎ changes anything later.</div>`;
+    <div class="ms" style="margin-top:6px">Goes straight into the register. A series you already have lends it its media and genre; ✎ changes anything later.${x.series?'':' Part of a series the listing doesn’t name? Type it above, or use 📚 below to find every book in it.'}</div>`;
   hfTrackLists();hfTrackLabel();
 }
 function hfTrackOwner(){const s=document.getElementById('hf-o');return s?s.value:hfOwners()[0];}
@@ -7194,7 +7241,7 @@ function bcSetCover(el,url){
    inbox/processed/, and re-exports the bundle. Schema: docs/INBOX.md. */
 // toast is used by top-level handlers too (Plan drops, TBR moves, Goodreads prefill):
 // keep it outside the LOG closure or those calls throw ReferenceError after the save.
-function toast(msg,bad){const t=document.getElementById('log-toast');t.textContent=msg;t.style.background=bad?'var(--coral)':'var(--text)';t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),3200);}
+function toast(msg,bad){const t=document.getElementById('log-toast');t.textContent=msg;t.style.background=bad?'var(--coral)':'var(--text)';t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),bad?6000:3200);}
 const LOG=(()=>{
   const LS_CFG='library-log-cfg',LS_SENT='library-log-sent';
   const API='https://api.github.com';
@@ -8232,6 +8279,11 @@ const LOG=(()=>{
   }
   // Row-indexed on purpose: series/author reach the handler via _hits[i],
   // never inlined into the onclick attribute (titles carry quotes).
+  // a whole series from the Home search (2026-12-27): the same request, for the reader picked
+  async function trackSeriesReq(s,a,o){
+    if((pendCache||[]).some(ev=>ev.type==='track_series'&&(ev.payload||{}).series===s)){toast('Already asked — the books land on the Proposed tab within ~15 min');return false;}
+    return submit('track_series',{series:s,author:a||''},null,o||'butthead');
+  }
   async function trackFromRow(i){
     const b=((document.getElementById('log-results')._hits)||[])[i];
     const s=b&&realSeries(b);
@@ -10100,7 +10152,7 @@ const LOG=(()=>{
     refreshBadge();
   }
 
-  return{renderBook,renderOrders,renderPending,renderProposed,doPropDecide,propEdit,propFill,doPropDecideSet,propSetFilter,propSetSort,propMore,propField,doPropField,doLineEdition,doLineName,splitEdition,edOpen,edAddHold,doEdPreorder,doEdGot,missOpen,missPreview,doMissQueue,doMissSearch,parseSeriesPaste,doSyncRequest,importLibib,renderMeta,doMetaAdd,dupeCheck,showNeedsData,search,browse,brMode,expand,doFinished,doReading,doAcquired,toggleAdd,doAdd,addDates,toggleTrack,doTrackSeries,trackFromRow,isbnLookup,addFromIsbn,isbnPickSeries,isbnPropDecide,isbnSeriesHint,
+  return{renderBook,renderOrders,renderPending,renderProposed,doPropDecide,propEdit,propFill,doPropDecideSet,propSetFilter,propSetSort,propMore,propField,doPropField,doLineEdition,doLineName,splitEdition,edOpen,edAddHold,doEdPreorder,doEdGot,missOpen,missPreview,doMissQueue,doMissSearch,parseSeriesPaste,doSyncRequest,importLibib,renderMeta,doMetaAdd,dupeCheck,showNeedsData,search,browse,brMode,expand,doFinished,doReading,doAcquired,toggleAdd,doAdd,addDates,toggleTrack,doTrackSeries,trackFromRow,trackSeriesReq,isbnLookup,addFromIsbn,isbnPickSeries,isbnPropDecide,isbnSeriesHint,
     seqFromText,proposalForIsbn,scanNewEdition,scanIsbn,stopScan,saveBookEdit,doCopyLetGo,vocabFor,pendingVocab,followAuthor,doNewOrder,doNewBoxOrder,setOrderStyle,doOrderUpdate,toggleRow,saveOrderEdit,doBoxUpdate,saveBoxEdit,saveSetup,forgetSetup,refreshBadge,bcAdd,saveGbKey,forgetGbKey,
     findInRegister,storeFromOrderNo,logFlyerOrders,trackSeriesFromIsbn,submitTrackSeries,finishBook,setNeed,pendingBooks,today,queueSet,pendingQueue,acquireBook,setPubDate,startReading,stopReading,pendingReading,renderPeople,doAuthorMerge,doAuthorRename,doAuthorAlias,addCreditRow,saveCredits,pendingLinks,linkGoodreads,
     prefillAdd,doScanUpcoming,planSet,pendingPlan,themeSet,ideaSet,pendingOf,webAdd,clearSearch,setReadMedia,pendingReadMedia,pendingReadSets,pendingAcqSets,registerBook,bookSetsFor,editCell,trackQueued,awardTrackSeries,renderSheet,sheetFilter,sheetEdit,sheetTick,sheetTickGo,sheetNeed,

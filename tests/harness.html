@@ -1972,6 +1972,56 @@ async function main(){
     res(name,ok,Object.entries(got).map(([k,v])=>`${k} ${v===true?'ok':v}`).join('; '));
   });
 
+  await check('Home search: a series’ books matched by its name stay listed, and 📚 asks jerry for every book in it',async()=>{
+    // John, 2026-12-27: "I tried to search for a new series and it got the book but not the series"
+    const name='Home search: a series’ books matched by its name stay listed, and 📚 asks jerry for every book in it';
+    const W=w(),D=doc(),tick=ms=>new Promise(r=>setTimeout(r,ms));
+    const sentBodies=[],realFetch=W.fetch,got={};let LOGi=null;
+    try{
+      W.fetch=async(url,opts={})=>{const u=String(url);if(!u.includes('api.github.com'))return realFetch(url,opts);
+        if((opts.method||'GET')==='PUT'){try{sentBodies.push(JSON.parse(decodeURIComponent(escape(atob(JSON.parse(opts.body).content)))));}catch(e){sentBodies.push({err:String(e)});}
+          return new W.Response('{"content":{}}',{status:201,headers:{'Content-Type':'application/json'}});}
+        return new W.Response(u.includes('/contents/inbox')?'[]':'{}',{status:200,headers:{'Content-Type':'application/json'}});};
+      const fakeBtn={closest:()=>({querySelector:sel=>({value:sel.includes('repo')?'harness/stub':'harness-stand-in'})})};
+      LOGi=W.eval('LOG');await LOGi.saveSetup(fakeBtn);await tick(300);
+      W.setOwner('butthead');W.switchSection('home');await tick(300);
+      // Apple Books answers a series' name with its books, none of which carry the name
+      const it=(t,a)=>({title:t,subtitle:'',author:a,year:'2024',publisher:'',isbns:[],cover:'',src:['Apple Books']});
+      W.eval(`hfQ='qq fable song';hfOpen='';hfWeb={q:'qq fable song',items:${JSON.stringify([it('The Qq Children of Gods','Qq Lawless'),it('Songs of the Qq Fable','Someone Else'),it('The Qq Words of Kings','Qq Lawless'),it('The Qq Land of the Living','Qq Lawless')])},note:'',busy:false}`);
+      W.homeFindRender();
+      const titles=W.eval('hfOut').map(x=>x.title);
+      got.kept=['The Qq Children of Gods','The Qq Words of Kings','The Qq Land of the Living'].every(t=>titles.includes(t))&&titles[0]==='Songs of the Qq Fable'?true:titles.join(' | ');
+      got.note=/the source matched it to “qq fable song”/.test(D.getElementById('home-res').textContent);
+      got.button=[...D.querySelectorAll('#home-res button')].some(b=>(b.getAttribute('onclick')||'')==='homeFindSeries()');
+      W.homeFindSeries();await tick(50);
+      const zs=(D.getElementById('hf-zs')||{}).value,za=(D.getElementById('hf-za')||{}).value;
+      got.form=zs==='Qq Fable Song'&&za==='Qq Lawless'?true:`“${zs}” by “${za}”`;
+      await W.homeFindSeriesGo();await tick(200);
+      const ev=sentBodies.find(e=>e.type==='track_series');
+      got.sent=!!ev&&ev.payload.series==='Qq Fable Song'&&ev.payload.author==='Qq Lawless'&&ev.by==='butthead'?true:JSON.stringify(ev||null);
+      // a listing that names no series says how to give it one
+      W.homeFindTrack(1,false);await tick(50);
+      got.hint=/Part of a series the listing doesn’t name/.test((D.getElementById('hf-y-1')||{}).textContent||'');
+    }finally{W.fetch=realFetch;if(LOGi)LOGi.forgetSetup();localStorage.removeItem('library-log-cfg');localStorage.removeItem('library-log-sent');W.homeFindClear();W.setOwner('butthead');}
+    res(name,Object.values(got).every(v=>v===true),Object.entries(got).map(([k,v])=>`${k} ${v===true?'ok':v}`).join('; '));
+  });
+  await check('Phone: a message rides above the bottom bar, and a tap goes through it',async()=>{
+    // John, 2026-12-27: "I tried to update something but the error blocked the menu"
+    const name='Phone: a message rides above the bottom bar, and a tap goes through it';
+    const W=w(),D=doc(),keepW=fr.style.width,tick=ms=>new Promise(r=>setTimeout(r,ms));
+    try{
+      fr.style.width='375px';await tick(400);
+      W.toast('Qq harness: Sub-genre: “Qq” isn’t in the list — add it under Metadata first',true);await tick(400);
+      const t=D.getElementById('log-toast'),nav=D.querySelector('.sec-nav'),tr=t.getBoundingClientRect(),nr=nav.getBoundingClientRect();
+      const fixedNav=W.getComputedStyle(nav).position==='fixed',above=tr.bottom<=nr.top+0.5,through=W.getComputedStyle(t).pointerEvents==='none';
+      const fc=D.getElementById('fresh-chip'),had=fc.classList.contains('show');fc.classList.add('show');const cr=fc.getBoundingClientRect(),chipAbove=cr.bottom<=nr.top+0.5;if(!had)fc.classList.remove('show');
+      // its hidden state, without waiting on the fade (a hidden pane runs no transitions)
+      t.style.transition='none';t.classList.remove('show');
+      const gone=W.getComputedStyle(t).visibility==='hidden';t.style.transition='';
+      res(name,fixedNav&&above&&through&&chipAbove&&gone,`bar fixed ${fixedNav}, top ${Math.round(nr.top)}; message ${Math.round(tr.top)}–${Math.round(tr.bottom)}, above the bar ${above}, taps go through ${through}; Refresh chip bottom ${Math.round(cr.bottom)}, above the bar ${chipAbove}; hidden after ${gone}`);
+    }finally{fr.style.width=keepW;await tick(400);}
+  });
+
   await check('Keep going: the next volume of a series read lately is Up next on Home and leads In progress',async()=>{
     // John, 2026-12-06: a new manga series "not automatically showing up on
     // next read" — option 1: Up next on Home; on the TBR no row of its own
