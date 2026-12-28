@@ -1,0 +1,15 @@
+{
+  "name": "Shereen's Library",
+  "short_name": "Library",
+  "description": "Shereen's books, orders and tracking",
+  "id": "./?reader=shereen",
+  "start_url": "./?reader=shereen",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f5ef",
+  "theme_color": "#f7f5ef",
+  "icons": [
+    {"src": "icons/shereen-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icons/shereen-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

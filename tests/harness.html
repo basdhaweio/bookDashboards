@@ -55,6 +55,7 @@ async function check(name,fn){
 async function main(){
   // A previous run may have died half way: start clean, and load a fresh copy of the app (no cached build).
   localStorage.removeItem('library-log-cfg');localStorage.removeItem('library-log-sent');localStorage.removeItem('library-last-tab');
+  localStorage.removeItem('library-device-reader');   // a phone made one reader's (?reader=shereen) would narrow every check
   // a phone-width frame opening "fresh" would land on Home (2026-10-24): say the app was just on screen
   localStorage.setItem('library-last-at',String(Date.now()));
   // Home's Arriving window: the week (the checks below count a week ahead)
@@ -2020,6 +2021,41 @@ async function main(){
       const gone=W.getComputedStyle(t).visibility==='hidden';t.style.transition='';
       res(name,fixedNav&&above&&through&&chipAbove&&gone,`bar fixed ${fixedNav}, top ${Math.round(nr.top)}; message ${Math.round(tr.top)}–${Math.round(tr.bottom)}, above the bar ${above}, taps go through ${through}; Refresh chip bottom ${Math.round(cr.bottom)}, above the bar ${chipAbove}; hidden after ${gone}`);
     }finally{fr.style.width=keepW;await tick(400);}
+  });
+
+  await check('Shereen’s phone: it opens on her, her name for the switch, John’s sections out of the bar, its own install',async()=>{
+    // John, 2026-12-27: "a version of this that I can give Shereen to install? I want it to focus
+    // on her books/orders and tracking but not have to flip to Shereen every time"
+    const name='Shereen’s phone: it opens on her, her name for the switch, John’s sections out of the bar, its own install';
+    const W=w(),D=doc(),G=W.eval('G'),tick=ms=>new Promise(r=>setTimeout(r,ms)),got={},keepHash=W.location.hash;
+    const vis=sel=>{const e=D.querySelector(sel);return!!e&&W.getComputedStyle(e).display!=='none';};
+    const navNow=()=>[...D.querySelectorAll('.sec-nav button')].filter(b=>W.getComputedStyle(b).display!=='none').map(b=>((b.getAttribute('onclick')||'').match(/'(\w+)'/)||[])[1]).join(',');
+    try{
+      W.setDeviceReader('goblin');await tick(300);
+      got.owner=W.eval('OWNER')==='goblin';
+      got.kept=localStorage.getItem('library-device-reader')==='goblin';
+      const nav=navNow();got.nav=nav==='home,tracking,reading,buying,log'?true:nav;
+      got.name=D.title==='Shereen’s Library'&&D.querySelector('.h-title').textContent==='Shereen’s Library';
+      got.label=vis('#owner-fixed')&&!vis('#owner-filter')&&D.getElementById('owner-fixed').textContent==='Shereen';
+      got.install=!!D.querySelector('link[rel="manifest"][href="shereen.webmanifest"]')&&!!D.querySelector('link[rel="apple-touch-icon"][href="icons/shereen-180.png"]');
+      const man=await(await fetch(new URL('../shereen.webmanifest',location.href).href,{cache:'no-store'})).json();
+      const icons=await Promise.all((man.icons||[]).map(async i=>(await fetch(new URL('../'+i.src,location.href).href,{cache:'no-store'})).ok));
+      got.manifest=man.start_url==='./?reader=shereen'&&man.display==='standalone'&&icons.length===2&&icons.every(Boolean)?true:JSON.stringify([man.start_url,icons]);
+      // Home counts her proposals, and leaves out John's Book Notification feed
+      W.switchSection('home');await tick(400);
+      const pOwner=p=>{try{return(JSON.parse(p.proposal)||{}).owner||'';}catch(e){return'';}};
+      const hers=(G.proposals||[]).filter(p=>(pOwner(p)||'butthead')==='goblin').length,chip=[...D.querySelectorAll('#sec-home .home-chip')].map(c=>c.textContent).find(t=>/proposal/.test(t))||'';
+      got.chip=hers?(parseInt(chip,10)===hers?true:`chip “${chip}” vs ${hers}`):(!chip?true:`chip “${chip}” vs none`);
+      got.noFeed=!/New from Book Notification/.test(D.getElementById('home-body').textContent);
+      // a last visit to a section that left her bar lands on Home
+      W.history.replaceState(null,'','#collecting/col-fr');W.restoreFromHash();await tick(200);
+      got.home=W.eval('curSec')==='home';
+    }finally{
+      W.setDeviceReader('');await tick(300);
+      got.undone=W.eval('OWNER')==='all'&&navNow().split(',').length===8&&!D.querySelector('link[rel="manifest"]')&&localStorage.getItem('library-device-reader')===null&&D.title==='The Library';
+      W.history.replaceState(null,'',keepHash||'#tracking/overview');W.switchSection('tracking','overview');
+    }
+    res(name,Object.values(got).every(v=>v===true),Object.entries(got).map(([k,v])=>`${k} ${v===true?'ok':v}`).join('; '));
   });
 
   await check('Keep going: the next volume of a series read lately is Up next on Home and leads In progress',async()=>{

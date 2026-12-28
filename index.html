@@ -55,6 +55,13 @@ header{position:sticky;top:0;z-index:70;background:var(--bg2);padding:.35rem 1.2
 .owner-filter button:last-child{border-right:none}
 .owner-filter button:hover{color:var(--text2);background:var(--bg3)}
 .owner-filter button.active{background:var(--gold2);color:#fff;font-weight:500}
+/* A phone that is one reader's own (?reader=shereen, 2026-12-27): her name stands where the
+   Both / Com / Shereen switch was, and John's own sections leave the bar */
+.owner-fixed{display:none;font-family:var(--font-m);font-size:11px;letter-spacing:.04em;padding:5px 12px;border-radius:7px;border:1px solid var(--border2);background:var(--bg2);color:var(--text2)}
+.reader-fixed #owner-filter{display:none}
+.reader-fixed .owner-fixed{display:inline-block}
+.reader-goblin .owner-fixed{border-color:var(--purple);color:var(--purple)}
+.reader-goblin .sec-nav button[onclick*="'collecting'"],.reader-goblin .sec-nav button[onclick*="'bookclub'"],.reader-goblin .sec-nav button[onclick*="'test'"]{display:none}
 /* ── BOOK CLUB FLYER ─────────────────────────────────────────── */
 body.flyer-mode header,body.flyer-mode .sec-nav{display:none;}
 body.flyer-mode{background:#8a7a5e;}
@@ -953,6 +960,7 @@ button.ord-chip{border:0;cursor:pointer;line-height:inherit}
     <button class="bc-btn" onclick="switchSection('bookclub')">Book Club<span class="bc-x"> ✂</span></button>
   </div>
   <div class="h-right">
+    <div id="owner-fixed" class="owner-fixed" title="This phone opens on this reader — Log › Metadata changes it"></div>
     <div id="owner-filter" class="owner-filter">
       <button data-o="all" class="active" onclick="setOwner('all')">Both</button>
       <button data-o="butthead" onclick="setOwner('butthead')">Com</button>
@@ -4617,7 +4625,9 @@ function renderHome(){
     ${news[0].digest?`<div class="home-foot">Latest digest ${esc(homeDate(news[0].digest))}</div>`:''}`:'<div class="ms">No Book Notification digests yet.</div>'}</div>`;
 
   // What needs you, and the four things the app is opened for
-  const propN=(G.proposals||[]).length,scan=scanHealth(G.scanRuns,td),grh=grHealth(G.scanRuns,td);
+  // the proposals for the reader(s) shown, as the Proposed tab counts them (Shereen's phone, 2026-12-27)
+  const pOwner=p=>{try{const j=JSON.parse(p.proposal);return(j&&j.owner)||'';}catch(e){return'';}};
+  const propN=(G.proposals||[]).filter(p=>OWNER==='all'||(pOwner(p)||'butthead')===OWNER).length,scan=scanHealth(G.scanRuns,td),grh=grHealth(G.scanRuns,td);
   const chips=[propN?`<button class="home-chip" onclick="switchSection('log','logproposed')">${propN} proposal${propN>1?'s':''} to review</button>`:'',
     lateN?`<button class="home-chip warn" onclick="document.getElementById('home-arriving').scrollIntoView({behavior:'smooth',block:'start'})">${lateN} book${lateN>1?'s':''} late</button>`:'',
     scan.state==='blind'||scan.state==='stale'?`<button class="home-chip warn" id="home-scan-chip" title="${esc(scan.text)}" onclick="switchSection('log','logproposed')">${scan.state==='blind'?'Upcoming scan blind':'Upcoming scan not run since '+esc(scan.when)}</button>`:'',
@@ -4631,7 +4641,7 @@ function renderHome(){
   el.innerHTML=`${head?'':headHtml}
     <div class="home-acts"><button class="home-act" onclick="runHashAction('scan')"><span>📷</span>Scan</button><button class="home-act" onclick="runHashAction('add')"><span>＋</span>Add</button><button class="home-act" onclick="runHashAction('order')"><span>📦</span>Order</button><button class="home-act" onclick="homeTrack()"><span>🔍</span>Track</button></div>
     ${both?'<div class="tbr-legend" style="margin-bottom:.8rem"><span><i style="background:var(--teal-bg);border-color:#9dcdc4"></i>Com</span><span><i style="background:var(--purple-bg);border-color:#b8afd6"></i>Shereen</span></div>':''}
-    ${readingHtml}${arrivingHtml}${newHtml}${newsHtml}`;
+    ${readingHtml}${arrivingHtml}${newHtml}${owners.includes('butthead')?newsHtml:''}`;   // Book Notification is Com's feed: no empty section for Shereen
   // New to get: a book that can be started drags onto Reading now (this
   // shelf) or the start-reading bar (John, 2026-11-15: "add drag to start
   // reading on Home too"). The list is rebuilt each render, so it binds anew.
@@ -5662,7 +5672,24 @@ function renderSomeday(interested){
 let rendered=new Set(),curSec='tracking',curTab='overview',G={};
 
 // Owner filter — catalog is split by owner; 'all' shows both.
-let OWNER='all'; // Both first and by default; Com or Shereen narrows every tab (John, 2026-09-27)
+// This phone's own reader (John, 2026-12-27: "a version of this that I can give Shereen to
+// install? I want it to focus on her books/orders and tracking but not have to flip to Shereen
+// every time"). The link …/bookDashboards/?reader=shereen makes a phone Shereen's: it opens on
+// her every time, her name stands where the Both / Com / Shereen switch was, John's own
+// sections (Collecting, Book Club, Test) leave the bar, and what she saves is hers. Installed
+// from that link it is "Shereen's Library" with its own icon (shereen.webmanifest).
+// ?reader=com opens a phone on Com; ?reader=both undoes either. Log › Metadata changes it too
+// (the Android app has no address bar). Kept on the device, like its inbox token.
+const LS_DEVICE_READER='library-device-reader';
+const DEVICE_READER_OF={shereen:'goblin',goblin:'goblin',com:'butthead',john:'butthead',butthead:'butthead',both:'',all:''};
+let DEVICE_READER=(()=>{let r='';
+  try{const q=new URLSearchParams(location.search).get('reader');
+    if(q!=null&&Object.prototype.hasOwnProperty.call(DEVICE_READER_OF,q.toLowerCase())){
+      r=DEVICE_READER_OF[q.toLowerCase()];if(r)localStorage.setItem(LS_DEVICE_READER,r);else localStorage.removeItem(LS_DEVICE_READER);}
+    else r=localStorage.getItem(LS_DEVICE_READER)||'';}catch(e){}
+  return r==='goblin'||r==='butthead'?r:'';})();
+const READER_HIDES={goblin:new Set(['collecting','bookclub','test'])};
+let OWNER=DEVICE_READER||'all'; // Both first and by default; Com or Shereen narrows every tab (John, 2026-09-27)
 // Some tabs can only show one reader at a time — Plan, This Year, History
 // (per-reader targets and history). Under Both they show READER and offer
 // the pick inline; under Com or Shereen they follow the header.
@@ -5671,6 +5698,29 @@ function soloOwner(){return OWNER==='all'?READER:OWNER;}
 function setReader(o){if(o===READER)return;READER=o;rendered.delete(curTab);renderTab(curTab);}
 function readerPill(){if(OWNER!=='all')return'';return['butthead','goblin'].map(o=>`<button class="${o===READER?'active':''}" data-r="${o}" onclick="setReader(this.dataset.r)">${esc(OWNER_LABEL[o]||o)}</button>`).join('');}
 const OWNER_LABEL={butthead:'Com',goblin:'Shereen',other:'Other'};
+// The page's name, the header, and — for Shereen's phone — the manifest and home-screen icon
+// that make an install of it "Shereen's Library"
+function applyDeviceReader(){
+  const r=DEVICE_READER,b=document.body;
+  b.classList.toggle('reader-fixed',!!r);b.classList.toggle('reader-goblin',r==='goblin');
+  const name=r==='goblin'?'Shereen’s Library':'The Library';
+  document.title=name;
+  const t=document.querySelector('.h-title');if(t)t.textContent=name;
+  const f=document.getElementById('owner-fixed');if(f)f.textContent=r?OWNER_LABEL[r]:'';
+  document.querySelectorAll('#owner-filter button').forEach(x=>x.classList.toggle('active',x.dataset.o===OWNER));
+  const head=document.head,tag=(sel,make)=>{let el=head.querySelector(sel);if(!el&&r==='goblin'){el=make();head.appendChild(el);}if(el&&r!=='goblin')el.remove();return el;};
+  tag('link[rel="manifest"]',()=>Object.assign(document.createElement('link'),{rel:'manifest',href:'shereen.webmanifest'}));
+  tag('link[rel="apple-touch-icon"]',()=>Object.assign(document.createElement('link'),{rel:'apple-touch-icon',href:'icons/shereen-180.png'}));
+  tag('meta[name="apple-mobile-web-app-title"]',()=>Object.assign(document.createElement('meta'),{name:'apple-mobile-web-app-title',content:'Shereen’s Library'}));
+}
+function setDeviceReader(r){
+  r=r==='goblin'||r==='butthead'?r:'';
+  DEVICE_READER=r;try{if(r)localStorage.setItem(LS_DEVICE_READER,r);else localStorage.removeItem(LS_DEVICE_READER);}catch(e){}
+  if((READER_HIDES[r]||new Set()).has(curSec))switchSection('home');
+  setOwner(r||'all');applyDeviceReader();
+  if(curTab==='logmeta'&&typeof LOG!=='undefined')LOG.renderMeta();
+}
+applyDeviceReader();
 function applyOwner(rerender){
   const pick=rows=>OWNER==='all'?rows:rows.filter(r=>(r.owner||'butthead')===OWNER);
   G.bookRows=pick(G.allBookRows||[]);
@@ -5780,7 +5830,8 @@ function restoreFromHash(){
     if(away>HOME_FRESH_MS&&matchMedia('(max-width:820px)').matches)hash='home/home';
     else{try{hash=(localStorage.getItem(LS_LAST_TAB)||'').replace('#','');}catch(e){}}
   }
-  const[sec,tab]=hash.split('/');
+  let[sec,tab]=hash.split('/');
+  if((READER_HIDES[DEVICE_READER]||new Set()).has(sec)){sec='home';tab='home';}
   // Log › Orders moved to Buying › Orders (2026-12-02): old bookmarks and
   // the widget's last link land there
   if(tab==='logorders'){switchSection('buying','bookmail');return;}
@@ -10064,6 +10115,11 @@ const LOG=(()=>{
       <details ${gbKey()?'':'open'} style="margin-bottom:1.2rem">
         <summary style="cursor:pointer;font-size:13px;color:var(--text3)">Google Books key ${gbKey()?'· set on this device ✓':'· not set on this device'}</summary>
         ${gbCard()}
+      </details>
+      <details style="margin-bottom:1.2rem">
+        <summary style="cursor:pointer;font-size:13px;color:var(--text3)">This phone opens on · ${DEVICE_READER?esc(OWNER_LABEL[DEVICE_READER]):'Both'}</summary>
+        <div class="log-setup"><div class="ms">Whose library this phone is. On Shereen, it opens on her every time, shows her name instead of the Both / Com / Shereen switch, and leaves out Collecting, Book Club and Test; everything saved from it is hers. Installed from <b>basdhaweio.github.io/bookDashboards/?reader=shereen</b> it is “Shereen’s Library”.</div>
+          <div class="owner-filter">${[['','Both'],['butthead','Com'],['goblin','Shereen']].map(([o,l])=>`<button class="${DEVICE_READER===o?'active':''}" onclick="setDeviceReader('${o}')">${l}</button>`).join('')}</div></div>
       </details>`;
     document.getElementById('log-meta-list').innerHTML=META_TAB_KINDS.map(([k,lbl])=>{
       const vals=vocabFor(k);
