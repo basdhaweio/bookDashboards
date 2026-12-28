@@ -1,10 +1,25 @@
-# Test (the sandbox)
+# Explore and the Awards wall (tried first on Test)
 
 John, 2026-12-19, after looking at loreful.app: "let's try a test page just
 to see what that could be rather than overwriting what we have now" and "a
-new tab for just test where we can try it out". Test is a top-level section
-beside the real ones. Nothing here replaces a tab yet. The ideas get tried
-here first, and the ones he likes move into the real tabs.
+new tab for just test where we can try it out". Test was a top-level section
+beside the real ones. The ideas got tried there first, and the ones he liked
+were to move into the real tabs.
+
+## Moved into Tracking (2026-12-28)
+
+John: "I like the Test categories (both Explore and Awards Wall) can they
+both be moved into Tracking? we'll tweak from there".
+- They are **Tracking › Explore** and **Tracking › Awards wall**, after
+  Rooms. Test has left the bar.
+- Old links land on them: `#test/labexplore`, `#test/labawards`, or a last
+  visit to Test. `#explore/<option>` opens Tracking › Explore.
+- On a phone, Tracking's tab bar scrolls sideways; the open tab is kept in
+  sight.
+- Shereen's version has them too, on her books. Test was hidden from her bar
+  as John's sandbox, but these are Tracking tabs now.
+- The code keeps its `lab*` names (`LAB`, `renderLabExplore`,
+  `tab-labexplore`, `tab-labawards`).
 
 What he took from the Loreful look:
 - **Yes:** the series reading order, his own maps over time, clustering, the
@@ -49,7 +64,7 @@ A detail panel slides in at the right. On a phone it is a full sheet.
 - **‹ Back** returns through what was drilled into from inside the panel
   (book → series → universe).
 - **✕ or Esc** closes it.
-- Leaving the Test section closes it.
+- Any other tab closes it.
 
 What each page shows:
 - **Book:** cover, series and number, authors, first publication, pages, the
@@ -367,7 +382,7 @@ proposal, not built:
 - **Where it lives:** one 🔍 in the header on every page. On a phone it opens
   a full-screen search sheet, with 📷 Scan inside it. Home's box becomes this
   search.
-- **What it finds,** grouped as on Test, each hit labelled with what it
+- **What it finds,** grouped as on Explore, each hit labelled with what it
   opens:
   - books;
   - series;
@@ -389,18 +404,20 @@ proposal, not built:
     series.
 - **Open questions:**
   - Should the outside sources be asked automatically as he types (Home
-    today), or only on "search outside" (Test today)?
+    today), or only on "search outside" (Explore today)?
   - Should a hit open the panel, or jump to the tab where the thing lives?
   - Header icon everywhere, or the box on Home only?
 
 ## Harness
 
-- "Test: one search names what each hit is and what it opens"
-- "Test: a hit opens the panel and ‹ › walks the hits"
-- "Test: sky, shelves, flow, eras and list each draw the stars"
-- "Test: the flow keeps every book — each column sums to the whole, a node
+- "Explore: one search names what each hit is and what it opens"
+- "Explore: a hit opens the panel and ‹ › walks the hits"
+- "Explore: sky, shelves, flow, eras and list each draw the stars"
+- "Explore: the flow keeps every book — each column sums to the whole, a node
   passes on what it takes in"
-- "Test: clusters — family by register, a series sums its books"
-- "Test: clusters — the register's series sub-genre decides, plot tags count
+- "Explore: clusters — family by register, a series sums its books"
+- "Explore: clusters — the register's series sub-genre decides, plot tags count
   half, a universe fills in"
 - "Awards: Hugo and Nebula stay apart, and the wall shows both"
+- "Tracking carries Explore and the Awards wall: no Test in the bar, old
+  links land there, another tab closes the panel"

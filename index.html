@@ -61,7 +61,7 @@ header{position:sticky;top:0;z-index:70;background:var(--bg2);padding:.35rem 1.2
 .reader-fixed #owner-filter{display:none}
 .reader-fixed .owner-fixed{display:inline-block}
 .reader-goblin .owner-fixed{border-color:var(--purple);color:var(--purple)}
-.reader-goblin .sec-nav button[onclick*="'collecting'"],.reader-goblin .sec-nav button[onclick*="'bookclub'"],.reader-goblin .sec-nav button[onclick*="'test'"]{display:none}
+.reader-goblin .sec-nav button[onclick*="'collecting'"],.reader-goblin .sec-nav button[onclick*="'bookclub'"]{display:none}
 /* ── BOOK CLUB FLYER ─────────────────────────────────────────── */
 body.flyer-mode header,body.flyer-mode .sec-nav{display:none;}
 body.flyer-mode{background:#8a7a5e;}
@@ -956,7 +956,6 @@ button.ord-chip{border:0;cursor:pointer;line-height:inherit}
     <button onclick="switchSection('buying')">Buying</button>
     <button onclick="switchSection('collecting')">Collecting</button>
     <button onclick="switchSection('log')">Log <span id="log-nav-dot" style="display:none;color:var(--coral)">●</span></button>
-    <button onclick="switchSection('test')">Test</button>
     <button class="bc-btn" onclick="switchSection('bookclub')">Book Club<span class="bc-x"> ✂</span></button>
   </div>
   <div class="h-right">
@@ -990,6 +989,8 @@ button.ord-chip{border:0;cursor:pointer;line-height:inherit}
       <button onclick="switchTab('universe','tracking')">By Universe</button>
       <button onclick="switchTab('register','tracking')">Register</button>
       <button onclick="switchTab('rooms','tracking')">Rooms</button>
+      <button onclick="switchTab('labexplore','tracking')">Explore</button>
+      <button onclick="switchTab('labawards','tracking')">Awards wall</button>
     </div>
     <div class="panel active" id="tab-overview">
       <div class="sl">Library totals</div><div class="mg" id="ov-m"></div>
@@ -1055,6 +1056,23 @@ button.ord-chip{border:0;cursor:pointer;line-height:inherit}
       <div class="cb"><div style="height:280px"><canvas id="roomChart" role="img" aria-label="Owned per room"></canvas></div></div>
       <div class="sl" style="margin-top:2rem">Bookcases <span class="ms">— spine width follows page count, colour follows genre, a pale top band means unread; tap a spine for its cover</span></div>
       <div id="room-cases"></div>
+    </div>
+    <!-- Explore and the Awards wall: tried on the Test page (2026-12-19/20), moved here when John
+         liked them (2026-12-28: "can they both be moved into Tracking? we'll tweak from there").
+         The code keeps its lab* names. docs/TEST.md -->
+    <div class="panel" id="tab-labexplore">
+      <div class="lab-find"><input id="lab-q" class="log-search" type="search" placeholder="Search everything — a book, series, universe, author, shop or order, ISBN…" autocomplete="off" enterkeyhint="search" oninput="labSearchInput(this)" onkeydown="labSearchKey(event)"></div>
+      <div id="lab-hits" class="lab-hits"></div>
+      <div class="ms" style="margin-bottom:.4rem">Each hit says what it is and what tapping it opens. Below, ways to explore the same series and standalones — Sky, Shelves, Flow and Eras — and the List.</div>
+      <div id="lab-bar"></div>
+      <div id="lab-note" class="ms" style="margin-bottom:.6rem"></div>
+      <div id="lab-view"></div>
+    </div>
+    <div class="panel" id="tab-labawards">
+      <div class="sl">Hugo and Nebula — the winner of each year as a tile, the finalists as dots</div>
+      <div id="lab-aw-bar"></div>
+      <div class="mg" id="lab-aw-m"></div>
+      <div id="lab-aw"></div>
     </div>
   </div>
 
@@ -1301,7 +1319,7 @@ button.ord-chip{border:0;cursor:pointer;line-height:inherit}
       <button onclick="switchTab('col-awards','collecting')">Awards</button>
     </div>
     <div class="panel" id="tab-col-awards">
-      <div class="sl">Hugo &amp; Nebula Awards — winners and finalists <span class="ms" style="font-weight:normal">· from Wikidata, refreshed weekly · a source of what to track or read · the two side by side: Test › Awards wall</span></div>
+      <div class="sl">Hugo &amp; Nebula Awards — winners and finalists <span class="ms" style="font-weight:normal">· from Wikidata, refreshed weekly · a source of what to track or read · the two side by side: Tracking › Awards wall</span></div>
       <div id="aw-bar" style="margin-bottom:10px"></div>
       <div class="mg" id="aw-m"></div>
       <div id="aw-list"></div>
@@ -1431,28 +1449,6 @@ button.ord-chip{border:0;cursor:pointer;line-height:inherit}
         <div class="sl" style="margin-top:0.5rem">Reading queue — owned, not yet read</div>
         <div class="tw"><table><thead><tr><th>Title</th><th>Author</th><th>Published</th><th>Format</th><th>Publisher</th></tr></thead><tbody id="sr-read-queue"></tbody></table></div>
       </div>
-    </div>
-  </div>
-
-  <!-- TEST (2026-12-19): the sandbox for the Loreful ideas — docs/TEST.md -->
-  <div id="sec-test" style="display:none">
-    <div class="tab-nav">
-      <button class="active" onclick="switchTab('labexplore','test')">Explore</button>
-      <button onclick="switchTab('labawards','test')">Awards wall</button>
-    </div>
-    <div class="panel active" id="tab-labexplore">
-      <div class="lab-find"><input id="lab-q" class="log-search" type="search" placeholder="Search everything — a book, series, universe, author, shop or order, ISBN…" autocomplete="off" enterkeyhint="search" oninput="labSearchInput(this)" onkeydown="labSearchKey(event)"></div>
-      <div id="lab-hits" class="lab-hits"></div>
-      <div class="ms" style="margin-bottom:.4rem">A test page: nothing here replaces a tab yet. Each hit says what it is and what tapping it opens. Below, ways to explore the same series and standalones — Sky, Shelves, Flow and Eras — and the List.</div>
-      <div id="lab-bar"></div>
-      <div id="lab-note" class="ms" style="margin-bottom:.6rem"></div>
-      <div id="lab-view"></div>
-    </div>
-    <div class="panel" id="tab-labawards">
-      <div class="sl">Hugo and Nebula — the winner of each year as a tile, the finalists as dots</div>
-      <div id="lab-aw-bar"></div>
-      <div class="mg" id="lab-aw-m"></div>
-      <div id="lab-aw"></div>
     </div>
   </div>
 
@@ -5688,7 +5684,7 @@ let DEVICE_READER=(()=>{let r='';
       r=DEVICE_READER_OF[q.toLowerCase()];if(r)localStorage.setItem(LS_DEVICE_READER,r);else localStorage.removeItem(LS_DEVICE_READER);}
     else r=localStorage.getItem(LS_DEVICE_READER)||'';}catch(e){}
   return r==='goblin'||r==='butthead'?r:'';})();
-const READER_HIDES={goblin:new Set(['collecting','bookclub','test'])};
+const READER_HIDES={goblin:new Set(['collecting','bookclub'])};
 let OWNER=DEVICE_READER||'all'; // Both first and by default; Com or Shereen narrows every tab (John, 2026-09-27)
 // Some tabs can only show one reader at a time — Plan, This Year, History
 // (per-reader targets and history). Under Both they show READER and offer
@@ -5742,13 +5738,12 @@ function setOwner(o){
 }
 
 // Section → default tab mapping
-const SEC_DEFAULT={home:'home',tracking:'overview',reading:'tbr',buying:'libgrowth',collecting:'col-fr',bookclub:'flyer',log:'logbook',test:'labexplore'};
+const SEC_DEFAULT={home:'home',tracking:'overview',reading:'tbr',buying:'libgrowth',collecting:'col-fr',bookclub:'flyer',log:'logbook'};
 
 function switchSection(sec,tab){
-  if(sec!=='test'&&typeof labClose==='function')labClose();
   curSec=sec;
   document.querySelectorAll('.sec-nav button').forEach(b=>{const oc=b.getAttribute('onclick');if(oc)b.classList.toggle('active',oc.includes("'"+sec+"'"));});
-  ['home','tracking','reading','buying','collecting','bookclub','log','test'].forEach(s=>{const el=document.getElementById('sec-'+s);if(el)el.style.display=s===sec?'block':'none';});
+  ['home','tracking','reading','buying','collecting','bookclub','log'].forEach(s=>{const el=document.getElementById('sec-'+s);if(el)el.style.display=s===sec?'block':'none';});
   const targetTab=tab||SEC_DEFAULT[sec];
   // Only the flyer itself hides the chrome; the section's other tabs keep
   // the header and nav so there is always a way back.
@@ -5765,7 +5760,11 @@ function switchTab(id,sec,fromSection){
   // opened out of sight and the button seemed dead (John, 2026-10-19).
   if(!fromSection&&sec!==curSec){switchSection(sec,id);return;}
   const secEl=document.getElementById('sec-'+sec);if(!secEl)return;
+  // the detail panel at the right belongs to Explore and the Awards wall (both in
+  // Tracking since 2026-12-28): any other tab closes it
+  if(id!=='labexplore'&&id!=='labawards'&&typeof labClose==='function')labClose();
   secEl.querySelectorAll('.tab-nav button').forEach(b=>{const oc=b.getAttribute('onclick');if(oc)b.classList.toggle('active',oc.includes("'"+id+"'"));});
+  tabNavShow(secEl);
   secEl.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='tab-'+id));
   if(sec==='bookclub')document.body.classList.toggle('flyer-mode',id==='flyer');
   curTab=id;
@@ -5773,6 +5772,16 @@ function switchTab(id,sec,fromSection){
   if(!rendered.has(id)){renderTab(id);rendered.add(id);}
   else if(id==='home'||id==='bookmail'||id==='logbook'||id==='logpending'||id==='logproposed'||id==='logmeta'||id==='logsheet')renderTab(id);
   if(!fromSection){curSec=sec;updateHash(sec,id);}
+}
+
+// A tab bar wider than the screen (Tracking's eight on a phone) scrolls sideways:
+// bring the open tab into sight, clear of the fade at the right edge
+function tabNavShow(secEl){
+  const nav=secEl.querySelector('.tab-nav'),b=nav&&nav.querySelector('button.active');
+  if(!b||nav.scrollWidth<=nav.clientWidth)return;
+  const l=b.offsetLeft,r=l+b.offsetWidth;
+  if(l<nav.scrollLeft)nav.scrollLeft=Math.max(0,l-12);
+  else if(r>nav.scrollLeft+nav.clientWidth-40)nav.scrollLeft=r-nav.clientWidth+48;
 }
 
 function switchYear(y){tyYear=y;rendered.delete('thisyear');renderTab('thisyear');rendered.add('thisyear');}
@@ -5809,7 +5818,7 @@ const HASH_ACTIONS={
   order:['buying','bookmail',arg=>{if(arg&&/^(\d+|b\d+)$/.test(arg))return LOG.openOrder(arg);LOG.ordNewToggle(true);}],
   tbr:['reading','tbr',null],read:['reading','tbr',null],
   home:['home','home',null],
-  explore:['test','labexplore',arg=>{if(arg&&LAB_VIEWS[arg])labSet('view',arg);}],
+  explore:['tracking','labexplore',arg=>{if(arg&&LAB_VIEWS[arg])labSet('view',arg);}],
   register:['tracking','register',arg=>{if(arg)openRegister(decodeURIComponent(arg));}],
 };
 function runHashAction(hash){
@@ -5831,11 +5840,14 @@ function restoreFromHash(){
     else{try{hash=(localStorage.getItem(LS_LAST_TAB)||'').replace('#','');}catch(e){}}
   }
   let[sec,tab]=hash.split('/');
+  // Explore and the Awards wall left Test for Tracking (2026-12-28): old bookmarks
+  // and a last visit to Test land on them there
+  if(sec==='test'){sec='tracking';tab=tab==='labawards'?'labawards':'labexplore';}
   if((READER_HIDES[DEVICE_READER]||new Set()).has(sec)){sec='home';tab='home';}
   // Log › Orders moved to Buying › Orders (2026-12-02): old bookmarks and
   // the widget's last link land there
   if(tab==='logorders'){switchSection('buying','bookmail');return;}
-  const validSecs=new Set(['home','tracking','reading','buying','collecting','bookclub','log','test']);
+  const validSecs=new Set(['home','tracking','reading','buying','collecting','bookclub','log']);
   const validTabs=new Set(['home','overview','bytype','genre','universe','register','rooms','tbr','plan','history','thisyear','completion','byseries','toread','comingup','bookmail','toacquire','someday','libgrowth','buythisyear','col-fr','col-dl','col-sr','flyer','bnauthors','logbook','logpending','logproposed','logmeta','logsheet','col-awards','labexplore','labawards']);
   const validFRTabs=new Set(['fr-overview','fr-series','fr-completion']);
   const validDLTabs=new Set(['dl-overview','dl-series','dl-completion']);
@@ -10301,7 +10313,10 @@ const SUGG=(()=>{
   return{on};
 })();
 
-// ── TEST (2026-12-19): a sandbox beside the real tabs ─────────────────────
+// ── EXPLORE + AWARDS WALL (Tracking), first tried as the TEST section ─────
+// Tried on Test from 2026-12-19; moved into Tracking 2026-12-28 (John: "I like
+// the Test categories (both Explore and Awards Wall) can they both be moved
+// into Tracking? we'll tweak from there"). The lab* names stay.
 // John, after the Loreful look: "let's try a test page just to see what that
 // could be rather than overwriting what we have now". Here:
 // - one search that says what each hit is and what it opens (a book, a
@@ -10310,7 +10325,7 @@ const SUGG=(()=>{
 //   through whatever list opened it and ‹ Back through what it drilled into;
 // - Map (first publication, by decade) · Overview (clusters) · List over the
 //   same "stars": a series, or a standalone book;
-// - the Hugo/Nebula wall (Test › Awards wall).
+// - the Hugo/Nebula wall (Tracking › Awards wall).
 // Reads the bundle like every tab, plus data/facets.json (hydrate_meta.py on
 // jerry: Open Library + Wikidata) for the clusters and the panel's About.
 // The panel's buttons are the usual Log events; nothing else writes.
@@ -10324,7 +10339,9 @@ async function labLoadFacets(){
     if(r.ok){const j=await r.json();LAB.facets=j.books||{};LAB.fN=Object.keys(LAB.facets).length;LAB.fAt=j.generated_at||'';LAB.fCounts=j.counts||null;LAB.model=null;}}
   catch(e){console.warn('facets.json',e);}
   LAB.fBusy=false;LAB.fTried=true;
-  if(curSec==='test'){rendered.delete(curTab);renderTab(curTab);rendered.add(curTab);}
+  // drawn again with it: the tab on screen now, the other on its next visit
+  rendered.delete('labexplore');rendered.delete('labawards');
+  if(curTab==='labexplore'||curTab==='labawards'){renderTab(curTab);rendered.add(curTab);}
 }
 function labF(b){return(LAB.facets&&b&&b.id&&LAB.facets[b.id])||{};}
 // a folded work (Both) answers for its copies; the register object for actions
@@ -10634,7 +10651,7 @@ function labSet(k,v){
 }
 window.addEventListener('resize',()=>{clearTimeout(LAB._rz);LAB._rz=setTimeout(()=>{
   // a phone's address bar showing or hiding changes only the height: leave the view be
-  if(curSec!=='test'||curTab!=='labexplore'||window.innerWidth===LAB._rzW)return;
+  if(curTab!=='labexplore'||window.innerWidth===LAB._rzW)return;
   LAB._rzW=window.innerWidth;
   if(LAB.view==='flow')labFlowDraw();else if(LAB.view==='eras')labErasLines(null);else if(LAB.view==='sky')renderLabExplore();},180);});
 

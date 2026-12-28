@@ -12,8 +12,9 @@ It is the same page, made one reader's by the link:
 
 - **Opens on Shereen every time.** Every tab follows her register. Her name
   stands where the Both / Com / Shereen switch was.
-- **Her bar:** Home · Tracking · Reading · Buying · Log. Collecting, Book Club
-  and Test are John's and leave the bar.
+- **Her bar:** Home · Tracking · Reading · Buying · Log. Collecting and Book
+  Club are John's and leave the bar. Tracking's Explore and Awards wall
+  (from Test, 2026-12-28) show her books.
 - **Home:** her Reading now, her Arriving boxes and orders, her New to get,
   and her proposals' count. John's Book Notification feed is not shown.
 - **Saving is hers:** with Shereen as the phone's reader, everything logged

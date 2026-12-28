@@ -14,7 +14,7 @@ with `award = 'nebula'` and matched to the register exactly like the Hugos.
 Wikidata carries every year's slate; a few early years list fewer finalists.
 
 Collecting › Awards has a Hugo / Nebula chip ahead of the category chips.
-Best Series is a Hugo category only. Test › Awards wall puts the two side by
+Best Series is a Hugo category only. Tracking › Awards wall puts the two side by
 side, year by year, with ♛ on a double crown (docs/TEST.md).
 
 ## Source

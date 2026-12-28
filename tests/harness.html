@@ -2050,9 +2050,13 @@ async function main(){
       // a last visit to a section that left her bar lands on Home
       W.history.replaceState(null,'','#collecting/col-fr');W.restoreFromHash();await tick(200);
       got.home=W.eval('curSec')==='home';
+      // Explore and the Awards wall came into Tracking (2026-12-28), so she has them, on her own stars
+      W.switchSection('tracking','labexplore');await tick(400);
+      const st=W.labModel().stars,notHers=st.filter(s=>s.owner!=='goblin').length;
+      got.explore=W.eval('curTab')==='labexplore'&&st.length>0&&!notHers?true:`${W.eval('curTab')}, ${st.length} stars, ${notHers} not hers`;
     }finally{
       W.setDeviceReader('');await tick(300);
-      got.undone=W.eval('OWNER')==='all'&&navNow().split(',').length===8&&!D.querySelector('link[rel="manifest"]')&&localStorage.getItem('library-device-reader')===null&&D.title==='The Library';
+      got.undone=W.eval('OWNER')==='all'&&navNow().split(',').length===7&&!D.querySelector('link[rel="manifest"]')&&localStorage.getItem('library-device-reader')===null&&D.title==='The Library';
       W.history.replaceState(null,'',keepHash||'#tracking/overview');W.switchSection('tracking','overview');
     }
     res(name,Object.values(got).every(v=>v===true),Object.entries(got).map(([k,v])=>`${k} ${v===true?'ok':v}`).join('; '));
@@ -2115,18 +2119,18 @@ async function main(){
     res(name,Object.values(got).every(v=>v===true),Object.entries(got).map(([k,v])=>`${k} ${v===true?'ok':v}`).join('; '));
   });
 
-  // ── Test section (2026-12-19/20): one search, the panel, Explore (sky · shelves · flow · eras) and the list, the awards wall
-  await check('Test: one search names what each hit is and what it opens',async()=>{
-    const name='Test: one search names what each hit is and what it opens';
-    const W=w(),D=doc();W.setOwner('butthead');W.switchSection('test','labexplore');await new Promise(r=>setTimeout(r,500));
+  // ── Tracking › Explore and Awards wall (tried on Test 2026-12-19/20, moved 2026-12-28): one search, the panel, sky · shelves · flow · eras and the list, the awards wall
+  await check('Explore: one search names what each hit is and what it opens',async()=>{
+    const name='Explore: one search names what each hit is and what it opens';
+    const W=w(),D=doc();W.setOwner('butthead');W.switchSection('tracking','labexplore');await new Promise(r=>setTimeout(r,500));
     const m=W.labModel(),s=m.stars.filter(x=>x.kind==='series'&&x.n>=3).sort((a,b)=>b.n-a.n)[0];
     const q=D.getElementById('lab-q');q.value=s.series;W.labSearchInput(q);await new Promise(r=>setTimeout(r,400));
     const hits=W.eval('LAB.hits'),btns=[...D.querySelectorAll('#lab-hits .lab-hit')];
     const kinds=new Set(hits.map(h=>h.kind)),opens=btns.every(b=>(b.querySelector('.lab-opens')||{}).textContent);
     res(name,kinds.has('series')&&kinds.has('book')&&kinds.has('out')&&btns.length===hits.length&&opens,`"${s.series}": ${hits.length} hits, kinds ${[...kinds].join(' ')}; every hit says what it opens: ${!!opens}`);
   });
-  await check('Test: a hit opens the panel and ‹ › walks the hits',async()=>{
-    const name='Test: a hit opens the panel and ‹ › walks the hits';
+  await check('Explore: a hit opens the panel and ‹ › walks the hits',async()=>{
+    const name='Explore: a hit opens the panel and ‹ › walks the hits';
     const W=w(),D=doc(),hits=W.eval('LAB.hits');
     const si=hits.findIndex(h=>h.kind==='series');W.labOpenHit(si);await new Promise(r=>setTimeout(r,200));
     const p=D.getElementById('lab-panel'),open=p&&p.classList.contains('open'),title=(D.querySelector('#lab-panel .lab-pt')||{}).textContent||'';
@@ -2138,8 +2142,8 @@ async function main(){
     res(name,open&&title===s.name&&rows.length===s.n&&inOrder&&len>1&&i1===(i0+1)%len&&!p.classList.contains('open'),
       `open ${open}, title “${title}” vs “${s.name}”, ${rows.length} rows of ${s.n}, numbered in order ${inOrder}, step ${i0}→${i1}`);
   });
-  await check('Test: sky, shelves, flow, eras and list each draw the stars',async()=>{
-    const name='Test: sky, shelves, flow, eras and list each draw the stars';
+  await check('Explore: sky, shelves, flow, eras and list each draw the stars',async()=>{
+    const name='Explore: sky, shelves, flow, eras and list each draw the stars';
     const W=w(),D=doc();W.labSet('scope','all');
     const sc=W.labScoped(),n=sc.length,cls=[...new Set(sc.map(s=>s.cluster))],fams=[...new Set(sc.map(s=>s.fam))],books=sc.reduce((t,s)=>t+s.n,0);
     W.labSet('view','sky');await new Promise(r=>setTimeout(r,300));
@@ -2169,8 +2173,8 @@ async function main(){
     res(name,n>0&&sky===n&&cll>0&&sl===0&&hov&&cards===n&&together&&M.total===books&&famN===fams.length&&(!clCol||clCol.length===cls.length)&&bands===M.links.length&&starN===Math.min(ser,k)&&crumbs.includes(bigL)&&nodes===want&&rows===Math.min(n,max),
       `${n} stars: sky ${sky} (${cll} constellation names, ${sl} series names; pointing names “${p.s.name}” ${hov}), shelves ${cards} (${grp.length} universe groups, oldest first ${together}), flow ${M.total} of ${books} books in ${famN} families${clCol?` and ${clCol.length} of ${cls.length} clusters`:''}, ${bands} bands; ${bigL} opened: ${starN} universes and series named of ${ser}; eras ${nodes} of ${want} in ${eraCl}, list ${rows} (cap ${max})`);
   });
-  await check('Test: the flow keeps every book — each column sums to the whole, a node passes on what it takes in',async()=>{
-    const name='Test: the flow keeps every book — each column sums to the whole, a node passes on what it takes in';
+  await check('Explore: the flow keeps every book — each column sums to the whole, a node passes on what it takes in',async()=>{
+    const name='Explore: the flow keeps every book — each column sums to the whole, a node passes on what it takes in';
     const W=w(),sc=W.labScoped(),ctx={rdg:new Set(),td:W.eval('LOG.today()')},out=[];let ok=true;
     for(const by of['books','series']){
       const M=W.labFlowModel(sc,ctx,{root:{kind:'lib'},by,depth:2}),want=by==='books'?sc.reduce((t,s)=>t+s.n,0):sc.length;
@@ -2186,8 +2190,8 @@ async function main(){
     }
     res(name,ok,out.join('; '));
   });
-  await check('Test: clusters — family by register, a series sums its books',async()=>{
-    const name='Test: clusters — family by register, a series sums its books';
+  await check('Explore: clusters — family by register, a series sums its books',async()=>{
+    const name='Explore: clusters — family by register, a series sums its books';
     const W=w();
     const bk=(o)=>Object.assign({title:'Qq',series:'Qq Saga',seq:'1',author:'Qq Author',type:'Fantasy',media:'Print',owner:'butthead',subGenre:'',universe:'',id:0},o);
     const got={
@@ -2205,8 +2209,8 @@ async function main(){
     const want={manga:'manga',ttrpg:'ttrpg',discworld:'comic',realms:'tiein',romantasy:'romantasy',dystopia:'dysto',other:'sfother',nonfic:'nfother',history:'history',mystery:'mystery'};
     res(name,Object.keys(want).every(k=>got[k]===want[k]),Object.keys(want).map(k=>`${k} ${got[k]}${got[k]===want[k]?'':' ≠ '+want[k]}`).join('; '));
   });
-  await check('Test: clusters — the register’s series sub-genre decides, plot tags count half, a universe fills in',async()=>{
-    const name='Test: clusters — the register’s series sub-genre decides, plot tags count half, a universe fills in';
+  await check('Explore: clusters — the register’s series sub-genre decides, plot tags count half, a universe fills in',async()=>{
+    const name='Explore: clusters — the register’s series sub-genre decides, plot tags count half, a universe fills in';
     const W=w(),G=W.eval('G'),LAB=W.eval('LAB'),keepF=LAB.facets,keepR=G.allBookRows;
     const bk=(o)=>Object.assign({title:'Qq',series:'Qq Saga',seq:'1',author:'Qq Author',type:'Fantasy',media:'Print',owner:'butthead',subGenre:'',universe:'',id:0},o);
     const row=sub=>({type:'Series',title:'Qq Saga',count:2,read:0,owned:0,author:'Qq Author',genre:'Fantasy',subgenre:sub,universe:'',owner:'butthead',audio:0});
@@ -2239,11 +2243,42 @@ async function main(){
       const inHugo=/Qq Nebula Winner/.test(D.getElementById('aw-list').textContent);
       W.awFilter('award','nebula');const inNeb=/Qq Nebula Winner/.test(D.getElementById('aw-list').textContent),noSeries=!/Best Series/.test(D.getElementById('aw-bar').textContent);
       W.awFilter('award','hugo');
-      W.switchSection('test','labawards');W.renderLabAwards();
+      W.switchSection('tracking','labawards');W.renderLabAwards();
       const wins=G.awards.filter(a=>a.cat==='novel'&&a.result==='winner').length,tiles=D.querySelectorAll('#lab-aw .lab-win').length;
       const nebCol=/Qq Nebula Winner/.test(D.getElementById('lab-aw').textContent);
       res(name,!inHugo&&inNeb&&noSeries&&tiles===wins&&nebCol,`Hugo list has it ${inHugo}, Nebula list ${inNeb}, no Best Series chip on Nebula ${noSeries}; wall ${tiles} winner tiles of ${wins}, Nebula column ${nebCol}`);
     }finally{G.awards=keep;W.renderLabAwards();W.renderAwards();W.switchSection('tracking','overview');}
+  });
+
+  await check('Tracking carries Explore and the Awards wall: no Test in the bar, old links land there, another tab closes the panel',async()=>{
+    // John, 2026-12-28: "I like the Test categories (both Explore and Awards Wall) can they both be moved into Tracking? we'll tweak from there"
+    const name='Tracking carries Explore and the Awards wall: no Test in the bar, old links land there, another tab closes the panel';
+    const W=w(),D=doc(),tick=ms=>new Promise(r=>setTimeout(r,ms)),got={},keepHash=W.location.hash,keepView=W.eval('LAB.view');
+    let keepLS=null;try{keepLS=localStorage.getItem('labView');}catch(e){}
+    const at=()=>W.eval('curSec')+'/'+W.eval('curTab');
+    try{
+      const tabs=[...D.querySelectorAll('#sec-tracking .tab-nav button')].map(b=>((b.getAttribute('onclick')||'').match(/'([\w-]+)'/)||[])[1]).join(',');
+      got.tabs=tabs==='overview,bytype,genre,universe,register,rooms,labexplore,labawards'?true:tabs;
+      got.panels=!!D.querySelector('#sec-tracking > #tab-labexplore')&&!!D.querySelector('#sec-tracking > #tab-labawards');
+      got.noTest=!D.getElementById('sec-test')&&![...D.querySelectorAll('.sec-nav button')].some(b=>/'test'/.test(b.getAttribute('onclick')||''));
+      // a bookmark, or the last visit, from when they were on Test
+      W.history.replaceState(null,'','#test/labexplore');W.restoreFromHash();await tick(300);
+      got.oldExplore=at()==='tracking/labexplore'?true:at();
+      W.history.replaceState(null,'','#test/labawards');W.restoreFromHash();await tick(300);
+      got.oldAwards=at()==='tracking/labawards'&&D.querySelectorAll('#lab-aw .lab-win').length>0?true:at();
+      W.history.replaceState(null,'','#explore/flow');W.restoreFromHash();await tick(400);
+      got.exploreLink=at()==='tracking/labexplore'&&W.eval('LAB.view')==='flow'&&D.querySelectorAll('#lx-fsvg .lx-fl').length>0?true:at()+' '+W.eval('LAB.view');
+      // a star's page at the right, then another Tracking tab: the panel goes
+      W.labOpenStar(0,'cluster');await tick(200);
+      const p=D.getElementById('lab-panel'),wasOpen=!!p&&p.classList.contains('open');
+      W.switchTab('overview','tracking');await tick(200);
+      got.panel=wasOpen&&!p.classList.contains('open')?true:`open ${wasOpen}, after ${!!p&&p.classList.contains('open')}`;
+    }finally{
+      W.eval('LAB.view='+JSON.stringify(keepView)+";rendered.delete('labexplore')");
+      try{if(keepLS==null)localStorage.removeItem('labView');else localStorage.setItem('labView',keepLS);}catch(e){}
+      W.history.replaceState(null,'',keepHash||'#tracking/overview');W.switchSection('tracking','overview');
+    }
+    res(name,Object.values(got).every(v=>v===true),Object.entries(got).map(([k,v])=>`${k} ${v===true?'ok':v}`).join('; '));
   });
 
   res('no runtime errors in the app',errors.length===0,errors.slice(0,3).join(' | '));
