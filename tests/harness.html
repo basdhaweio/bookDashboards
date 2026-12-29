@@ -1635,16 +1635,17 @@ async function main(){
       res(name,mo>=wk&&/This month/.test(on)&&same&&rows.length>0&&inYear&&editOk,`Home: week ${wk} rows, month ${mo} (switch showed “${on}”), Orders' own buttons ${same}; History ${y}: ${rows.length} rows, all that year ${inYear}; ${editNote}`);
     }finally{W.homeArriveSet('week');}
   });
-  await check('Orders: Recently arrived lists the last 30 days by day, from both ledgers',async()=>{
+  await check('Orders: Recently arrived lists the last 45 days by day, from both ledgers',async()=>{
     // John, 2026-12-28: the books that came in within about the last month,
-    // "to check that every box was picked up without searching History".
-    // Each book by its own arrival date, newest first, a group per day, the
-    // shop and order number on each row; Shereen's Received "Yes" rows
-    // charged in the last 60 days sit apart with no date; nothing to tick.
-    const name='Orders: Recently arrived lists the last 30 days by day, from both ledgers';
+    // "to check that every box was picked up without searching History";
+    // 45 days since his follow-up the same day (it was 30). Each book by its
+    // own arrival date, newest first, a group per day, the shop and order
+    // number on each row; Shereen's Received "Yes" rows charged in the last
+    // 60 days (a window of their own) sit apart with no date; nothing to tick.
+    const name='Orders: Recently arrived lists the last 45 days by day, from both ledgers';
     const W=w(),D=doc(),G=W.eval('G'),L=W.eval('LOG'),tick=ms=>new Promise(r=>setTimeout(r,ms)),LS='library-log-sent';
     const td=L.today(),back=n=>{const t=td.split('-').map(Number),d=new Date(t[0],t[1]-1,t[2]-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
-    const from=back(30),since=back(60),iso=W.ordIso;
+    const from=back(45),since=back(60),iso=W.ordIso;
     // what the bundle says belongs there, worked out here
     const want={butthead:{d:[],u:[]},goblin:{d:[],u:[]}};
     const put=(who,on,charged,it)=>{if(on){if(on>=from)want[who].d.push(Object.assign(it,{on}));}else if(charged&&charged>=since)want[who].u.push(it);};
@@ -1667,7 +1668,7 @@ async function main(){
     const ln=(id,status,arrivedOn,title)=>({id,orderId:99887790,date:back(5),orderNo:'#HARNESS-REC',store:'Harness Books',position:id-99887790,title,series:'',seq:'',bookId:0,qty:1,price:'',eta:'',status,shippedOn:'',tracking:'',arrivedOn,notes:'',author:'',edition:'',editionFormat:'',isbn:''});
     const longDate=s=>{const t=s.split('-').map(Number);return new Date(t[0],t[1]-1,t[2]).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});};
     const stubA={id:99887790,date:back(5),order:'#HARNESS-REC',books:'Harness recent books',series:'',author:'',paid:'Paid',delivered:'Unfulfilled',tracking:'',fulfil:'',type:'One-Time',sub:'',count:4,contains:'',store:'Harness Books',storeItem:'',
-      lines:[ln(99887791,'shipped','','Harness Just In'),ln(99887792,'arrived',from,'Harness Edge In'),ln(99887793,'arrived',back(31),'Harness Edge Out'),ln(99887794,'arrived','','Harness Undated Line')]};
+      lines:[ln(99887791,'shipped','','Harness Just In'),ln(99887792,'arrived',from,'Harness Edge In'),ln(99887793,'arrived',back(46),'Harness Edge Out'),ln(99887794,'arrived','','Harness Undated Line')]};
     // an order without lines, its dates in the sheet era's words
     const stubB={id:99887795,date:longDate(back(9)),order:'#HARNESS-OLD',books:'Harness Lineless Book',series:'',author:'',paid:'Paid',delivered:'Fulfilled',tracking:'',fulfil:longDate(back(2)),type:'One-Time',sub:'',count:1,contains:'',store:'Harness Books',storeItem:'',lines:[]};
     const bx=(title,received,date)=>({author:'',title,want:'Yes',ordered:'Yes',received,vendor:'Harness',box:'Box',date,eta:'',order:'424242',tracking:'',notes:'',open:false});

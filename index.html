@@ -1258,7 +1258,7 @@ button.ord-chip{border:0;cursor:pointer;line-height:inherit}
       <div id="ord-form" style="display:none;margin-bottom:1.2rem"></div>
       <div class="sl">Open orders <span id="ord-open-n" style="letter-spacing:0"></span></div>
       <div id="ord-open"></div>
-      <!-- Recently arrived (2026-12-28): the last 30 days by day, both ledgers (LOG.renderRecent) -->
+      <!-- Recently arrived (2026-12-28): the last 45 days by day, both ledgers (LOG.renderRecent) -->
       <div class="sl" style="margin-top:1.5rem">Recently arrived <span id="ord-rec-n" style="letter-spacing:0"></span></div>
       <div id="ord-rec"></div>
       <div class="sl" style="margin-top:1.5rem">History <span id="ord-hist-n" style="letter-spacing:0"></span></div>
@@ -9237,13 +9237,14 @@ const LOG=(()=>{
   // about the last month, "to check that every box was picked up without
   // searching History"). Each book by its own arrival date: a line's
   // ArrivedOn, a box's Received, an order without lines its own. The last
-  // 30 days, newest first, a group per day, the shop and order number on
-  // each row. A line just marked arrived and still pending shows too (it
-  // has already left Open orders). Shereen's sheet sometimes says Received
-  // "Yes" with no day: those charged in the last 60 days sit apart as
+  // 45 days (John widened it from 30 the same day), newest first, a group
+  // per day, the shop and order number on each row. A line just marked
+  // arrived and still pending shows too (it has already left Open orders).
+  // Shereen's sheet sometimes says Received "Yes" with no day: those
+  // charged in the last 60 days (a window of their own) sit apart as
   // "Arrived, no date", and no day is made up for them. Read only: nothing
   // here ticks a book off. docs/ORDERS.md. ──
-  const RECENT_DAYS=30,RECENT_UNDATED_DAYS=60;
+  const RECENT_DAYS=45,RECENT_UNDATED_DAYS=60;
   function recentArrivals(td){
     td=td||today();
     const from=ordAddDays(td,-RECENT_DAYS),since=ordAddDays(td,-RECENT_UNDATED_DAYS),owners=ordOwners(),ps=pendingLineSets(),dated=[],undated=[];
