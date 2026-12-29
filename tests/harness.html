@@ -1635,6 +1635,81 @@ async function main(){
       res(name,mo>=wk&&/This month/.test(on)&&same&&rows.length>0&&inYear&&editOk,`Home: week ${wk} rows, month ${mo} (switch showed “${on}”), Orders' own buttons ${same}; History ${y}: ${rows.length} rows, all that year ${inYear}; ${editNote}`);
     }finally{W.homeArriveSet('week');}
   });
+  await check('Orders: Recently arrived lists the last 30 days by day, from both ledgers',async()=>{
+    // John, 2026-12-28: the books that came in within about the last month,
+    // "to check that every box was picked up without searching History".
+    // Each book by its own arrival date, newest first, a group per day, the
+    // shop and order number on each row; Shereen's Received "Yes" rows
+    // charged in the last 60 days sit apart with no date; nothing to tick.
+    const name='Orders: Recently arrived lists the last 30 days by day, from both ledgers';
+    const W=w(),D=doc(),G=W.eval('G'),L=W.eval('LOG'),tick=ms=>new Promise(r=>setTimeout(r,ms)),LS='library-log-sent';
+    const td=L.today(),back=n=>{const t=td.split('-').map(Number),d=new Date(t[0],t[1]-1,t[2]-n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+    const from=back(30),since=back(60),iso=W.ordIso;
+    // what the bundle says belongs there, worked out here
+    const want={butthead:{d:[],u:[]},goblin:{d:[],u:[]}};
+    const put=(who,on,charged,it)=>{if(on){if(on>=from)want[who].d.push(Object.assign(it,{on}));}else if(charged&&charged>=since)want[who].u.push(it);};
+    const LN=(tget('Order Lines')||[]).slice(1).filter(r=>+r[0]),OR=(tget('Book Mail Orders')||[]).slice(1).filter(r=>r[0]||r[2]);
+    const lined=new Set(LN.map(r=>+r[1])),byId={};OR.forEach(r=>{byId[+r[15]]=r;});
+    LN.forEach(r=>{const o=byId[+r[1]];if(!o||(r[13]||'ordered').trim()!=='arrived')return;put('butthead',iso(r[16]),iso(o[0]),{store:(o[14]||'').trim()||(r[4]||'').trim(),num:(o[1]||'').trim(),q:+r[10]||1});});
+    OR.forEach(o=>{if(lined.has(+o[15])||(o[6]||'').trim()!=='Fulfilled')return;put('butthead',iso(o[8]),iso(o[0]),{store:(o[14]||'').trim(),num:(o[1]||'').trim(),q:+o[12]||1});});
+    (tget('Book Boxes')||[]).slice(1).forEach(r=>{if(!(r[6]||'').trim()&&!(r[1]||'').trim())return;if((r[4]||'').trim()==='CANCELLED'||!(r[5]||'').trim())return;
+      put('goblin',iso(r[5]),iso(r[8]),{store:[(r[6]||'').trim(),(r[7]||'').trim()].filter(Boolean).join(' '),num:(r[10]||'').trim(),q:1});});
+    const exp={butthead:want.butthead,goblin:want.goblin,all:{d:[...want.butthead.d,...want.goblin.d],u:[...want.butthead.u,...want.goblin.u]}};
+    // what the section shows: each row under its day, or under "no date"
+    const read=()=>{const out={d:[],u:[],days:[],heads:[]};let cur='',nod=false;
+      for(const el of D.getElementById('ord-rec').children){
+        if(el.classList.contains('ord-day')){nod=el.classList.contains('ord-nodate');cur=el.dataset.day||'';if(!nod){out.days.push(cur);out.heads.push(el.textContent);}continue;}
+        if(el.classList.contains('home-row'))(nod?out.u:out.d).push({on:cur,t:el.querySelector('.home-row-t').textContent,s:el.querySelector('.home-row-s').textContent});
+      }return out;};
+    // every expected book matched to its own row, on its day, with its shop
+    // and number (the numbered ones first, so an unnumbered order can't take their row)
+    const matched=(e,g)=>{const left=[...g];return[...e].sort((a,b)=>!a.num-!b.num).every(x=>{const i=left.findIndex(y=>(!x.on||y.on===x.on)&&y.s.includes(x.store||'no shop')&&(!x.num||y.s.includes(x.num.replace(/^#/,''))));if(i<0)return false;left.splice(i,1);return true;})&&!left.length;};
+    const ln=(id,status,arrivedOn,title)=>({id,orderId:99887790,date:back(5),orderNo:'#HARNESS-REC',store:'Harness Books',position:id-99887790,title,series:'',seq:'',bookId:0,qty:1,price:'',eta:'',status,shippedOn:'',tracking:'',arrivedOn,notes:'',author:'',edition:'',editionFormat:'',isbn:''});
+    const longDate=s=>{const t=s.split('-').map(Number);return new Date(t[0],t[1]-1,t[2]).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});};
+    const stubA={id:99887790,date:back(5),order:'#HARNESS-REC',books:'Harness recent books',series:'',author:'',paid:'Paid',delivered:'Unfulfilled',tracking:'',fulfil:'',type:'One-Time',sub:'',count:4,contains:'',store:'Harness Books',storeItem:'',
+      lines:[ln(99887791,'shipped','','Harness Just In'),ln(99887792,'arrived',from,'Harness Edge In'),ln(99887793,'arrived',back(31),'Harness Edge Out'),ln(99887794,'arrived','','Harness Undated Line')]};
+    // an order without lines, its dates in the sheet era's words
+    const stubB={id:99887795,date:longDate(back(9)),order:'#HARNESS-OLD',books:'Harness Lineless Book',series:'',author:'',paid:'Paid',delivered:'Fulfilled',tracking:'',fulfil:longDate(back(2)),type:'One-Time',sub:'',count:1,contains:'',store:'Harness Books',storeItem:'',lines:[]};
+    const bx=(title,received,date)=>({author:'',title,want:'Yes',ordered:'Yes',received,vendor:'Harness',box:'Box',date,eta:'',order:'424242',tracking:'',notes:'',open:false});
+    const stubBoxes=[bx('Harness Box Yes','Yes',back(10)),bx('Harness Box Old Yes','Yes',back(90)),bx('Harness Box Dated',back(1),back(20))];
+    const views={};let stubOk=false,stubNote='',noTick=false,emptyOk=false,placeOk=false;
+    try{
+      await go('bookmail','buying');
+      for(const o of['butthead','goblin','all']){W.setOwner(o);await tick(400);L.renderOrders();await tick(150);views[o]=read();}
+      const kids=[...D.getElementById('tab-bookmail').children],at=id=>kids.findIndex(e=>e.id===id);
+      placeOk=at('ord-open')>=0&&at('ord-open')<at('ord-rec')&&at('ord-rec')<at('ord-filt');
+      // the edges, a line just marked arrived (pending), an order without lines, and her boxes
+      const gen=W.eval('BUNDLE').generated_at,stamp=new Date(Math.max(Date.now(),Date.parse(gen)+1000)).toISOString();
+      G.orders.push(stubA,stubB);G.boxes.push(...stubBoxes);
+      localStorage.setItem(LS,JSON.stringify([{v:1,id:'harnessrec1',at:stamp,by:'butthead',type:'order_line_set',bundle_generated_at:gen,payload:{ref:{id:99887790},line:{id:99887791},set:{status:'arrived',arrived_on:td}}}]));
+      L.renderOrders();await tick(150);
+      const s=read(),find=(t,a)=>a.find(x=>x.t.startsWith(t));
+      const justIn=find('Harness Just In',s.d),edgeIn=find('Harness Edge In',s.d),edgeOut=find('Harness Edge Out',s.d)||find('Harness Edge Out',s.u);
+      const undLine=find('Harness Undated Line',s.u),lineless=find('Harness Lineless Book',s.d);
+      const boxYes=find('Harness Box Yes',s.u),boxOld=find('Harness Box Old Yes',s.u)||find('Harness Box Old Yes',s.d),boxDated=find('Harness Box Dated',s.d);
+      const parts={justIn:!!justIn&&justIn.on===td&&/pending/.test(justIn.s)&&/Harness Books/.test(justIn.s)&&/#HARNESS-REC/.test(justIn.s)&&/Com/.test(justIn.s),
+        edgeIn:!!edgeIn&&edgeIn.on===from,edgeOut:!edgeOut,undatedLine:!!undLine&&/ordered /.test(undLine.s),
+        lineless:!!lineless&&lineless.on===back(2)&&/#HARNESS-OLD/.test(lineless.s),
+        boxYes:!!boxYes&&/charged /.test(boxYes.s)&&/#424242/.test(boxYes.s)&&/Shereen/.test(boxYes.s),boxOld:!boxOld,boxDated:!!boxDated&&boxDated.on===back(1)};
+      stubOk=Object.values(parts).every(Boolean);stubNote=Object.entries(parts).map(([k,v])=>k+' '+(v?'ok':'WRONG')).join(', ');
+      noTick=D.querySelectorAll('#ord-rec button,#ord-rec input,#ord-rec select,#ord-rec [onclick]').length===0;
+      // nothing at all: a plain line says so
+      const keepO=G.orders,keepB=G.boxes;let emptyTxt='';
+      G.orders=[];G.boxes=[];
+      try{L.renderOrders();await tick(80);emptyTxt=D.getElementById('ord-rec').textContent;}finally{G.orders=keepO;G.boxes=keepB;}
+      emptyOk=/^Nothing has arrived since /.test(emptyTxt.trim())&&!/no date/.test(emptyTxt);
+    }finally{
+      localStorage.removeItem(LS);
+      [stubA,stubB].forEach(x=>{const i=G.orders.indexOf(x);if(i>=0)G.orders.splice(i,1);});
+      stubBoxes.forEach(x=>{const i=G.boxes.indexOf(x);if(i>=0)G.boxes.splice(i,1);});
+      W.setOwner('butthead');await tick(400);L.renderOrders();
+    }
+    const fits=o=>{const v=views[o],e=exp[o];return!!v&&v.d.length===e.d.length&&v.u.length===e.u.length&&matched(e.d,v.d)&&matched(e.u,v.u);};
+    const daysOk=o=>{const v=views[o];return!!v&&v.days.every((d,i)=>(!i||v.days[i-1]>d)&&+(v.heads[i].match(/·\s*(\d+)\s*book/)||[])[1]===exp[o].d.filter(x=>x.on===d).reduce((n,x)=>n+x.q,0));};
+    const all=['butthead','goblin','all'],ok=all.every(fits)&&all.every(daysOk);
+    const say=(o,l)=>`${l} ${views[o]?views[o].d.length:'?'}+${views[o]?views[o].u.length:'?'} no date (bundle ${exp[o].d.length}+${exp[o].u.length})`;
+    res(name,ok&&stubOk&&noTick&&emptyOk&&placeOk,`since ${from}: ${say('butthead','Com')}, ${say('goblin','Shereen')}, ${say('all','Both')}; rows match shop + number ${all.every(fits)}; days newest first and counted ${all.every(daysOk)}; ${stubNote}; nothing to tick ${noTick}; empty state ${emptyOk}; between Open orders and History ${placeOk}`);
+  });
   await check('Orders: a work inside an open omnibus order reads as on order',async()=>{
     // 2026-12-04: TBB's Book of the New Sun comes as two volumes of two works
     // each; the works are the register rows, so each is "on order" through

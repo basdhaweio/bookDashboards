@@ -65,7 +65,31 @@ a book is still to come or it is unpaid (`ordMailOpen`).
      **✕** (cancel the book, with a confirm);
    - per order: Mark paid, All arrived, All shipped, Edit details, Cancel
      order.
-4. **History**: every order, newest first, filtered by year and shop. A row
+4. **Recently arrived** (2026-12-28; John: "to check that every box was
+   picked up without searching History"): the books that came in over the
+   last 30 days, newest first, a group per day ("Thu Dec 24 · 3 books"),
+   with the shop and order number on each row. The rows look like the
+   other order rows but have no buttons: nothing here ticks a book off.
+   - A book counts on its own arrival date: a line's ArrivedOn, a box's
+     Received, an order without lines its own arrival (`fulfil`).
+   - A line just marked arrived and still pending shows too, badged
+     "Arrived · pending": it has already left Open orders. An All arrived
+     or a box's Arrived waiting for jerry stays on its open card (with the
+     pending chip) and joins this list once jerry applies it.
+   - Shereen's sheet sometimes says Received "Yes" with no day, like the
+     seven on the Illumicrate order charged Nov 16. Those charged in the
+     last 60 days sit apart under **Arrived, no date**, each with its
+     charge date. No day is made up for them. The 60 days reach back past
+     a month because a box arrives weeks after its charge. The same goes
+     for a Com line marked arrived with no date on an order placed in the
+     last 60 days (only old imports have none).
+   - It follows the header's reader. Under Both, a book in both ledgers
+     is two parcels and shows twice (The Fires of December: Com's
+     Dragonsteel copy Dec 1, Shereen's Illumicrate box Dec 22).
+   - Empty: "Nothing has arrived since <date>."
+   - Checked against John's count on 2026-12-28 (from Nov 28): Com 8,
+     Shereen 4 (plus 8 with no date), Both 12.
+5. **History**: every order, newest first, filtered by year and shop. A row
    opens the same card under itself. An open order's row jumps to its card.
 
 ## Home › Arriving
@@ -86,5 +110,7 @@ once per data load), `ordChip`.
 Inside `LOG`: `renderOrders`, `ordEntries`, `cardHTML` / `bodyHTML` /
 `ordRowHTML`, `ordSlot` (the small forms), the actions (`doLineSet`,
 `doOrderUpdate`, `doBoxUpdate`, `saveOrderEdit`, `saveBoxEdit`, …),
-`homeArriving`, the new-order forms, and `linesWithPending` (the pending
-overlay: `order_line_set` events still in the inbox).
+`homeArriving`, `recentArrivals` / `renderRecent` / `recentRowHTML`
+(Recently arrived; `RECENT_DAYS` 30, `RECENT_UNDATED_DAYS` 60), the
+new-order forms, and `linesWithPending` (the pending overlay:
+`order_line_set` events still in the inbox).

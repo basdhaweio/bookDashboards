@@ -705,6 +705,11 @@ input[type=range]{flex:1;accent-color:var(--gold2);}
 .ord-books{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ord-xrow>td{background:var(--bg3);padding:10px 12px;white-space:normal}
 button.ord-chip{border:0;cursor:pointer;line-height:inherit}
+/* Recently arrived (2026-12-28): a group per day, the undated ones apart */
+.ord-day{font-family:var(--font-m);font-size:11px;letter-spacing:.04em;color:var(--text2);margin:14px 2px 6px}
+.ord-day:first-child{margin-top:0}
+.ord-nodate{margin-top:18px;padding-top:10px;border-top:1px dashed var(--border2)}
+.ord-day-note{margin:-2px 2px 8px}
 /* ── TEST (2026-12-19): the sandbox for the Loreful ideas — docs/TEST.md ── */
 .lab-find{position:relative;margin-bottom:.6rem}
 .lab-hits{margin:-.2rem 0 1rem}
@@ -1253,6 +1258,9 @@ button.ord-chip{border:0;cursor:pointer;line-height:inherit}
       <div id="ord-form" style="display:none;margin-bottom:1.2rem"></div>
       <div class="sl">Open orders <span id="ord-open-n" style="letter-spacing:0"></span></div>
       <div id="ord-open"></div>
+      <!-- Recently arrived (2026-12-28): the last 30 days by day, both ledgers (LOG.renderRecent) -->
+      <div class="sl" style="margin-top:1.5rem">Recently arrived <span id="ord-rec-n" style="letter-spacing:0"></span></div>
+      <div id="ord-rec"></div>
       <div class="sl" style="margin-top:1.5rem">History <span id="ord-hist-n" style="letter-spacing:0"></span></div>
       <div class="ord-filt" id="ord-filt"></div>
       <div class="tw"><table><thead><tr><th>Ordered</th><th>Arrived</th><th>Books</th><th>Series</th><th>Author</th><th>Shop</th><th>Type</th><th class="nr">Count</th><th>Status</th></tr></thead><tbody id="ord-hist"></tbody></table></div>
@@ -9114,7 +9122,7 @@ const LOG=(()=>{
   }
   function ordBoxCancel(i){const b=boxAt(i);if(!b)return;if(confirm(`Mark “${b.title||[b.vendor,b.box].filter(Boolean).join(' ')||'this box'}” cancelled?`))return doBoxUpdate(i,{ordered:'CANCELLED'});}
 
-  // ── the view: tiles, ＋ New order, open orders, history ──
+  // ── the view: tiles, ＋ New order, open orders, recently arrived, history ──
   let ordYear='',ordStore='',ordFormOpen=false;
   function renderOrders(){
     const root=document.getElementById('ord-open');if(!root)return;
@@ -9130,6 +9138,7 @@ const LOG=(()=>{
     const pend=pendingOf('order_new').filter(ev=>owners.includes((ev.payload||{}).list==='bookboxes'?'goblin':'butthead'));
     root.innerHTML=pend.map(pendCardHTML).join('')+(open.map(e=>cardHTML(e,'o')).join('')||(pend.length?'':'<div class="ms" style="margin-bottom:1rem">Nothing on order.</div>'));
     document.getElementById('ord-open-n').textContent='· '+(open.length+pend.length);
+    renderRecent(td);
     ordRenderHistory(entries,true);
     reopenCards();
     refreshBadge();
@@ -9222,6 +9231,64 @@ const LOG=(()=>{
     const rk=x=>x.state==='late'?0:x.state==='shipped'?1:x.state==='arrived'?3:2;
     rows.sort((a,b)=>rk(a)-rk(b)||(a.eta||'9999').localeCompare(b.eta||'9999'));
     return{html:rows.map(x=>ordRowHTML(x,'home',true)).join(''),n:rows.length,late:rows.filter(x=>x.state==='late').length,next,undated};
+  }
+
+  // ── Recently arrived (John, 2026-12-28: the books that came in within
+  // about the last month, "to check that every box was picked up without
+  // searching History"). Each book by its own arrival date: a line's
+  // ArrivedOn, a box's Received, an order without lines its own. The last
+  // 30 days, newest first, a group per day, the shop and order number on
+  // each row. A line just marked arrived and still pending shows too (it
+  // has already left Open orders). Shereen's sheet sometimes says Received
+  // "Yes" with no day: those charged in the last 60 days sit apart as
+  // "Arrived, no date", and no day is made up for them. Read only: nothing
+  // here ticks a book off. docs/ORDERS.md. ──
+  const RECENT_DAYS=30,RECENT_UNDATED_DAYS=60;
+  function recentArrivals(td){
+    td=td||today();
+    const from=ordAddDays(td,-RECENT_DAYS),since=ordAddDays(td,-RECENT_UNDATED_DAYS),owners=ordOwners(),ps=pendingLineSets(),dated=[],undated=[];
+    // a day: in the window or not at all; no day: apart, when ordered or charged lately
+    const put=(x,on,charged)=>{if(on){if(on>=from)dated.push(Object.assign(x,{on}));}else if(charged&&charged>=since)undated.push(Object.assign(x,{charged}));};
+    if(owners.includes('butthead'))(G.orders||[]).forEach(o=>{
+      const L=linesWithPending(o,ps),num=o.order||'',od=ordIso(o.date);
+      if(L.length)L.forEach(l=>{if(l.status==='arrived')put(Object.assign(rowOfLine(o,l),{num,pos:l.position||0}),ordIso(l.arrivedOn),od);});
+      // an order without lines (before migration 029): its own arrival
+      else if(o.delivered==='Fulfilled')put({kind:'order',key:'m'+o.id,owner:'butthead',o,boxy:false,title:mailTitle(o),series:o.series||'',store:o.store||'',isbn:'',qty:o.count||1,pending:false,num,pos:0},ordIso(o.fulfil),od);
+    });
+    if(owners.includes('goblin'))(G.boxes||[]).forEach((b,i)=>{
+      if(b.ordered==='CANCELLED'||!b.received)return;
+      put(Object.assign(rowOfBox(b,i),{num:b.order||'',pos:i}),ordIso(b.received),ordIso(b.date));
+    });
+    // newest first; within a day Com's before Shereen's, then by shop and
+    // order, so one parcel's books sit together in the order's own sequence
+    // (its lines; her sheet's rows)
+    const by=k=>(a,b)=>b[k].localeCompare(a[k])||(a.owner==='goblin')-(b.owner==='goblin')||a.store.localeCompare(b.store)||a.num.localeCompare(b.num)||a.pos-b.pos||a.title.localeCompare(b.title);
+    dated.sort(by('on'));undated.sort(by('charged'));
+    return{from,since,dated,undated};
+  }
+  // The rows' own look (cover, title, badge line), without buttons.
+  function recentRowHTML(x){
+    const cov=x.boxy?PH_COVER:coverTile(x.title,x.owner,'',x.isbn||null,36,x.series||undefined);
+    const bits=[x.store||'no shop',x.num?(x.num[0]==='#'?x.num:'#'+x.num):'',x.qty>1?'×'+x.qty:'',OWNER==='all'?OWNER_LABEL[x.owner]:'',x.charged?(x.kind==='box'?'charged ':'ordered ')+ordDate(x.charged):''].filter(Boolean);
+    return`<div class="home-row ord-line${tintOf(x.owner)}">${cov}<div class="home-row-i"><div class="home-row-t">${esc(x.title)}${x.kind==='line'?edBadge(x.l):''}</div><div class="home-row-s">${ordBadge('arrived',x.pending?'pending':'')}${esc(bits.join(' · '))}</div></div></div>`;
+  }
+  function renderRecent(td){
+    const el=document.getElementById('ord-rec');if(!el)return;
+    const r=recentArrivals(td),books=a=>a.reduce((s,x)=>s+(x.qty||1),0),nb=k=>k+' book'+(k===1?'':'s'),perDay={};
+    r.dated.forEach(x=>{perDay[x.on]=(perDay[x.on]||0)+(x.qty||1);});
+    const dow=iso=>{const t=iso.split('-').map(Number);return['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(Date.UTC(t[0],t[1]-1,t[2])).getUTCDay()];};
+    let h='',day='';
+    for(const x of r.dated){
+      if(x.on!==day){day=x.on;h+=`<div class="ord-day" data-day="${day}">${dow(day)} ${esc(ordDate(day))} · ${nb(perDay[day])}</div>`;}
+      h+=recentRowHTML(x);
+    }
+    if(!h)h=`<div class="ms" style="margin-bottom:1rem">Nothing has arrived since ${esc(ordDate(r.from))}.</div>`;
+    if(r.undated.length){
+      const hers=r.undated.every(x=>x.kind==='box');
+      h+=`<div class="ord-day ord-nodate">Arrived, no date · ${nb(books(r.undated))}</div><div class="ms ord-day-note">${hers?esc(OWNER_LABEL.goblin)+'’s sheet says Received but gives no day':'Marked arrived with no day given'} · ${hers?'charged':'ordered or charged'} since ${esc(ordDate(r.since))}</div>${r.undated.map(recentRowHTML).join('')}`;
+    }
+    el.innerHTML=h;
+    const n=document.getElementById('ord-rec-n');if(n)n.textContent=`· ${nb(books(r.dated))} since ${ordDate(r.from)}`;
   }
 
   // ── ＋ New order ──
