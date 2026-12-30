@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-29T08:52:19+00:00",
+ "generated_at": "2026-12-30T05:11:28+00:00",
  "owner": "butthead",
  "site": "https://basdhaweio.github.io/bookDashboards/",
  "reading_now": [
@@ -109,12 +109,6 @@
   }
  ],
  "next_up": [
-  {
-   "title": "There Are No Giant Crabs in This Novel",
-   "series": "John and Dave",
-   "seq": "5",
-   "owned": true
-  },
   {
    "title": "They Cry",
    "series": "Black Company: A Pitiless Rain",
@@ -228,12 +222,12 @@
  },
  "year": {
   "year": 2026,
-  "read": 78,
+  "read": 79,
   "target": 155,
-  "pace": 154,
+  "pace": 155,
   "last_year_by_now": 154,
   "last_year_total": 154,
-  "this_month": 11,
+  "this_month": 12,
   "bought": 218
  },
  "proposals": {
