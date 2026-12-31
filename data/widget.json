@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-30T17:16:29+00:00",
+ "generated_at": "2026-12-31T01:46:33+00:00",
  "owner": "butthead",
  "site": "https://basdhaweio.github.io/bookDashboards/",
  "reading_now": [
@@ -126,12 +126,6 @@
    "series": "Kaiju No 8",
    "seq": "15",
    "owned": true
-  },
-  {
-   "title": "Evangelion Shinji Raising Vol 4",
-   "series": "Evangelion Shinji Raising",
-   "seq": "4",
-   "owned": true
   }
  ],
  "orders": {
@@ -222,12 +216,12 @@
  },
  "year": {
   "year": 2026,
-  "read": 79,
+  "read": 80,
   "target": 155,
   "pace": 155,
   "last_year_by_now": 154,
   "last_year_total": 154,
-  "this_month": 12,
+  "this_month": 13,
   "bought": 218
  },
  "proposals": {
