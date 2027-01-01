@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-31T08:50:53+00:00",
+ "generated_at": "2027-01-01T05:05:23+00:00",
  "owner": "butthead",
  "site": "https://basdhaweio.github.io/bookDashboards/",
  "reading_now": [
@@ -126,6 +126,24 @@
    "series": "Kaiju No 8",
    "seq": "15",
    "owned": true
+  },
+  {
+   "title": "Radiant Star",
+   "series": "Ancillary Universe",
+   "seq": "1",
+   "owned": true
+  },
+  {
+   "title": "Murtagh",
+   "series": "Inheritance",
+   "seq": "5",
+   "owned": true
+  },
+  {
+   "title": "The Salmon of Doubt",
+   "series": "Dirk Gently",
+   "seq": "3",
+   "owned": true
   }
  ],
  "orders": {
@@ -215,14 +233,14 @@
   ]
  },
  "year": {
-  "year": 2026,
-  "read": 80,
-  "target": 155,
-  "pace": 155,
-  "last_year_by_now": 154,
-  "last_year_total": 154,
-  "this_month": 13,
-  "bought": 218
+  "year": 2027,
+  "read": 0,
+  "target": 0,
+  "pace": null,
+  "last_year_by_now": 0,
+  "last_year_total": 80,
+  "this_month": 0,
+  "bought": 0
  },
  "proposals": {
   "open": 150
@@ -230,7 +248,7 @@
  "charts": [
   {
    "id": "progress",
-   "title": "Reading progress 2026",
+   "title": "Reading progress 2027",
    "light": "https://basdhaweio.github.io/bookDashboards/data/widget/progress.png",
    "dark": "https://basdhaweio.github.io/bookDashboards/data/widget/progress-dark.png"
   },
@@ -242,13 +260,13 @@
   },
   {
    "id": "months",
-   "title": "Reads by month · 2026 vs 2025",
+   "title": "Reads by month · 2027 vs 2026",
    "light": "https://basdhaweio.github.io/bookDashboards/data/widget/months.png",
    "dark": "https://basdhaweio.github.io/bookDashboards/data/widget/months-dark.png"
   },
   {
    "id": "buying",
-   "title": "Bought in 2026 · arriving",
+   "title": "Bought in 2027 · arriving",
    "light": "https://basdhaweio.github.io/bookDashboards/data/widget/buying.png",
    "dark": "https://basdhaweio.github.io/bookDashboards/data/widget/buying-dark.png"
   }
