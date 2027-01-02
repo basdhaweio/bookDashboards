@@ -1,5 +1,5 @@
 {
- "generated_at": "2027-01-01T08:50:29+00:00",
+ "generated_at": "2027-01-02T08:00:22+00:00",
  "owner": "butthead",
  "site": "https://basdhaweio.github.io/bookDashboards/",
  "reading_now": [
@@ -237,7 +237,7 @@
   "read": 0,
   "target": 0,
   "pace": null,
-  "last_year_by_now": 0,
+  "last_year_by_now": 1,
   "last_year_total": 80,
   "this_month": 0,
   "bought": 0
